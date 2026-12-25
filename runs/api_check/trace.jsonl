@@ -1,2 +1,6 @@
 {"agent": "setup", "model": "qwen/qwen3-coder", "reason": "check that the model answers", "attempt": 1, "ok": true, "tokens_in": 14, "tokens_out": 2, "cost": 6.2e-06, "seconds": 2.91}
 {"agent": "setup", "model": "qwen/qwen3-vl-32b-instruct", "reason": "check that the model answers", "attempt": 1, "ok": false, "error": "HTTP 404: {'message': 'Qwen3 VL 32B Instruct was deprecated on Oct 9, 2026. We recommend migrating to Qwen3.7 Plus (openrouter.ai/qwen/qwen3.7-plus).', 'code': 404}", "cost": 0, "seconds": 1.08}
+{"agent": "setup", "model": "qwen/qwen4-35b-a3b", "reason": "check the fast model", "attempt": 1, "ok": true, "tokens_in": 29, "tokens_out": 22, "cost": 9.66e-06, "seconds": 1.79}
+{"agent": "setup", "model": "qwen/qwen3-coder", "reason": "check the coder model", "attempt": 1, "ok": true, "tokens_in": 15, "tokens_out": 2, "cost": 6.5e-06, "seconds": 2.49}
+{"agent": "setup", "model": "qwen/qwen4-35b-a3b", "reason": "check the vision model", "attempt": 1, "ok": true, "tokens_in": 99, "tokens_out": 46, "cost": 1.125e-05, "seconds": 1.15}
+{"agent": "setup", "model": "qwen/qwen3-vl-235b-a22b-instruct", "reason": "check the vision backup model", "attempt": 1, "ok": true, "tokens_in": 85, "tokens_out": 2, "cost": 2.165e-05, "seconds": 2.48}
