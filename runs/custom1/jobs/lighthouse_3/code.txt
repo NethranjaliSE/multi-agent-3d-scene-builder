@@ -1,0 +1,62 @@
+# Lighthouse geometry using constructive solid geometry operations
+
+# Base plate: 120 x 80 mm base, 3 mm thick
+base = box(120, 80, 3)
+
+# Tower parameters
+tower_height = 60
+tower_base_dia = 18
+tower_top_dia = 10
+
+# Main tower body - solid cone
+tower = cylinder(tower_base_dia, tower_height, tower_top_dia)
+tower = move(tower, 0, 0, 3)  # Raise onto base
+
+# Foot boss: integral with base
+foot_boss = cylinder(14, 7)  # 4mm tall + 3mm into base
+foot_boss = move(foot_boss, 0, 0, -3)  # Bottom at z=-3, extends into base
+base_assembly = base + foot_boss  # Fuse with base
+
+# Collar ring: overlaps tower by more than 2.5mm
+collar_od = tower_base_dia + 6  # 24mm OD
+collar_id = tower_base_dia - 3   # 15mm ID (3mm thick)
+collar = cylinder(collar_od, 3) - cylinder(collar_id, 3)
+collar = move(collar, 0, 0, 3 + 15)  # Positioned partway up tower
+
+# Lamp room: solid cylinder 12 mm across, overlaps collar
+lamp_room = cylinder(12, 8)
+lamp_room = move(lamp_room, 0, 0, 3 + 15 + 1.5)  # Overlap with collar
+
+# Domed cap: solid hemisphere
+cap_radius = 6
+cap = sphere(cap_radius * 2)
+cap_bottom = move(cap, 0, 0, 3 + 15 + 8 + cap_radius - 0.5)  # Fused with lamp room
+
+# Dome tip: blunt dome at tower top
+dome_tip = sphere(tower_top_dia)
+dome_tip = move(dome_tip, 0, 0, 3 + tower_height - 2)  # Blunt tip
+
+# Window reliefs: shallow solid depressions
+window_relief_depth = 0.8
+window_relief_size = 6
+reliefs = []
+for angle in [0, 90, 180, 270]:
+    relief = box(window_relief_size, window_relief_size, window_relief_depth)
+    # Position on tower surface
+    distance_from_center = tower_base_dia/2 - window_relief_depth/2
+    x_pos = distance_from_center * cos(angle)
+    y_pos = distance_from_center * sin(angle)
+    relief = move(relief, x_pos, y_pos, 3 + 30)  # Mid-height on tower
+    reliefs.append(relief)
+reliefs = union(reliefs)
+
+# Create a single solid piece by overlapping all components
+result = (
+    base_assembly +
+    tower +
+    collar +
+    lamp_room +
+    cap_bottom +
+    dome_tip +
+    union(reliefs)
+)

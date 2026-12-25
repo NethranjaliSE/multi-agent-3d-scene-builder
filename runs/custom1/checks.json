@@ -1,0 +1,170 @@
+[
+  {
+    "check": "closed_mesh",
+    "target": "base",
+    "passed": true,
+    "measured": {
+      "watertight": true,
+      "consistent": true,
+      "volume": 28800.0
+    },
+    "limit": "watertight, consistent, volume > 0"
+  },
+  {
+    "check": "size",
+    "target": "base",
+    "passed": true,
+    "measured": [
+      120.0,
+      80.0,
+      3.0
+    ],
+    "limit": {
+      "expected": [
+        120,
+        80,
+        null
+      ],
+      "tolerance": "0.5 mm"
+    }
+  },
+  {
+    "check": "printable_wall",
+    "target": "base",
+    "passed": true,
+    "measured": 3.0,
+    "limit": 1.2
+  },
+  {
+    "check": "closed_mesh",
+    "target": "sailing_boat",
+    "passed": true,
+    "measured": {
+      "watertight": true,
+      "consistent": true,
+      "volume": 11851.118
+    },
+    "limit": "watertight, consistent, volume > 0"
+  },
+  {
+    "check": "printable_wall",
+    "target": "sailing_boat",
+    "passed": false,
+    "measured": 0.007,
+    "limit": 1.2
+  },
+  {
+    "check": "contact",
+    "target": "sailing_boat on base",
+    "passed": true,
+    "measured": 0.0,
+    "limit": 0.1
+  },
+  {
+    "check": "closed_mesh",
+    "target": "lighthouse",
+    "passed": true,
+    "measured": {
+      "watertight": true,
+      "consistent": true,
+      "volume": 6607.267
+    },
+    "limit": "watertight, consistent, volume > 0"
+  },
+  {
+    "check": "size",
+    "target": "lighthouse",
+    "passed": true,
+    "measured": [
+      20.0,
+      20.0,
+      65.0
+    ],
+    "limit": {
+      "expected": [
+        null,
+        null,
+        65
+      ],
+      "tolerance": "0.5 mm"
+    }
+  },
+  {
+    "check": "printable_wall",
+    "target": "lighthouse",
+    "passed": true,
+    "measured": 1.929,
+    "limit": 1.2
+  },
+  {
+    "check": "contact",
+    "target": "lighthouse on base",
+    "passed": true,
+    "measured": 0.0,
+    "limit": 0.1
+  },
+  {
+    "check": "overlap",
+    "target": "base / sailing_boat",
+    "passed": true,
+    "measured": 0.1,
+    "limit": 0.3
+  },
+  {
+    "check": "overlap",
+    "target": "base / lighthouse",
+    "passed": true,
+    "measured": 0.1,
+    "limit": 0.3
+  },
+  {
+    "check": "overlap",
+    "target": "sailing_boat / lighthouse",
+    "passed": true,
+    "measured": 0.0,
+    "limit": 0.3
+  },
+  {
+    "check": "closed_mesh",
+    "target": "scene",
+    "passed": true,
+    "measured": {
+      "watertight": true,
+      "consistent": true,
+      "volume": 47227.347
+    },
+    "limit": "watertight, consistent, volume > 0"
+  },
+  {
+    "check": "one_piece",
+    "target": "scene",
+    "passed": true,
+    "measured": 1,
+    "limit": 1
+  },
+  {
+    "check": "printable_fit",
+    "target": "scene",
+    "passed": true,
+    "measured": [
+      120.0,
+      80.0,
+      67.9
+    ],
+    "limit": 200.0
+  },
+  {
+    "check": "round_trip",
+    "target": "runs\\custom1\\scene.stl",
+    "passed": true,
+    "measured": "loaded, closed: True, bodies: 1",
+    "limit": "closed_mesh and one_piece"
+  },
+  {
+    "check": "layout",
+    "target": "scene",
+    "passed": true,
+    "measured": "ok",
+    "limit": "inside its parent, clear space between neighbours"
+  }
+]

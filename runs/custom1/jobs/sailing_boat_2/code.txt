@@ -1,0 +1,26 @@
+# Sailing boat object according to specifications
+
+# Base plate: 120 x 80 mm, 3 mm thick
+base = box(120, 80, 3)
+
+# Boat hull: 20 mm wide (x), 55 mm long (y), 12 mm tall (z)
+# Positioned such that bottom is 2.5 mm below base top (i.e., z = -2.5 to z = 9.5)
+boat_hull = move(box(20, 55, 12), 0, 0, 3.5)  # Start at z = -2.5, so center z at 3.5
+
+# Ensure hull overlaps with base by burying 2.5 mm into base
+# Base extends from z = 0 to z = 3, hull bottom at z = -2.5 => overlap of 0.5 mm minimum
+result = base + boat_hull
+
+# Cabin block: 14 x 16 mm footprint, 7 mm tall, sunk 3 mm into deck
+# Deck is at z = 9.5 (top of hull), so cabin bottom at z = 9.5 - 3 = 6.5
+cabin = move(box(14, 16, 7), 0, 0, 10)  # Centered at z = 10 (since height is 7)
+
+# Mast: cylinder 5 mm diameter, total height 50 mm above base
+# Rooted 4 mm into hull => bottom at z = -4, top at z = 46 above base
+mast = move(cylinder(5, 50), 0, 0, 25)  # Centered vertically at z = 25
+
+# Now fuse all parts together ensuring overlaps
+result = result + cabin + mast
+
+# Final adjustment to ensure everything is joined properly
+result = union([result])

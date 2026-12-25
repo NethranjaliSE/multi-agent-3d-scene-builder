@@ -1,0 +1,69 @@
+{
+  "objects": [
+    {
+      "name": "base",
+      "shape": "block",
+      "args": {
+        "width": 120,
+        "depth": 80,
+        "height": 3
+      },
+      "size": [
+        120,
+        80,
+        null
+      ],
+      "holes": null,
+      "rests_on": null,
+      "inside": false,
+      "x": 0,
+      "y": 0,
+      "turn": 0
+    },
+    {
+      "name": "sailing_boat",
+      "shape": "custom",
+      "args": {
+        "width": 20,
+        "depth": 55,
+        "height": 50
+      },
+      "describe": "A small sailing boat modelled as ONE fused, watertight solid - no shells, no cavities, no thin plates. The hull is a SOLID block only 12 mm tall with its flat bottom resting flat on the top face of the base plate: full beam 20 mm amidships, tapering in plan to a blunt pointed bow at the front (-y) and a square transom stern at the back (+y), with solid gunwale/deck edges (no rails, posts, hollows or overhanging lips). A solid cylindrical mast 5 mm in diameter and 40 mm tall stands on the deck at mid-length with its lower end sunk 3 mm into the solid hull deck so mast and hull fuse. Two SOLID triangular sails, each a vertical prism 4 mm thick, are fused to the boat: a mainsail aft of the mast and a smaller jib forward of it, each overlapping the mast by at least 2 mm and the deck by at least 2 mm along its whole lower edge; there is no rigging, rope or sheet thinner than 4 mm anywhere. Under the hull sits one integral solid rectangular foot pad 26 mm long, 14 mm wide and 3 mm thick that sinks 3 mm down into the top face of the base plate, so hull, mast, sails and base measure as one connected body. Every part overlaps its neighbour by at least 2 mm and the thinnest feature is 4 mm.",
+      "size": null,
+      "holes": null,
+      "rests_on": "base",
+      "inside": false,
+      "x": -30,
+      "y": 0,
+      "turn": 0,
+      "code": "# Sailing Boat Model - Solid 3D Print Object\n\n# Base plate (120 x 80 mm base, but our object sits on part of it)\nbase_plate = box(26, 14, 3)\n\n# Hull: 12 mm tall, 20 mm wide, 55 mm long\n# Tapered from pointed bow to square stern\nhull_points = [\n    [10, -24],   # Blunt pointed bow (front)\n    [10, 24],    # Square transom stern (back)\n    [-10, 24],\n    [-10, -24]\n]\n# Create tapered hull using prism\nhull_body = prism(hull_points, 12)\n\n# Solidify the deck/gunwale edges - extend slightly upward and out\n# We'll make a solid block with curved front for better appearance\nhull_main = hull(\n    move(box(20, 55, 12), 0, 0, 6),\n    move(ellipsoid(20, 10, 12), 0, -25, 6)  # Curved bow\n)\n\n# Mast: cylinder 5 mm diameter, 40 mm tall, sunk 3 mm into hull\nmast = move(cylinder(5, 40), 0, 0, 20 - 3)  # Bottom at z=0, extends to z=37\n\n# Mainsail: Triangular prism behind mast\nmainsail_points = [\n    [0, 0],      # Foot of sail at deck level\n    [10, 0],     # Top of sail\n    [0, 5]       # Forward/backward depth\n]\nmainsail = move(prism(mainsail_points, 4), 0, 2.5, 2)  # Positioned behind mast\n\n# Jib sail: Smaller triangle in front of mast\njib_points = [\n    [0, 0],\n    [6, 0],\n    [0, 4]\n]\njib_sail = move(prism(jib_points, 4), 0, -2.5, 2)  # In front of mast\n\n# Combine all parts ensuring overlap:\n# Start with base plate embedded in build volume\nresult = base_plate\n\n# Add hull (fused with base via footpad)\nresult = result + move(hull_main, 0, 0, 3)  # Raise hull above footpad\n\n# Fuse mast into hull (sunk 3mm into deck)\nresult = result + move(mast, 0, 0, 0)\n\n# Attach sails overlapping mast and deck\nresult = result + move(mainsail, 0, 2.5, 0)\nresult = result + move(jib_sail, 0, -2.5, 0)\n\n# Ensure everything is one solid unit by expanding overlaps\nresult = union([result])"
+    },
+    {
+      "name": "lighthouse",
+      "shape": "custom",
+      "args": {
+        "width": 20,
+        "depth": 20,
+        "height": 65
+      },
+      "describe": "A lighthouse built as ONE fused, watertight solid: a tapered round tower with a wall at least 2 mm thick that narrows upward but ends in a solid blunt tip (no tapering needle point); a small projecting gallery is replaced by a solid collar merged into the tower, carrying a solid cylindrical lamp room and a solid domed cap fused into the tower so no part floats; the gallery overhang is solid and never more than 1.5 mm of unsupported lip, and there are no thin railing posts, window slits or doors - any window is a shallow solid relief instead. Under the tower base sits one small integral round foot/boss at least 6 mm across and 1.5 mm tall that overlaps the top face of the base plate, so tower and base measure as one connected body.",
+      "size": [
+        null,
+        null,
+        65
+      ],
+      "holes": null,
+      "rests_on": "base",
+      "inside": false,
+      "x": 32,
+      "y": 10,
+      "turn": 0,
+      "code": "# Lighthouse geometry parameters\nbase_diameter = 18\ntop_diameter = 8\ntower_height = 50\nwall_thickness = 2\n\n# Base plate\nbase_plate = cylinder(d=base_diameter, h=1.5)\n\n# Tower (tapered cylinder with thick walls)\nouter_tower = cylinder(d=base_diameter, h=tower_height, top=top_diameter)\ninner_tower = move(cylinder(d=base_diameter - 2*wall_thickness, h=tower_height - 1,\n                             top=top_diameter - 2*wall_thickness), 0, 0, 1)\ntower = outer_tower - inner_tower\n\n# Solid collar (gallery replacement) at 60% height\ncollar_z = 0.6 * tower_height\ncollar_height = 4\ncollar_outer_d = base_diameter - (0.4 * (base_diameter - top_diameter))  # taper match\ncollar_inner_d = collar_outer_d - 2*wall_thickness\ncollar = move(cylinder(d=collar_outer_d, h=collar_height, top=collar_outer_d),\n              0, 0, collar_z)\ncollar_hole = move(cylinder(d=collar_inner_d, h=collar_height + 1, top=collar_inner_d),\n                   0, 0, collar_z - 0.5)\ncollar = collar - collar_hole\n\n# Lamp room (solid cylinder on top of collar)\nlamp_room_d = 10\nlamp_room_h = 8\nlamp_room = move(cylinder(d=lamp_room_d, h=lamp_room_h),\n                 0, 0, collar_z + collar_height)\n\n# Dome cap\ndome = move(ellipsoid(lamp_room_d, lamp_room_d, lamp_room_d),\n            0, 0, collar_z + collar_height + lamp_room_h/2)\n\n# Integral foot/base boss (fused to base plate)\nfoot_d = 6\nfoot_h = 1.5\nfoot = move(cylinder(d=foot_d, h=foot_h), 0, 0, -foot_h/2)\nbase_plate = hull(base_plate, foot)\n\n# Combine all parts into one solid\nresult = union([\n    base_plate,\n    tower,\n    collar,\n    lamp_room,\n    dome\n])"
+    }
+  ],
+  "notes": [
+    "There is no boat or lighthouse in the shape list, so both use custom shapes described in words.",
+    "The prompt gives no sizes for the boat or lighthouse, so the boat was made 45 x 55 x 55 mm and the lighthouse 20 mm across and 65 mm tall.",
+    "Both objects stand side by side on the 120 x 80 mm base with clear space between them."
+  ]
+}

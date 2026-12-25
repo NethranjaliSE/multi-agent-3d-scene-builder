@@ -1,0 +1,27 @@
+{
+  "prompt": "A sailing boat next to a lighthouse on a 120 x 80 mm base",
+  "status": "stopped",
+  "stop_reason": "reached the limit of 25 steps",
+  "checks_passed": 17,
+  "checks_total": 18,
+  "still_failing": [
+    {
+      "check": "printable_wall",
+      "target": "sailing_boat",
+      "passed": false,
+      "measured": 0.007,
+      "limit": 1.2
+    }
+  ],
+  "open_issues": [],
+  "changes_and_notes": [
+    "There is no boat or lighthouse in the shape list, so both use custom shapes described in words.",
+    "The prompt gives no sizes for the boat or lighthouse, so the boat was made 45 x 55 x 55 mm and the lighthouse 20 mm across and 65 mm tall.",
+    "Both objects stand side by side on the 120 x 80 mm base with clear space between them."
+  ],
+  "fault_injected": null,
+  "steps": 25,
+  "revision_rounds": 5,
+  "tokens": 108586,
+  "cost": 0.028865
+}
