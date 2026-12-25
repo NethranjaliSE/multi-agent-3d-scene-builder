@@ -1,0 +1,2 @@
+{"agent": "setup", "model": "qwen/qwen3-coder", "reason": "check that the model answers", "attempt": 1, "ok": true, "tokens_in": 14, "tokens_out": 2, "cost": 6.2e-06, "seconds": 2.91}
+{"agent": "setup", "model": "qwen/qwen3-vl-32b-instruct", "reason": "check that the model answers", "attempt": 1, "ok": false, "error": "HTTP 404: {'message': 'Qwen3 VL 32B Instruct was deprecated on Oct 9, 2026. We recommend migrating to Qwen3.7 Plus (openrouter.ai/qwen/qwen3.7-plus).', 'code': 404}", "cost": 0, "seconds": 1.08}
