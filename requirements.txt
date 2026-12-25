@@ -1,0 +1,8 @@
+manifold3d
+trimesh
+numpy
+scipy
+networkx
+requests
+python-dotenv
+pytest

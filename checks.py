@@ -1,0 +1,182 @@
+"""Geometry checks. Pure code: no model can change these results.
+
+Every check returns a dict: check, target, passed, measured, limit.
+All lengths are millimetres.
+"""
+import itertools
+
+import numpy as np
+import trimesh
+from manifold3d import Manifold, Mesh
+
+SIZE_TOL_MM = 0.5
+SIZE_TOL_ORGANIC = 0.05
+MAX_GAP = 0.1
+MAX_OVERLAP = 0.3
+MAX_SCENE = 200.0
+MIN_WALL = 1.2
+EPS = 1e-3  # absorbs the rounding of 32-bit STL numbers
+
+
+def result(check, target, passed, measured, limit):
+    return {"check": check, "target": target, "passed": bool(passed),
+            "measured": measured, "limit": limit}
+
+
+# ---------- conversions ----------
+
+def to_trimesh(solid):
+    m = solid.to_mesh()
+    return trimesh.Trimesh(m.vert_properties[:, :3], m.tri_verts)
+
+
+def to_manifold(mesh):
+    return Manifold(Mesh(np.asarray(mesh.vertices, dtype=np.float32),
+                         np.asarray(mesh.faces, dtype=np.uint32)))
+
+
+# ---------- helpers ----------
+
+def shells(mesh):
+    """Split a mesh into its separate closed surfaces."""
+    return list(mesh.split(only_watertight=False, repair=False))
+
+
+def count_bodies(mesh):
+    """Count solid pieces. A hollow inside a solid is a surface with negative
+    volume, so it is not counted as a second piece."""
+    return sum(1 for s in shells(mesh) if s.volume > 0)
+
+
+def count_holes(mesh):
+    """Count through-holes (the genus). A mug handle counts as one."""
+    return sum(1 - s.euler_number // 2 for s in shells(mesh))
+
+
+def overlap_depth(a, b):
+    """Smallest tested shift that separates two solids (0 = no overlap)."""
+    if (a ^ b).volume() < 1e-6:
+        return 0.0
+    directions = [np.array(d) / np.linalg.norm(d)
+                  for d in itertools.product((-1, 0, 1), repeat=3) if any(d)]
+    for depth in (0.05, 0.1, 0.15, 0.2, 0.25, 0.3, 0.5, 1, 2, 5, 10, 20, 50):
+        for d in directions:
+            # EPS more than the depth, so touching faces count as separated
+            if (a.translate((d * (depth + EPS)).tolist()) ^ b).volume() < 1e-6:
+                return float(depth)
+    return float("inf")
+
+
+def thinnest_wall(mesh, samples=1500):
+    """Shoot rays into the material and measure to the opposite wall."""
+    points, face_ids = trimesh.sample.sample_surface(mesh, samples, seed=0)
+    points = np.vstack([points, mesh.triangles_center])
+    face_ids = np.concatenate([face_ids, np.arange(len(mesh.faces))])
+    dirs = -mesh.face_normals[face_ids]
+    v0 = mesh.triangles[:, 0]
+    e1 = mesh.triangles[:, 1] - v0
+    e2 = mesh.triangles[:, 2] - v0
+    thinnest = np.inf
+    for p, d in zip(points, dirs):
+        h = np.cross(d, e2)
+        det = np.einsum("ij,ij->i", e1, h)
+        ok = np.abs(det) > 1e-12
+        inv = np.where(ok, 1 / np.where(ok, det, 1), 0)
+        s = p - v0
+        u = inv * np.einsum("ij,ij->i", s, h)
+        q = np.cross(s, e1)
+        v = inv * (q @ d)
+        t = inv * np.einsum("ij,ij->i", e2, q)
+        # only walls facing each other count, so sharp edges are ignored
+        facing = mesh.face_normals @ d > 0.7
+        hit = ok & facing & (u >= 0) & (v >= 0) & (u + v <= 1) & (t > 1e-4)
+        if hit.any():
+            thinnest = min(thinnest, t[hit].min())
+    return float(thinnest)
+
+
+# ---------- the eight checks ----------
+
+def check_closed(mesh, target):
+    m = {"watertight": bool(mesh.is_watertight),
+         "consistent": bool(mesh.is_winding_consistent),
+         "volume": round(float(mesh.volume), 3)}
+    return result("closed_mesh", target,
+                  m["watertight"] and m["consistent"] and m["volume"] > 0,
+                  m, "watertight, consistent, volume > 0")
+
+
+def check_one_piece(mesh, target="scene"):
+    n = count_bodies(mesh)
+    return result("one_piece", target, n == 1, n, 1)
+
+
+def check_size(mesh, target, expected, organic=False):
+    """expected = [x, y, z]; use None for a size the prompt does not give."""
+    measured = mesh.extents
+    passed = all(
+        e is None or abs(m - e) <= (e * SIZE_TOL_ORGANIC if organic else SIZE_TOL_MM) + EPS
+        for m, e in zip(measured, expected))
+    return result("size", target, passed, [round(float(x), 3) for x in measured],
+                  {"expected": expected, "tolerance": "5%" if organic else "0.5 mm"})
+
+
+def check_contact(a, b, target):
+    gap = float(to_manifold(a).min_gap(to_manifold(b), 100.0))
+    return result("contact", target, gap <= MAX_GAP + EPS, round(gap, 4), MAX_GAP)
+
+
+def check_overlap(a, b, target):
+    depth = overlap_depth(to_manifold(a), to_manifold(b))
+    return result("overlap", target, depth <= MAX_OVERLAP, depth, MAX_OVERLAP)
+
+
+def check_holes(mesh, target, expected):
+    n = count_holes(mesh)
+    return result("through_holes", target, n == expected, n, expected)
+
+
+def check_fits(mesh, target="scene"):
+    return result("printable_fit", target, (mesh.extents <= MAX_SCENE + EPS).all(),
+                  [round(float(x), 3) for x in mesh.extents], MAX_SCENE)
+
+
+def check_wall(mesh, target):
+    """Run on every hard-edged object. Skip organic ones."""
+    t = thinnest_wall(mesh)
+    return result("printable_wall", target, t >= MIN_WALL - EPS, round(t, 3), MIN_WALL)
+
+
+def check_round_trip(path):
+    try:
+        mesh = trimesh.load(path, force="mesh")
+        passed = check_closed(mesh, path)["passed"] and check_one_piece(mesh)["passed"]
+        return result("round_trip", str(path), passed, "loaded",
+                      "closed_mesh and one_piece")
+    except Exception as exc:
+        return result("round_trip", str(path), False, str(exc),
+                      "closed_mesh and one_piece")
+
+
+def run_all(objects, scene, scene_path):
+    """objects = {name: {"mesh": ..., "size": [x, y, z] or None,
+                         "organic": bool, "holes": int or None,
+                         "rests_on": other object's name or None}}"""
+    out = []
+    for name, o in objects.items():
+        organic = o.get("organic", False)
+        out.append(check_closed(o["mesh"], name))
+        if o.get("size"):
+            out.append(check_size(o["mesh"], name, o["size"], organic))
+        if o.get("holes") is not None:
+            out.append(check_holes(o["mesh"], name, o["holes"]))
+        if not organic:
+            out.append(check_wall(o["mesh"], name))
+        if o.get("rests_on"):
+            other = o["rests_on"]
+            out.append(check_contact(o["mesh"], objects[other]["mesh"], f"{name} on {other}"))
+    for a, b in itertools.combinations(objects, 2):
+        out.append(check_overlap(objects[a]["mesh"], objects[b]["mesh"], f"{a} / {b}"))
+    out += [check_closed(scene, "scene"), check_one_piece(scene),
+            check_fits(scene), check_round_trip(scene_path)]
+    return out
