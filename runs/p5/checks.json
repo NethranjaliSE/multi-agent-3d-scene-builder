@@ -1,0 +1,265 @@
+[
+  {
+    "check": "closed_mesh",
+    "target": "base",
+    "passed": true,
+    "measured": {
+      "watertight": true,
+      "consistent": true,
+      "volume": 21000.0
+    },
+    "limit": "watertight, consistent, volume > 0"
+  },
+  {
+    "check": "printable_wall",
+    "target": "base",
+    "passed": true,
+    "measured": 3.0,
+    "limit": 1.2
+  },
+  {
+    "check": "closed_mesh",
+    "target": "rabbit",
+    "passed": true,
+    "measured": {
+      "watertight": true,
+      "consistent": true,
+      "volume": 3032.804
+    },
+    "limit": "watertight, consistent, volume > 0"
+  },
+  {
+    "check": "contact",
+    "target": "rabbit on base",
+    "passed": true,
+    "measured": 0.0,
+    "limit": 0.1
+  },
+  {
+    "check": "closed_mesh",
+    "target": "log_1",
+    "passed": true,
+    "measured": {
+      "watertight": true,
+      "consistent": true,
+      "volume": 5566.664
+    },
+    "limit": "watertight, consistent, volume > 0"
+  },
+  {
+    "check": "through_holes",
+    "target": "log_1",
+    "passed": true,
+    "measured": 1,
+    "limit": 1
+  },
+  {
+    "check": "contact",
+    "target": "log_1 on base",
+    "passed": true,
+    "measured": 0.0,
+    "limit": 0.1
+  },
+  {
+    "check": "closed_mesh",
+    "target": "mushroom_1",
+    "passed": true,
+    "measured": {
+      "watertight": true,
+      "consistent": true,
+      "volume": 382.201
+    },
+    "limit": "watertight, consistent, volume > 0"
+  },
+  {
+    "check": "contact",
+    "target": "mushroom_1 on base",
+    "passed": true,
+    "measured": 0.0,
+    "limit": 0.1
+  },
+  {
+    "check": "closed_mesh",
+    "target": "mushroom_2",
+    "passed": true,
+    "measured": {
+      "watertight": true,
+      "consistent": true,
+      "volume": 667.918
+    },
+    "limit": "watertight, consistent, volume > 0"
+  },
+  {
+    "check": "contact",
+    "target": "mushroom_2 on base",
+    "passed": true,
+    "measured": 0.0,
+    "limit": 0.1
+  },
+  {
+    "check": "closed_mesh",
+    "target": "mushroom_3",
+    "passed": true,
+    "measured": {
+      "watertight": true,
+      "consistent": true,
+      "volume": 265.5
+    },
+    "limit": "watertight, consistent, volume > 0"
+  },
+  {
+    "check": "contact",
+    "target": "mushroom_3 on base",
+    "passed": true,
+    "measured": 0.0,
+    "limit": 0.1
+  },
+  {
+    "check": "overlap",
+    "target": "base / rabbit",
+    "passed": true,
+    "measured": 0.1,
+    "limit": 0.3
+  },
+  {
+    "check": "overlap",
+    "target": "base / log_1",
+    "passed": true,
+    "measured": 0.1,
+    "limit": 0.3
+  },
+  {
+    "check": "overlap",
+    "target": "base / mushroom_1",
+    "passed": true,
+    "measured": 0.1,
+    "limit": 0.3
+  },
+  {
+    "check": "overlap",
+    "target": "base / mushroom_2",
+    "passed": true,
+    "measured": 0.1,
+    "limit": 0.3
+  },
+  {
+    "check": "overlap",
+    "target": "base / mushroom_3",
+    "passed": true,
+    "measured": 0.1,
+    "limit": 0.3
+  },
+  {
+    "check": "overlap",
+    "target": "rabbit / log_1",
+    "passed": true,
+    "measured": 0.0,
+    "limit": 0.3
+  },
+  {
+    "check": "overlap",
+    "target": "rabbit / mushroom_1",
+    "passed": true,
+    "measured": 0.0,
+    "limit": 0.3
+  },
+  {
+    "check": "overlap",
+    "target": "rabbit / mushroom_2",
+    "passed": true,
+    "measured": 0.0,
+    "limit": 0.3
+  },
+  {
+    "check": "overlap",
+    "target": "rabbit / mushroom_3",
+    "passed": true,
+    "measured": 0.0,
+    "limit": 0.3
+  },
+  {
+    "check": "overlap",
+    "target": "log_1 / mushroom_1",
+    "passed": true,
+    "measured": 0.0,
+    "limit": 0.3
+  },
+  {
+    "check": "overlap",
+    "target": "log_1 / mushroom_2",
+    "passed": true,
+    "measured": 0.0,
+    "limit": 0.3
+  },
+  {
+    "check": "overlap",
+    "target": "log_1 / mushroom_3",
+    "passed": true,
+    "measured": 0.0,
+    "limit": 0.3
+  },
+  {
+    "check": "overlap",
+    "target": "mushroom_1 / mushroom_2",
+    "passed": true,
+    "measured": 0.0,
+    "limit": 0.3
+  },
+  {
+    "check": "overlap",
+    "target": "mushroom_1 / mushroom_3",
+    "passed": true,
+    "measured": 0.0,
+    "limit": 0.3
+  },
+  {
+    "check": "overlap",
+    "target": "mushroom_2 / mushroom_3",
+    "passed": true,
+    "measured": 0.0,
+    "limit": 0.3
+  },
+  {
+    "check": "closed_mesh",
+    "target": "scene",
+    "passed": true,
+    "measured": {
+      "watertight": true,
+      "consistent": true,
+      "volume": 30871.948
+    },
+    "limit": "watertight, consistent, volume > 0"
+  },
+  {
+    "check": "one_piece",
+    "target": "scene",
+    "passed": true,
+    "measured": 1,
+    "limit": 1
+  },
+  {
+    "check": "printable_fit",
+    "target": "scene",
+    "passed": true,
+    "measured": [
+      100.0,
+      70.0,
+      28.9
+    ],
+    "limit": 200.0
+  },
+  {
+    "check": "round_trip",
+    "target": "runs\\p5\\scene.stl",
+    "passed": true,
+    "measured": "loaded, closed: True, bodies: 1",
+    "limit": "closed_mesh and one_piece"
+  },
+  {
+    "check": "layout",
+    "target": "scene",
+    "passed": true,
+    "measured": "ok",
+    "limit": "inside its parent, clear space between neighbours"
+  }
+]

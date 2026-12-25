@@ -9,6 +9,8 @@ import math
 
 from manifold3d import CrossSection, Manifold
 
+from sandbox import solid_from_code
+
 SEG = 48  # facets around a circle
 
 
@@ -236,7 +238,27 @@ def hollow_log(length, diameter, wall=3):
     return _flat_bottom(solid, -diameter / 2 + 0.8).translate([0, 0, diameter / 2 - 0.8])
 
 
+def custom(width, depth, height, code=None):
+    """Anything not in this list. A modeller agent writes the shape from "describe"."""
+    if not code:
+        return _box(width, depth, height)  # stands in until the shape is written
+    return _fit(solid_from_code(code), width, depth, height)
+
+
 ORGANIC = {"cat", "rabbit", "mushroom", "hollow_log"}
 LIBRARY = {f.__name__: f for f in (
     block, cylinder, ball, closed_box, round_table, coffee_table, mug, sofa, floor_lamp, bookshelf,
-    staircase, gatehouse, cat, rabbit, mushroom, hollow_log)}
+    staircase, gatehouse, cat, rabbit, mushroom, hollow_log, custom)}
+
+
+def is_organic(o):
+    """Living or grown things have looser size and wall rules."""
+    return o["shape"] in ORGANIC or (o["shape"] == "custom" and bool(o.get("organic")))
+
+
+def build_shape(o):
+    """Build one plan entry at the origin."""
+    args = {k: int(v) if k in ("steps", "shelves") else v for k, v in o["args"].items()}
+    if o["shape"] == "custom":
+        args["code"] = o.get("code")
+    return LIBRARY[o["shape"]](**args)

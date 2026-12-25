@@ -1,0 +1,54 @@
+# Staircase parameters
+nose_offset = 0      # Handrail aligns with the nosing line
+handrail_height = 22 # Above that line
+step_run = 8         # Horizontal depth of each step
+step_rise = 5        # Vertical height of each step
+num_steps = 10
+
+# Derived dimensions
+total_run = num_steps * step_run     # 80 mm
+total_rise = num_steps * step_rise   # 50 mm
+
+# Handrail bar: 3 mm thick, 4 mm tall, follows the slope
+bar_thickness = 3
+bar_height = 4
+
+# Positioning: rail is just inboard of left edge (30 mm wide steps)
+rail_x_pos = -15 + 1.5  # Slightly in from -15 mm (left edge)
+
+# Define points along the sloped path for the handrail
+rail_points = []
+start_z = step_rise + handrail_height
+start_y = 0
+for i in range(num_steps + 1):
+    y_pos = start_y + i * step_run
+    z_pos = start_z + i * step_rise
+    rail_points.append([0, y_pos, z_pos])
+
+# Create the main handrail as a smooth limb along those points
+handrail = limb(rail_points, bar_thickness)
+handrail = move(handrail, rail_x_pos, 0, 0)
+
+# Add vertical support posts at the start and end
+post_size = 3
+post_base_height = 5  # To ensure overlap with tread
+
+# Bottom post
+bottom_post_z = step_rise  # On first step
+bottom_post = box(post_size, post_size, post_base_height)
+bottom_post = move(bottom_post, rail_x_pos, 0, bottom_post_z / 2)
+
+# Top post
+top_post_z = total_rise + step_rise  # On last step
+top_post = box(post_size, post_size, post_base_height)
+top_post = move(top_post, rail_x_pos, total_run, (top_post_z - post_base_height / 2))
+
+# Combine all parts into one solid
+result = handrail + bottom_post + top_post
+
+# Ensure flat bottom by extending the base
+base_plate = box(10, total_run + 10, 1.5)
+base_plate = move(base_plate, 0, total_run/2, 0.75)
+
+# Union everything together
+result = result + base_plate

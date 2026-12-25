@@ -1,0 +1,44 @@
+{
+  "objects": [
+    {
+      "name": "gatehouse",
+      "shape": "gatehouse",
+      "args": {
+        "width": 60,
+        "depth": 20,
+        "height": 42
+      },
+      "size": null,
+      "holes": 1,
+      "rests_on": null,
+      "inside": false,
+      "x": 0,
+      "y": 0,
+      "turn": 0
+    },
+    {
+      "name": "battlements",
+      "shape": "custom",
+      "args": {
+        "width": 34,
+        "depth": 8,
+        "height": 9
+      },
+      "describe": "A crenellated parapet strip running left-right along x: a thin low wall band with evenly spaced square merlon blocks standing up along its top edge. It sits flat on top of the gatehouse wall between the two round towers and faces the viewer along y.",
+      "size": null,
+      "holes": null,
+      "rests_on": "gatehouse",
+      "inside": false,
+      "x": 0,
+      "y": 0,
+      "turn": 0,
+      "code": "# Battlements: a crenellated parapet strip\n# Size: 34 wide (x), 8 deep (y), 9 high (z) mm\n\nwall_thickness = 1.6\nmerlon_width = 2.0\nmerlon_height = 5.0\nnum_merlons = 7\n\n# Main base wall\nwall = box(34, 8, 4)\n\n# Create merlons\nmerlons = []\nspacing = 34 / num_merlons\nfor i in range(num_merlons):\n    x_pos = -16 + i * spacing + spacing / 2\n    m = move(box(merlon_width, 3, merlon_height), x_pos, 0, 4)\n    merlons.append(m)\n\nresult = wall + union(merlons)"
+    }
+  ],
+  "notes": [
+    "The prompt gives no sizes, so the gatehouse was sized 60 x 20 x 42 mm and the battlements 34 x 8 x 9 mm.",
+    "One object only, so no base was added; the gatehouse stands on its own.",
+    "The gatehouse primitive provides the two round towers and the through-arch, so the battlements were added as a separate custom parapet on top of the wall.",
+    "The arch opening counts as 1 through-hole."
+  ]
+}

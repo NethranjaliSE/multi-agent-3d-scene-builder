@@ -1,0 +1,113 @@
+[
+  {
+    "check": "closed_mesh",
+    "target": "staircase",
+    "passed": true,
+    "measured": {
+      "watertight": true,
+      "consistent": true,
+      "volume": 66752.637
+    },
+    "limit": "watertight, consistent, volume > 0"
+  },
+  {
+    "check": "size",
+    "target": "staircase",
+    "passed": true,
+    "measured": [
+      30.0,
+      80.0,
+      69.25
+    ],
+    "limit": {
+      "expected": [
+        30,
+        80,
+        null
+      ],
+      "tolerance": "0.5 mm"
+    }
+  },
+  {
+    "check": "printable_wall",
+    "target": "staircase",
+    "passed": true,
+    "measured": 2.485,
+    "limit": 1.2
+  },
+  {
+    "check": "closed_mesh",
+    "target": "handrail",
+    "passed": true,
+    "measured": {
+      "watertight": true,
+      "consistent": true,
+      "volume": 7111.163
+    },
+    "limit": "watertight, consistent, volume > 0"
+  },
+  {
+    "check": "printable_wall",
+    "target": "handrail",
+    "passed": true,
+    "measured": 2.25,
+    "limit": 1.2
+  },
+  {
+    "check": "contact",
+    "target": "handrail on staircase",
+    "passed": true,
+    "measured": 0.0,
+    "limit": 0.1
+  },
+  {
+    "check": "overlap",
+    "target": "staircase / handrail",
+    "passed": true,
+    "measured": 0.1,
+    "limit": 0.3
+  },
+  {
+    "check": "closed_mesh",
+    "target": "scene",
+    "passed": true,
+    "measured": {
+      "watertight": true,
+      "consistent": true,
+      "volume": 73863.765
+    },
+    "limit": "watertight, consistent, volume > 0"
+  },
+  {
+    "check": "one_piece",
+    "target": "scene",
+    "passed": true,
+    "measured": 1,
+    "limit": 1
+  },
+  {
+    "check": "printable_fit",
+    "target": "scene",
+    "passed": true,
+    "measured": [
+      30.0,
+      80.0,
+      131.15
+    ],
+    "limit": 200.0
+  },
+  {
+    "check": "round_trip",
+    "target": "runs\\p3\\scene.stl",
+    "passed": true,
+    "measured": "loaded, closed: True, bodies: 1",
+    "limit": "closed_mesh and one_piece"
+  },
+  {
+    "check": "layout",
+    "target": "scene",
+    "passed": true,
+    "measured": "ok",
+    "limit": "inside its parent, clear space between neighbours"
+  }
+]

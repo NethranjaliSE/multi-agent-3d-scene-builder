@@ -10,6 +10,9 @@ from pathlib import Path
 
 import config
 import faults
+import sandbox
+import shapes
+from checks import check_closed, check_holes, check_one_piece, check_wall, to_trimesh
 from planner import SYSTEM, make_plan, read_json, review
 from render import scene_sheet
 from scene import build_objects, check_scene, load_objects
@@ -31,8 +34,8 @@ def ask_json(llm, model, messages, agent, reason, max_tokens=6000, tries=2):
 
 def brief(plan):
     """The plan in a short form for prompts."""
-    keys = ("name", "shape", "args", "size", "holes", "rests_on", "inside", "x", "y", "turn")
-    return json.dumps([{k: o.get(k) for k in keys} for o in plan["objects"]])
+    keys = ("name", "shape", "args", "size", "holes", "rests_on", "inside", "x", "y", "turn", "describe", "organic")
+    return json.dumps([{k: o.get(k) for k in keys if k in o} for o in plan["objects"]])
 
 
 # ---------- agents ----------
@@ -44,6 +47,74 @@ def planner(state, llm, folder, instruction):
     names = ", ".join(o["name"] for o in plan["objects"])
     return f"Planned {len(plan['objects'])} objects: {names}. " + (
         f"{len(errors)} layout problem(s) remain." if errors else "Layout is valid.")
+
+
+MODEL_PROMPT = """Write code for one small 3D-printable object.
+
+Object: {name}: {describe}
+It belongs to this scene: "{prompt}"
+Size: {width} wide (x), {depth} deep (y), {height} high (z) mm. Your result is scaled to exactly
+this size, so build it close to these proportions. The front faces the viewer, towards -y.
+
+{guide}
+
+Rules:
+- Store the finished solid in a variable called result.
+- It must be ONE connected solid. Let parts overlap by at least 0.5 mm; touching is not enough.
+- Every wall, rod and plate must be at least 1.5 mm thick.
+- Give it a flat bottom to stand on.
+- The shape must be recognisable without colour, so make its typical parts clear.
+Reply with only the code in one ```python block."""
+
+
+def read_code(reply):
+    if "```" not in reply:
+        return reply.strip()
+    body = reply.split("```")[1]
+    return body.split("\n", 1)[1].strip() if body[:6].lower().startswith("python") else body.strip()
+
+
+def shape_problems(o, code):
+    """Problems of one written shape at its final size."""
+    mesh = to_trimesh(shapes.build_shape({**o, "code": code}))
+    tests = [check_closed(mesh, o["name"]), check_one_piece(mesh, o["name"])]
+    if not shapes.is_organic(o):
+        tests.append(check_wall(mesh, o["name"]))
+    if o.get("holes") is not None:
+        tests.append(check_holes(mesh, o["name"], o["holes"]))
+    return [f"{t['check']}: measured {t['measured']}, needed {t['limit']}" for t in tests if not t["passed"]]
+
+
+def modeller(state, llm, folder, instruction, attempts=3):
+    """Writes code for custom objects. The code runs in the sandbox."""
+    done = []
+    for o in state["plan"]["objects"]:
+        if o["shape"] != "custom" or o.get("code"):
+            continue
+        messages = [{"role": "user", "content": MODEL_PROMPT.format(
+            name=o["name"], describe=o["describe"], prompt=state["prompt"], guide=sandbox.GUIDE, **o["args"])}]
+        best, reason = None, f"write the shape of {o['name']}"
+        for attempt in range(1, attempts + 1):
+            reply = llm.chat(config.CODER, messages, agent="modeller", reason=reason, max_tokens=5000)
+            code = read_code(reply)
+            try:
+                sandbox.run_code(code, Path(folder) / "jobs" / f"{o['name']}_{attempt}")
+                errors = shape_problems(o, code)
+                if best is None or len(errors) < best[0]:
+                    best = (len(errors), code)
+            except (sandbox.SandboxError, RuntimeError, ZeroDivisionError) as exc:
+                errors = [str(exc)]
+            if not errors:
+                break
+            reason = f"repair {o['name']}: {errors[0][:120]}"
+            messages = messages[:1] + [{"role": "assistant", "content": reply or "(empty)"}, {
+                "role": "user", "content": "Problems:\n- " + "\n- ".join(errors) + "\nReply with the full corrected code."}]
+        if best is None:
+            raise ValueError(f"no working code for {o['name']} after {attempts} attempts: {errors[0]}")
+        o["code"] = best[1]
+        done.append(f"{o['name']} (attempt {attempt}{', still has problems: ' + '; '.join(errors) if errors else ''})")
+    state["checked"] = state["seen"] = False
+    return "Wrote " + ", ".join(done)
 
 
 def builder(state, llm, folder, instruction):
@@ -152,7 +223,8 @@ Problems to solve:
 {instruction}
 Change as little as possible. Objects you do not mention stay exactly as they are.
 If an object moves, also move whatever rests on it. If a size the request states has changed,
-update "size" too. You may dismiss a problem reported by "vision" if it is clearly mistaken,
+update "size" too. If a custom object looks wrong, give it a better "describe" and it will be
+modelled again. You may dismiss a problem reported by "vision" if it is clearly mistaken,
 but never one from code, auditor or user.
 Reply with one JSON object only:
 {{"change": [{{"name": "sofa", "set": {{"x": 10, "args": {{"width": 60}}}}}}],
@@ -180,6 +252,8 @@ def apply_fix(plan, fix):
         if isinstance(new.get("args"), dict) and new.get("shape", o["shape"]) == o["shape"]:
             new["args"] = {**o["args"], **new["args"]}
         new.pop("name", None)
+        if "describe" in new or new.get("shape", o["shape"]) != o["shape"]:
+            o.pop("code", None)  # the shape must be written again
         o.update(new)
     gone = set(fix.get("remove") or [])
     plan["objects"] = [o for o in plan["objects"] if o["name"] not in gone] + list(fix.get("add") or [])
@@ -234,6 +308,7 @@ def fixer(state, llm, folder, instruction, attempts=3):
 
 
 AGENTS = {
+    "modeller": (modeller, "writes the shape of custom objects as code, which runs in a sandbox"),
     "planner": (planner, "writes a complete new plan from the prompt. Starts over, so use it only when there is no plan"),
     "builder": (builder, "builds the objects waiting to be built and leaves the others alone. Free"),
     "checker": (checker, "measures the built files with code and joins them into scene.stl. Free"),

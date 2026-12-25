@@ -53,6 +53,8 @@ def check_format(plan):
                 inspect.signature(build).bind(**args)
             except TypeError as exc:
                 errors.append(f"{name}: wrong args for {o['shape']}: {exc}.")
+            if o["shape"] == "custom" and not (isinstance(o.get("describe"), str) and o["describe"].strip()):
+                errors.append(f"{name}: a custom shape needs 'describe', a sentence saying what it looks like.")
             for key, value in args.items():
                 if key == "handrail":
                     continue
@@ -97,14 +99,14 @@ def fix_contradictions(plan):
             continue
         a = box["args"]
         room = [a[k] - 2 * a.get("wall", WALL) - 0.8 for k in ("width", "depth", "height")]
-        extents = to_trimesh(shapes.LIBRARY[o["shape"]](**o["args"])).extents
+        extents = to_trimesh(shapes.build_shape(o)).extents
         factor = min(r / e for r, e in zip(room, extents))
         if factor >= 1 or factor <= 0:
             continue
         old = [round(float(e), 1) for e in extents]
         o["args"] = {k: round(v * factor, 2) if isinstance(v, (int, float)) else v
                      for k, v in o["args"].items()}
-        new = [round(float(e), 2) for e in to_trimesh(shapes.LIBRARY[o["shape"]](**o["args"])).extents]
+        new = [round(float(e), 2) for e in to_trimesh(shapes.build_shape(o)).extents]
         if o.get("size"):
             o["size"] = [None if s is None else n for s, n in zip(o["size"], new)]
         changes.append(
@@ -121,8 +123,7 @@ def build_solids(plan):
     by_name = {o["name"]: o for o in plan["objects"]}
     local, placed = {}, {}
     for name, o in by_name.items():
-        args = {k: int(v) if k in ("steps", "shelves") else v for k, v in o["args"].items()}
-        local[name] = shapes.LIBRARY[o["shape"]](**args)
+        local[name] = shapes.build_shape(o)
         if local[name].is_empty() or local[name].volume() <= 0:
             raise ValueError(f"{name}: these args give an empty shape.")
 
@@ -164,7 +165,7 @@ def check_layout(plan, solids):
     for name, o in by_name.items():
         b = solids[name].bounding_box()
         real = [b[3] - b[0], b[4] - b[1], b[5] - b[2]]
-        tol = 0.05 if o["shape"] in shapes.ORGANIC else None
+        tol = 0.05 if shapes.is_organic(o) else None
         for axis, want, got in zip("xyz", _expected_size(o) or [None] * 3, real):
             if want is not None and abs(want - got) > (want * tol if tol else 0.5):
                 errors.append(f"{name}: size says {axis} = {want} but the shape measures {got:.1f}. "
@@ -196,11 +197,16 @@ def _union(solids):
     return out
 
 
+def unwritten(plan):
+    """Custom objects that still need their shape written."""
+    return [o["name"] for o in plan["objects"] if o["shape"] == "custom" and not o.get("code")]
+
+
 def spec_key(plan, solids, name):
     """Changes only when this object's own shape or position changes."""
     o = next(o for o in plan["objects"] if o["name"] == name)
     z = round(solids[name].bounding_box()[2], 4)
-    spec = [o["shape"], sorted(o["args"].items()), o.get("x", 0), o.get("y", 0), o.get("turn", 0), z]
+    spec = [o["shape"], sorted(o["args"].items()), o.get("x", 0), o.get("y", 0), o.get("turn", 0), z, o.get("code")]
     return hashlib.sha1(json.dumps(spec).encode()).hexdigest()
 
 
@@ -252,7 +258,7 @@ def check_scene(plan, folder):
                     for c in ("contact", "overlap", "closed_mesh", "one_piece", "round_trip")]
     else:
         objects = {o["name"]: {"mesh": meshes[o["name"]], "size": _expected_size(o),
-                               "holes": o.get("holes"), "organic": o["shape"] in shapes.ORGANIC,
+                               "holes": o.get("holes"), "organic": shapes.is_organic(o),
                                "rests_on": o.get("rests_on")} for o in plan["objects"]}
         scene = to_trimesh(_union({n: to_manifold(m) for n, m in meshes.items()}))
         scene.export(folder / "scene.stl")

@@ -1,0 +1,33 @@
+# Define the handrail as a single solid structure
+
+# Handrail wall parameters
+wall_thickness = 3
+wall_length = 80
+wall_height_front = 12
+wall_height_back = 12 + 5 * 10  # 12 mm above the top tread; each tread is 5 mm high
+rail_diameter = 4
+
+# Create the main wall using a hull of boxes to ensure it's thick enough
+# Front bottom box
+front_box = move(box(wall_thickness, 5, 1), -13, -40, 0)
+# Front top box
+front_top_box = move(box(wall_thickness, 5, 1), -13, -40, wall_height_front)
+# Back bottom box
+back_box = move(box(wall_thickness, 5, 1), -13, 40, 0)
+# Back top box
+back_top_box = move(box(wall_thickness, 5, 1), -13, 40, wall_height_back)
+
+# Hull them together to create the sloped wall
+handrail_wall = hull(front_box, front_top_box, back_box, back_top_box)
+
+# Now create the rounded rail along the top edge using cylinders and hulling
+# Front rail segment
+front_rail = move(cylinder(rail_diameter, 1), -13, -40, wall_height_front - rail_diameter/2)
+# Back rail segment
+back_rail = move(cylinder(rail_diameter, 1), -13, 40, wall_height_back - rail_diameter/2)
+
+# Hull them together to create the continuous rail
+handrail_rail = hull(front_rail, back_rail)
+
+# Union the wall and rail to form one solid piece
+result = handrail_wall + handrail_rail

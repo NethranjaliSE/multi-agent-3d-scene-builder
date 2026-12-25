@@ -150,8 +150,9 @@ def check_wall(mesh, target):
 def check_round_trip(path):
     try:
         mesh = trimesh.load(path, force="mesh")
-        passed = check_closed(mesh, path)["passed"] and check_one_piece(mesh)["passed"]
-        return result("round_trip", str(path), passed, "loaded",
+        closed, bodies = check_closed(mesh, path)["passed"], count_bodies(mesh)
+        passed = closed and bodies == 1
+        return result("round_trip", str(path), passed, f"loaded, closed: {closed}, bodies: {bodies}",
                       "closed_mesh and one_piece")
     except Exception as exc:
         return result("round_trip", str(path), False, str(exc),

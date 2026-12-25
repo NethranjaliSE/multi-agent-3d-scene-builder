@@ -50,7 +50,9 @@ Rules:
 8. Make one entry per object. Two mugs are two entries: mug_1 and mug_2.
 9. Choose sensible sizes that look right together when the prompt gives none. Make thin parts
    at least 1.5 mm thick.
-10. If nothing in the list fits, use the closest shape and say so in notes.
+10. If the list has no shape for something, use shape "custom" with args width, depth and height,
+    and add "describe": one or two sentences saying what it looks like, which parts it has and
+    which way it faces. Add "organic": true for animals, people and plants. Prefer the list when it fits.
 
 Example for "a 45 mm floor lamp on the left and a rabbit on the right, on a 90 x 60 mm base":
 {json.dumps(EXAMPLE)}"""

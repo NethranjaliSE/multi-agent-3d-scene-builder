@@ -31,6 +31,8 @@ class Team:
             pick = "planner"
         elif "[" in status and "waiting to be built: nothing" in status:
             pick = "fixer"
+        elif "to be written: none" not in status:
+            pick = "modeller"
         elif "waiting to be built: nothing" not in status:
             pick = "fixer" if "[user]" in status or "[vision]" in status or "[auditor]" in status else "builder"
         elif "checks: not run" in status:
@@ -176,3 +178,31 @@ def test_vision_can_be_turned_off(tmp_path):
     team = Team("p2")
     assert go(team, tmp_path, use_vision=False)[1]["status"] == "finished"
     assert "vision" not in team.asked
+
+
+BOAT = """
+hull_shape = hull(move(box(30, 8, 2), 0, 0, 0), move(box(40, 12, 2), 0, 0, 8))
+mast = move(cylinder(2.5, 30), 0, 0, 5)
+sail = move(turn(prism([[0, 0], [14, 0], [0, 22]], 2), 90, 0, 0), 0, 1, 11)
+result = hull_shape + mast + sail
+"""
+
+
+def test_custom_shape_is_written_repaired_and_built(tmp_path):
+    class Sailor(Team):
+        replies = ["import os", BOAT.replace("move(cylinder(2.5, 30), 0, 0, 5)", "move(cylinder(2.5, 30), 40, 0, 5)"), BOAT]
+
+        def chat(self, model, messages, agent, reason, **kw):
+            if agent != "modeller":
+                return super().chat(model, messages, agent, reason, **kw)
+            self.asked.append(agent)
+            return f"Here it is:\n```python\n{self.replies.pop(0)}\n```"
+
+        def planner(self, text):
+            return {"objects": [obj("boat", "custom", {"width": 40, "depth": 12, "height": 36}, on=None,
+                                    describe="a sailing boat")], "notes": []}
+    team = Sailor("p1")
+    state, report = go(team, tmp_path)
+    assert report["status"] == "finished" and report["still_failing"] == []
+    assert team.asked.count("modeller") == 3
+    assert (tmp_path / "jobs/boat_3/code.txt").exists()

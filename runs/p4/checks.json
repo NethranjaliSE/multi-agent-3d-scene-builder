@@ -1,0 +1,251 @@
+[
+  {
+    "check": "closed_mesh",
+    "target": "base",
+    "passed": true,
+    "measured": {
+      "watertight": true,
+      "consistent": true,
+      "volume": 54000.0
+    },
+    "limit": "watertight, consistent, volume > 0"
+  },
+  {
+    "check": "size",
+    "target": "base",
+    "passed": true,
+    "measured": [
+      150.0,
+      120.0,
+      3.0
+    ],
+    "limit": {
+      "expected": [
+        150,
+        120,
+        null
+      ],
+      "tolerance": "0.5 mm"
+    }
+  },
+  {
+    "check": "printable_wall",
+    "target": "base",
+    "passed": true,
+    "measured": 3.0,
+    "limit": 1.2
+  },
+  {
+    "check": "closed_mesh",
+    "target": "sofa",
+    "passed": true,
+    "measured": {
+      "watertight": true,
+      "consistent": true,
+      "volume": 20193.599
+    },
+    "limit": "watertight, consistent, volume > 0"
+  },
+  {
+    "check": "printable_wall",
+    "target": "sofa",
+    "passed": true,
+    "measured": 7.0,
+    "limit": 1.2
+  },
+  {
+    "check": "contact",
+    "target": "sofa on base",
+    "passed": true,
+    "measured": 0.0,
+    "limit": 0.1
+  },
+  {
+    "check": "closed_mesh",
+    "target": "bookshelf",
+    "passed": true,
+    "measured": {
+      "watertight": true,
+      "consistent": true,
+      "volume": 11986.92
+    },
+    "limit": "watertight, consistent, volume > 0"
+  },
+  {
+    "check": "printable_wall",
+    "target": "bookshelf",
+    "passed": true,
+    "measured": 1.8,
+    "limit": 1.2
+  },
+  {
+    "check": "contact",
+    "target": "bookshelf on base",
+    "passed": true,
+    "measured": 0.0,
+    "limit": 0.1
+  },
+  {
+    "check": "closed_mesh",
+    "target": "coffee_table",
+    "passed": true,
+    "measured": {
+      "watertight": true,
+      "consistent": true,
+      "volume": 2832.0
+    },
+    "limit": "watertight, consistent, volume > 0"
+  },
+  {
+    "check": "printable_wall",
+    "target": "coffee_table",
+    "passed": true,
+    "measured": 3.0,
+    "limit": 1.2
+  },
+  {
+    "check": "contact",
+    "target": "coffee_table on base",
+    "passed": true,
+    "measured": 0.0,
+    "limit": 0.1
+  },
+  {
+    "check": "closed_mesh",
+    "target": "floor_lamp",
+    "passed": true,
+    "measured": {
+      "watertight": true,
+      "consistent": true,
+      "volume": 1885.722
+    },
+    "limit": "watertight, consistent, volume > 0"
+  },
+  {
+    "check": "printable_wall",
+    "target": "floor_lamp",
+    "passed": true,
+    "measured": 2.5,
+    "limit": 1.2
+  },
+  {
+    "check": "contact",
+    "target": "floor_lamp on base",
+    "passed": true,
+    "measured": 0.0,
+    "limit": 0.1
+  },
+  {
+    "check": "overlap",
+    "target": "base / sofa",
+    "passed": true,
+    "measured": 0.1,
+    "limit": 0.3
+  },
+  {
+    "check": "overlap",
+    "target": "base / bookshelf",
+    "passed": true,
+    "measured": 0.1,
+    "limit": 0.3
+  },
+  {
+    "check": "overlap",
+    "target": "base / coffee_table",
+    "passed": true,
+    "measured": 0.1,
+    "limit": 0.3
+  },
+  {
+    "check": "overlap",
+    "target": "base / floor_lamp",
+    "passed": true,
+    "measured": 0.1,
+    "limit": 0.3
+  },
+  {
+    "check": "overlap",
+    "target": "sofa / bookshelf",
+    "passed": true,
+    "measured": 0.0,
+    "limit": 0.3
+  },
+  {
+    "check": "overlap",
+    "target": "sofa / coffee_table",
+    "passed": true,
+    "measured": 0.0,
+    "limit": 0.3
+  },
+  {
+    "check": "overlap",
+    "target": "sofa / floor_lamp",
+    "passed": true,
+    "measured": 0.0,
+    "limit": 0.3
+  },
+  {
+    "check": "overlap",
+    "target": "bookshelf / coffee_table",
+    "passed": true,
+    "measured": 0.0,
+    "limit": 0.3
+  },
+  {
+    "check": "overlap",
+    "target": "bookshelf / floor_lamp",
+    "passed": true,
+    "measured": 0.0,
+    "limit": 0.3
+  },
+  {
+    "check": "overlap",
+    "target": "coffee_table / floor_lamp",
+    "passed": true,
+    "measured": 0.0,
+    "limit": 0.3
+  },
+  {
+    "check": "closed_mesh",
+    "target": "scene",
+    "passed": true,
+    "measured": {
+      "watertight": true,
+      "consistent": true,
+      "volume": 90667.318
+    },
+    "limit": "watertight, consistent, volume > 0"
+  },
+  {
+    "check": "one_piece",
+    "target": "scene",
+    "passed": true,
+    "measured": 1,
+    "limit": 1
+  },
+  {
+    "check": "printable_fit",
+    "target": "scene",
+    "passed": true,
+    "measured": [
+      150.0,
+      120.0,
+      57.9
+    ],
+    "limit": 200.0
+  },
+  {
+    "check": "round_trip",
+    "target": "runs\\p4\\scene.stl",
+    "passed": true,
+    "measured": "loaded, closed: True, bodies: 1",
+    "limit": "closed_mesh and one_piece"
+  },
+  {
+    "check": "layout",
+    "target": "scene",
+    "passed": true,
+    "measured": "ok",
+    "limit": "inside its parent, clear space between neighbours"
+  }
+]

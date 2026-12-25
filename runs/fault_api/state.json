@@ -1,0 +1,449 @@
+{
+ "prompt": "A 20 mm cube with a 10 mm round hole through it from top to bottom, on a 40 x 40 mm base",
+ "fault": "api",
+ "fault_done": false,
+ "use_vision": true,
+ "plan": {
+  "objects": [
+   {
+    "name": "base",
+    "shape": "block",
+    "args": {
+     "width": 40,
+     "depth": 40,
+     "height": 3
+    },
+    "size": [
+     40,
+     40,
+     null
+    ],
+    "holes": null,
+    "rests_on": null,
+    "inside": false,
+    "x": 0,
+    "y": 0,
+    "turn": 0
+   },
+   {
+    "name": "cube",
+    "shape": "block",
+    "args": {
+     "width": 20,
+     "depth": 20,
+     "height": 20,
+     "hole": 10
+    },
+    "size": [
+     20,
+     20,
+     null
+    ],
+    "holes": 1,
+    "rests_on": "base",
+    "inside": false,
+    "x": 0,
+    "y": 0,
+    "turn": 0
+   }
+  ],
+  "notes": [
+   "The prompt supplies every size, so nothing was chosen.",
+   "The 20 mm cube is centred on the 40 x 40 mm base, leaving 10 mm of clear base around it."
+  ]
+ },
+ "built": {
+  "base": "9f9eb9a4e788c148a686952b7fb06e5a1ad9bdc7",
+  "cube": "bf49c137946874ccac683d559f639610a8c2cf7f"
+ },
+ "results": [
+  {
+   "check": "closed_mesh",
+   "target": "base",
+   "passed": true,
+   "measured": {
+    "watertight": true,
+    "consistent": true,
+    "volume": 4800.0
+   },
+   "limit": "watertight, consistent, volume > 0"
+  },
+  {
+   "check": "size",
+   "target": "base",
+   "passed": true,
+   "measured": [
+    40.0,
+    40.0,
+    3.0
+   ],
+   "limit": {
+    "expected": [
+     40,
+     40,
+     null
+    ],
+    "tolerance": "0.5 mm"
+   }
+  },
+  {
+   "check": "printable_wall",
+   "target": "base",
+   "passed": true,
+   "measured": 3.0,
+   "limit": 1.2
+  },
+  {
+   "check": "closed_mesh",
+   "target": "cube",
+   "passed": true,
+   "measured": {
+    "watertight": true,
+    "consistent": true,
+    "volume": 6433.686
+   },
+   "limit": "watertight, consistent, volume > 0"
+  },
+  {
+   "check": "size",
+   "target": "cube",
+   "passed": true,
+   "measured": [
+    20.0,
+    20.0,
+    20.0
+   ],
+   "limit": {
+    "expected": [
+     20,
+     20,
+     null
+    ],
+    "tolerance": "0.5 mm"
+   }
+  },
+  {
+   "check": "through_holes",
+   "target": "cube",
+   "passed": true,
+   "measured": 1,
+   "limit": 1
+  },
+  {
+   "check": "printable_wall",
+   "target": "cube",
+   "passed": true,
+   "measured": 5.005,
+   "limit": 1.2
+  },
+  {
+   "check": "contact",
+   "target": "cube on base",
+   "passed": true,
+   "measured": 0.0,
+   "limit": 0.1
+  },
+  {
+   "check": "overlap",
+   "target": "base / cube",
+   "passed": true,
+   "measured": 0.1,
+   "limit": 0.3
+  },
+  {
+   "check": "closed_mesh",
+   "target": "scene",
+   "passed": true,
+   "measured": {
+    "watertight": true,
+    "consistent": true,
+    "volume": 11201.517
+   },
+   "limit": "watertight, consistent, volume > 0"
+  },
+  {
+   "check": "one_piece",
+   "target": "scene",
+   "passed": true,
+   "measured": 1,
+   "limit": 1
+  },
+  {
+   "check": "printable_fit",
+   "target": "scene",
+   "passed": true,
+   "measured": [
+    40.0,
+    40.0,
+    22.9
+   ],
+   "limit": 200.0
+  },
+  {
+   "check": "round_trip",
+   "target": "runs\\fault_api\\scene.stl",
+   "passed": true,
+   "measured": "loaded, closed: True, bodies: 1",
+   "limit": "closed_mesh and one_piece"
+  },
+  {
+   "check": "layout",
+   "target": "scene",
+   "passed": true,
+   "measured": "ok",
+   "limit": "inside its parent, clear space between neighbours"
+  }
+ ],
+ "issues": [],
+ "dismissed": [],
+ "checked": true,
+ "seen": true,
+ "audited": true,
+ "looks": 1,
+ "step": 6,
+ "errors_in_a_row": 0,
+ "refused_in_a_row": 0,
+ "rounds": 0,
+ "history": [
+  {
+   "step": 1,
+   "agent": "planner",
+   "reason": "There is no plan yet, and nothing has been built, so the first step must be to create one from the prompt.",
+   "instruction": "Write a complete plan covering every explicit element of the request as separate buildable entries: (1) a base plate 40 x 40 mm in footprint with some reasonable thickness (state the chosen thickness, e.g. 3-5 mm); (2) a cube exactly 20 x 20 x 20 mm sitting on top of that base, centred; (3) a cylindrical through-hole of 10 mm diameter running vertically through the full 20 mm height of the cube, coaxial with the cube centre and open at both the top face and the bottom face where it meets the base; plus any joiner/assembly entry that positions the cube on the base. Record dimensions in mm, keep units consistent, and note the checkable numbers (cube 20 mm sides, hole diameter 10 mm, hole depth spanning the cube height, base 40 x 40 mm) so the checker can measure them later.",
+   "result": "Planned 2 objects: base, cube. Layout is valid.",
+   "seconds": 9.92
+  },
+  {
+   "step": 2,
+   "agent": "auditor",
+   "reason": "The plan exists but was never audited, and at a glance it only lists base and cube with no entry for the 10 mm through-hole, so a plan-vs-prompt comparison must happen before any build work is spent on incomplete geometry.",
+   "instruction": "Compare the plan against the request item by item: 20 mm cube, 10 mm diameter round hole passing fully through the cube top-to-bottom (check whether the cube entry is a plain box or an extruded 2D profile with a circular cutout, and that the cut depth exceeds 20 mm), 40 x 40 mm base, and the cube actually resting on top of the base rather than intersecting or floating. Report the missing hole as a concrete plan defect with the shape code needed to express it, and note any dimension or placement mismatch.",
+   "result": "Everything in the prompt is in the plan.",
+   "seconds": 3.47
+  },
+  {
+   "step": 3,
+   "agent": "builder",
+   "reason": "The plan is audited and complete, and both planned objects (base, cube) are waiting to be built; nothing can be checked or reviewed until geometry exists.",
+   "instruction": "Build 'base' as a 40 x 40 mm flat plate and 'cube' as a 20 x 20 x 20 mm block centered on the plate, with a 10 mm diameter hole running fully through the cube along the vertical (top-to-bottom) axis and positioned to sit above the base.",
+   "result": "Built base, cube; 0 object(s) left untouched.",
+   "seconds": 1.33
+  },
+  {
+   "step": 4,
+   "agent": "checker",
+   "reason": "The builder finished both base and cube, no custom shapes remain, and checks have not been run on the current files; measuring and joining must happen before any visual review or repair.",
+   "instruction": "Measure the built files with code: base footprint 40 x 40 mm and thickness, cube side 20 mm, and the 10 mm round hole through the cube \u2014 verify the hole is a true through-hole from the top face to the bottom face (no leftover material in the middle), is 10 mm in diameter, and is centred. Report every measured deviation as a problem instead of guessing, then join the parts into scene.stl and note the overall bounding box.",
+   "result": "14 of 14 checks passed.",
+   "seconds": 3.81
+  },
+  {
+   "step": 5,
+   "agent": "vision",
+   "reason": "Everything is built and all numeric checks pass, but nothing has looked at the actual rendering of this version yet - and a hole going all the way through plus part placement is exactly the kind of thing measurements can miss.",
+   "instruction": "Render the joined scene from several angles (top-down and side views) and report anything wrong visually: is there a clear 10 mm round hole fully passing top-to-bottom through the 20 mm cube, is the cube centered on and sitting on the 40 x 40 mm base with no floating or intersecting parts, and are proportions consistent (cube smaller than base)? Note any suspicious or unreadable geometry.",
+   "result": "Looked at vision_1.png. Saw {'base': 1, 'cube': 1, 'hole': 1}. No issues.",
+   "seconds": 7.55
+  },
+  {
+   "step": 6,
+   "agent": "finish",
+   "reason": "Both planned parts (base, cube) are built with no items waiting or unwritten, all 14 geometry checks passed, the auditor found nothing missing against the prompt, and vision confirmed the expected content (base, cube, and the through-hole) with no issues. There are no open problems remaining, so the run is complete.",
+   "instruction": "",
+   "result": "The run is complete.",
+   "seconds": 2.15
+  }
+ ],
+ "best": {
+  "failed": 0,
+  "step": 3,
+  "plan": {
+   "objects": [
+    {
+     "name": "base",
+     "shape": "block",
+     "args": {
+      "width": 40,
+      "depth": 40,
+      "height": 3
+     },
+     "size": [
+      40,
+      40,
+      null
+     ],
+     "holes": null,
+     "rests_on": null,
+     "inside": false,
+     "x": 0,
+     "y": 0,
+     "turn": 0
+    },
+    {
+     "name": "cube",
+     "shape": "block",
+     "args": {
+      "width": 20,
+      "depth": 20,
+      "height": 20,
+      "hole": 10
+     },
+     "size": [
+      20,
+      20,
+      null
+     ],
+     "holes": 1,
+     "rests_on": "base",
+     "inside": false,
+     "x": 0,
+     "y": 0,
+     "turn": 0
+    }
+   ],
+   "notes": [
+    "The prompt supplies every size, so nothing was chosen.",
+    "The 20 mm cube is centred on the 40 x 40 mm base, leaving 10 mm of clear base around it."
+   ]
+  },
+  "results": [
+   {
+    "check": "closed_mesh",
+    "target": "base",
+    "passed": true,
+    "measured": {
+     "watertight": true,
+     "consistent": true,
+     "volume": 4800.0
+    },
+    "limit": "watertight, consistent, volume > 0"
+   },
+   {
+    "check": "size",
+    "target": "base",
+    "passed": true,
+    "measured": [
+     40.0,
+     40.0,
+     3.0
+    ],
+    "limit": {
+     "expected": [
+      40,
+      40,
+      null
+     ],
+     "tolerance": "0.5 mm"
+    }
+   },
+   {
+    "check": "printable_wall",
+    "target": "base",
+    "passed": true,
+    "measured": 3.0,
+    "limit": 1.2
+   },
+   {
+    "check": "closed_mesh",
+    "target": "cube",
+    "passed": true,
+    "measured": {
+     "watertight": true,
+     "consistent": true,
+     "volume": 6433.686
+    },
+    "limit": "watertight, consistent, volume > 0"
+   },
+   {
+    "check": "size",
+    "target": "cube",
+    "passed": true,
+    "measured": [
+     20.0,
+     20.0,
+     20.0
+    ],
+    "limit": {
+     "expected": [
+      20,
+      20,
+      null
+     ],
+     "tolerance": "0.5 mm"
+    }
+   },
+   {
+    "check": "through_holes",
+    "target": "cube",
+    "passed": true,
+    "measured": 1,
+    "limit": 1
+   },
+   {
+    "check": "printable_wall",
+    "target": "cube",
+    "passed": true,
+    "measured": 5.005,
+    "limit": 1.2
+   },
+   {
+    "check": "contact",
+    "target": "cube on base",
+    "passed": true,
+    "measured": 0.0,
+    "limit": 0.1
+   },
+   {
+    "check": "overlap",
+    "target": "base / cube",
+    "passed": true,
+    "measured": 0.1,
+    "limit": 0.3
+   },
+   {
+    "check": "closed_mesh",
+    "target": "scene",
+    "passed": true,
+    "measured": {
+     "watertight": true,
+     "consistent": true,
+     "volume": 11201.517
+    },
+    "limit": "watertight, consistent, volume > 0"
+   },
+   {
+    "check": "one_piece",
+    "target": "scene",
+    "passed": true,
+    "measured": 1,
+    "limit": 1
+   },
+   {
+    "check": "printable_fit",
+    "target": "scene",
+    "passed": true,
+    "measured": [
+     40.0,
+     40.0,
+     22.9
+    ],
+    "limit": 200.0
+   },
+   {
+    "check": "round_trip",
+    "target": "runs\\fault_api\\scene.stl",
+    "passed": true,
+    "measured": "loaded, closed: True, bodies: 1",
+    "limit": "closed_mesh and one_piece"
+   },
+   {
+    "check": "layout",
+    "target": "scene",
+    "passed": true,
+    "measured": "ok",
+    "limit": "inside its parent, clear space between neighbours"
+   }
+  ]
+ },
+ "status": "finished"
+}

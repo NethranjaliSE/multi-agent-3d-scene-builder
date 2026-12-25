@@ -1,0 +1,91 @@
+{
+  "objects": [
+    {
+      "name": "base",
+      "shape": "block",
+      "args": {
+        "width": 120,
+        "depth": 80,
+        "height": 3
+      },
+      "size": [
+        120,
+        80,
+        null
+      ],
+      "holes": null,
+      "rests_on": null,
+      "inside": false,
+      "x": 0,
+      "y": 0,
+      "turn": 0
+    },
+    {
+      "name": "table",
+      "shape": "round_table",
+      "args": {
+        "diameter": 60,
+        "height": 40,
+        "top": 4,
+        "leg": 5
+      },
+      "size": [
+        60,
+        60,
+        40
+      ],
+      "holes": null,
+      "rests_on": "base",
+      "inside": false,
+      "x": -20,
+      "y": 0,
+      "turn": 0
+    },
+    {
+      "name": "mug",
+      "shape": "mug",
+      "args": {
+        "diameter": 14,
+        "height": 16,
+        "wall": 1.6
+      },
+      "size": [
+        null,
+        null,
+        16
+      ],
+      "holes": null,
+      "rests_on": "table",
+      "inside": false,
+      "x": -20,
+      "y": 0,
+      "turn": 0
+    },
+    {
+      "name": "cat",
+      "shape": "cat",
+      "args": {
+        "width": 25,
+        "depth": 20,
+        "height": 26
+      },
+      "size": [
+        null,
+        null,
+        26
+      ],
+      "holes": null,
+      "rests_on": "base",
+      "inside": false,
+      "x": 36,
+      "y": 0,
+      "turn": 0
+    }
+  ],
+  "notes": [
+    "The prompt gives no base thickness, so a 3 mm base was added to hold the table and the cat.",
+    "The prompt gives no mug size, so a 14 mm diameter, 16 mm high mug was chosen and it stands on the table top.",
+    "The prompt gives no cat size, so a 25 x 20 x 26 mm sitting cat was chosen, placed to the right of the table with about 13 mm clear space.",
+    "All objects stay inside the 120 x 80 mm base."
+  ]
+}

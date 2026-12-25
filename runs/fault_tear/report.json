@@ -1,0 +1,20 @@
+{
+  "prompt": "A round table 60 mm across and 40 mm high with a mug on it, and a cat sitting beside the table, on a 120 x 80 mm base",
+  "status": "finished",
+  "stop_reason": null,
+  "checks_passed": 24,
+  "checks_total": 24,
+  "still_failing": [],
+  "open_issues": [],
+  "changes_and_notes": [
+    "The prompt gives no mug size, so 14 mm diameter and 16 mm tall were chosen.",
+    "The prompt gives no cat size, so 28 x 20 x 24 mm was chosen.",
+    "The mug stands on the table top at the table's centre, handle pointing +x.",
+    "The cat sits to the right of the table with about 15 mm of clear space between them."
+  ],
+  "fault_injected": "deleted 20 triangles from cat",
+  "steps": 9,
+  "revision_rounds": 0,
+  "tokens": 13161,
+  "cost": 0.00164
+}

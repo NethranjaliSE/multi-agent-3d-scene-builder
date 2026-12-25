@@ -1,0 +1,18 @@
+{
+  "prompt": "A 20 mm cube with a 10 mm round hole through it from top to bottom, on a 40 x 40 mm base",
+  "status": "finished",
+  "stop_reason": null,
+  "checks_passed": 14,
+  "checks_total": 14,
+  "still_failing": [],
+  "open_issues": [],
+  "changes_and_notes": [
+    "The prompt supplies every size, so nothing was chosen.",
+    "The 20 mm cube is centred on the 40 x 40 mm base, leaving 10 mm of clear base around it."
+  ],
+  "fault_injected": "api",
+  "steps": 6,
+  "revision_rounds": 0,
+  "tokens": 9173,
+  "cost": 0.001285
+}

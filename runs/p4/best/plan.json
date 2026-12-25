@@ -1,0 +1,94 @@
+{
+  "objects": [
+    {
+      "name": "base",
+      "shape": "block",
+      "args": {
+        "width": 150,
+        "depth": 120,
+        "height": 3
+      },
+      "size": [
+        150,
+        120,
+        null
+      ],
+      "holes": null,
+      "rests_on": null,
+      "inside": false,
+      "x": 0,
+      "y": 0,
+      "turn": 0
+    },
+    {
+      "name": "sofa",
+      "shape": "sofa",
+      "args": {
+        "width": 60,
+        "depth": 25,
+        "height": 20
+      },
+      "size": null,
+      "holes": null,
+      "rests_on": "base",
+      "inside": false,
+      "x": -30,
+      "y": 45,
+      "turn": 0
+    },
+    {
+      "name": "bookshelf",
+      "shape": "bookshelf",
+      "args": {
+        "width": 45,
+        "depth": 15,
+        "height": 55,
+        "shelves": 4
+      },
+      "size": null,
+      "holes": null,
+      "rests_on": "base",
+      "inside": false,
+      "x": 45,
+      "y": 50,
+      "turn": 0
+    },
+    {
+      "name": "coffee_table",
+      "shape": "coffee_table",
+      "args": {
+        "width": 40,
+        "depth": 20,
+        "height": 15
+      },
+      "size": null,
+      "holes": null,
+      "rests_on": "base",
+      "inside": false,
+      "x": -25,
+      "y": 15,
+      "turn": 0
+    },
+    {
+      "name": "floor_lamp",
+      "shape": "floor_lamp",
+      "args": {
+        "diameter": 14,
+        "height": 50
+      },
+      "size": null,
+      "holes": null,
+      "rests_on": "base",
+      "inside": false,
+      "x": 40,
+      "y": 15,
+      "turn": 0
+    }
+  ],
+  "notes": [
+    "Base is 150 x 120 mm as given; it is the only object with rests_on = null.",
+    "No sizes were given for the furniture, so a 60 x 25 mm sofa, 45 x 15 x 55 mm bookshelf with 4 shelves, 40 x 20 mm coffee table and 14 mm wide, 50 mm tall floor lamp were chosen.",
+    "Sofa and bookshelf sit against the back edge, coffee table and lamp in front; the closest gap is about 7.5 mm (sofa front to coffee table), the others much larger, so nothing touches.",
+    "Every object stays inside the 150 x 120 mm base edges."
+  ]
+}

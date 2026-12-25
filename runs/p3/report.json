@@ -1,0 +1,19 @@
+{
+  "prompt": "A straight staircase of ten steps, each 30 mm wide, 5 mm high and 8 mm deep, with a handrail on the left",
+  "status": "finished",
+  "stop_reason": null,
+  "checks_passed": 12,
+  "checks_total": 12,
+  "still_failing": [],
+  "open_issues": [],
+  "changes_and_notes": [
+    "Single object, so no base is needed and this entry has rests_on = null.",
+    "Ten steps of 5 mm rise and 8 mm run give a 30 mm wide, 80 mm deep flight; the left handrail (2.5 mm thick, 18 mm high) makes the overall height greater than 50 mm, so the total height is left for the code to work out.",
+    "The staircase climbs away from the viewer (+y) and the handrail is on the climber's left (-x), as asked."
+  ],
+  "fault_injected": null,
+  "steps": 17,
+  "revision_rounds": 2,
+  "tokens": 48100,
+  "cost": 0.01039
+}

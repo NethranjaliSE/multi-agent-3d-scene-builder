@@ -1,0 +1,49 @@
+{
+  "objects": [
+    {
+      "name": "base",
+      "shape": "block",
+      "args": {
+        "width": 40,
+        "depth": 40,
+        "height": 3
+      },
+      "size": [
+        40,
+        40,
+        null
+      ],
+      "holes": null,
+      "rests_on": null,
+      "inside": false,
+      "x": 0,
+      "y": 0,
+      "turn": 0
+    },
+    {
+      "name": "cube",
+      "shape": "block",
+      "args": {
+        "width": 20,
+        "depth": 20,
+        "height": 20,
+        "hole": 10
+      },
+      "size": [
+        20,
+        20,
+        null
+      ],
+      "holes": 1,
+      "rests_on": "base",
+      "inside": false,
+      "x": 0,
+      "y": 0,
+      "turn": 0
+    }
+  ],
+  "notes": [
+    "The prompt gives no base height, so 3 mm was chosen.",
+    "The cube is centred on the base at x=0, y=0."
+  ]
+}

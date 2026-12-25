@@ -1,0 +1,67 @@
+{
+  "objects": [
+    {
+      "name": "base",
+      "shape": "block",
+      "args": {
+        "width": 70,
+        "depth": 80,
+        "height": 3
+      },
+      "size": [
+        null,
+        null,
+        null
+      ],
+      "holes": null,
+      "rests_on": null,
+      "inside": false,
+      "x": 0,
+      "y": 0,
+      "turn": 0
+    },
+    {
+      "name": "box",
+      "shape": "closed_box",
+      "args": {
+        "width": 40,
+        "depth": 54,
+        "height": 54,
+        "wall": 1.6
+      },
+      "size": [
+        40,
+        null,
+        null
+      ],
+      "holes": null,
+      "rests_on": "base",
+      "inside": false,
+      "x": 0,
+      "y": 0,
+      "turn": 0
+    },
+    {
+      "name": "ball",
+      "shape": "ball",
+      "args": {
+        "diameter": 36.0
+      },
+      "size": null,
+      "holes": null,
+      "rests_on": "box",
+      "inside": true,
+      "x": 0,
+      "y": 0,
+      "turn": 0
+    }
+  ],
+  "notes": [
+    "Contradiction kept as written: the ball is 50 mm but the enclosing box is only 40 mm wide, so the ball cannot actually fit inside it.",
+    "The prompt states only the ball's 50 mm diameter, so no x/y/z size is given for it.",
+    "Box depth and height were not given; 54 mm was chosen so the interior could hold the ball if the width were not fixed.",
+    "No base was given in the prompt, so a 70 x 80 x 3 mm block named 'base' was added to carry the box.",
+    "Box wall thickness left at the 1.6 mm default.",
+    "CONTRADICTION: 'ball' measures [50.0, 50.0, 50.0] mm but must fit inside 'box', which has only [36.8, 50.8, 50.8] mm of space. 'ball' was reduced to [36.0, 36.0, 36.0] mm. It also touches the floor of 'box', because the scene must be one piece."
+  ]
+}

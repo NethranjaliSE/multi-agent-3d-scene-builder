@@ -13,7 +13,7 @@ import config
 from agents import AGENTS, ask_json, open_problems
 from llm import BudgetExceeded, LLMError
 from render import VIEWS, render
-from scene import check_scene, pending
+from scene import pending, unwritten
 
 PROMPT = """You are the supervisor of a team that turns a request into a 3D scene.
 Choose which agent works next. Reply with one JSON object only:
@@ -72,6 +72,10 @@ def refusal(state, agent):
         return "there is no plan yet"
     waiting = pending(state["plan"], state["built"])
     failed = [r for r in state["results"] if not r["passed"]]
+    if agent == "modeller":
+        return None if unwritten(state["plan"]) else "no custom object needs its shape written"
+    if agent in ("builder", "checker", "vision") and unwritten(state["plan"]):
+        return f"the modeller must first write the shape of {', '.join(unwritten(state['plan']))}"
     if agent == "builder":
         return None if waiting else "every object is already built"
     if agent == "auditor":
@@ -101,7 +105,7 @@ def refusal(state, agent):
 
 def fallback(state):
     """A safe next step, used only when the supervisor cannot give one."""
-    order = ["planner", "fixer", "builder", "checker", "auditor", "vision", "finish"]
+    order = ["planner", "fixer", "modeller", "builder", "checker", "auditor", "vision", "finish"]
     return next((a for a in order if a != "vision" or vision_possible(state)
                  if refusal(state, a) is None), "finish")
 
@@ -116,6 +120,7 @@ def describe(state):
     vision = "turned off" if not state["use_vision"] else "done for this version" if state["seen"] else (
         "not done for this version" if vision_possible(state) else "no looks left")
     lines = [f"- plan: {', '.join(o['name'] for o in state['plan']['objects'])}",
+             f"- custom shapes to be written: {', '.join(unwritten(state['plan'])) or 'none'}",
              f"- waiting to be built: {', '.join(waiting) or 'nothing'}", f"- checks: {checks}",
              f"- auditor: {'done for this plan' if state['audited'] else 'not done for this plan'}",
              f"- vision: {vision}", "- open problems:"]
