@@ -1,0 +1,82 @@
+{
+  "objects": [
+    {
+      "name": "base",
+      "shape": "block",
+      "args": {
+        "width": 120,
+        "depth": 80,
+        "height": 3
+      },
+      "size": [
+        120,
+        80,
+        null
+      ],
+      "holes": null,
+      "rests_on": null,
+      "inside": false,
+      "x": 0,
+      "y": 0,
+      "turn": 0
+    },
+    {
+      "name": "table",
+      "shape": "round_table",
+      "args": {
+        "diameter": 60,
+        "height": 40,
+        "top": 4,
+        "leg": 5
+      },
+      "size": [
+        null,
+        null,
+        40
+      ],
+      "holes": null,
+      "rests_on": "base",
+      "inside": false,
+      "x": -25,
+      "y": 0,
+      "turn": 0
+    },
+    {
+      "name": "mug",
+      "shape": "mug",
+      "args": {
+        "diameter": 16,
+        "height": 18,
+        "wall": 1.6
+      },
+      "size": null,
+      "holes": null,
+      "rests_on": "table",
+      "inside": false,
+      "x": -25,
+      "y": 0,
+      "turn": 0
+    },
+    {
+      "name": "cat",
+      "shape": "cat",
+      "args": {
+        "width": 20,
+        "depth": 30,
+        "height": 26
+      },
+      "size": null,
+      "holes": null,
+      "rests_on": "base",
+      "inside": false,
+      "x": 30,
+      "y": 0,
+      "turn": 0
+    }
+  ],
+  "notes": [
+    "The prompt gives no mug size, so 16 mm diameter and 18 mm tall were chosen; the mug stands centred on the table top.",
+    "The prompt gives no cat size, so 20 x 30 x 26 mm was chosen, placed to the right of the table with about 15 mm clear space.",
+    "All three objects sit on the 120 x 80 mm base named 'base'; the base is the only object with rests_on = null."
+  ]
+}

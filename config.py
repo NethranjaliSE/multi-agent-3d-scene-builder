@@ -9,3 +9,6 @@ VISION = "qwen/qwen4-35b-a3b"                  # looks at rendered images
 VISION_BACKUP = "qwen/qwen3-vl-235b-a22b-instruct"  # stronger, costs more
 
 MAX_COST_PER_RUN = 0.06  # US dollars
+MAX_TOKENS_PER_RUN = 400_000
+MAX_STEPS = 25           # supervisor decisions in one run
+MAX_LOOKS = 4            # times the vision model may look in one run

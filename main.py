@@ -1,46 +1,87 @@
 """One command from prompt to scene.stl:
 
     python main.py "a cat beside a round table"
+    python main.py --resume runs/my_run
+    python main.py --edit runs/my_run "make the table taller"
 """
 import argparse
+import shutil
 import sys
 import time
 from pathlib import Path
 
 import config
-from llm import LLM, BudgetExceeded, LLMError
-from planner import make_plan
-from scene import save_scene
+import faults
+from llm import LLM, LLMError
+from supervisor import load_state, new_state, run, save_state
+
+
+def start_edit(source, out, request):
+    """Copy a finished run and add the edit as an open problem. Files of objects
+    that the edit does not change are never written again."""
+    old = load_state(source)
+    if not old["plan"]:
+        sys.exit(f"{source} has no plan to edit.")
+    state = new_state(f"{old['prompt']}\nThen the person asked for this change: {request}",
+                      use_vision=old["use_vision"])
+    state["plan"], state["built"] = old["plan"], old["built"]
+    state["issues"] = [{"from": "user", "problem": request}]
+    shutil.copytree(Path(source) / "objects", out / "objects")
+    return state
 
 
 def main():
     parser = argparse.ArgumentParser(description="Turn a text prompt into scene.stl")
-    parser.add_argument("prompt")
+    parser.add_argument("prompt", nargs="?")
     parser.add_argument("--out", help="folder for the results (default: runs/<time>)")
-    parser.add_argument("--inject-fault", choices=["api"], help="break the run on purpose")
+    parser.add_argument("--resume", metavar="FOLDER", help="continue a run that was stopped")
+    parser.add_argument("--edit", metavar="FOLDER", help="apply the prompt as a change to a finished run")
+    parser.add_argument("--no-vision", action="store_true", help="turn the vision model off")
+    parser.add_argument("--inject-fault", choices=faults.NAMES, help="break the run on purpose")
     args = parser.parse_args()
+    if not args.resume and not args.prompt:
+        parser.error("give a prompt, or use --resume FOLDER")
 
-    out = Path(args.out or f"runs/{time.strftime('%Y%m%d_%H%M%S')}")
-    out.mkdir(parents=True, exist_ok=True)
-    (out / "prompt.txt").write_text(args.prompt, encoding="utf-8")
+    out = Path(args.resume or args.out or f"runs/{time.strftime('%Y%m%d_%H%M%S')}")
+    if args.resume:
+        if not (out / "state.json").exists():
+            sys.exit(f"There is no saved run in {out}")
+        state = load_state(out)
+        if state["status"] != "running":
+            sys.exit(f"That run has already ended ({state['status']}).")
+        print(f"Resuming after step {state['step']}")
+    else:
+        if (out / "state.json").exists():
+            sys.exit(f"{out} already holds a run. Use --resume {out}, or choose another --out.")
+        out.mkdir(parents=True, exist_ok=True)
+        state = (start_edit(args.edit, out, args.prompt) if args.edit
+                 else new_state(args.prompt, args.inject_fault, not args.no_vision))
+        (out / "prompt.txt").write_text(state["prompt"], encoding="utf-8")
+        save_state(state, out)
     try:
-        llm = LLM(out / "trace.jsonl", max_cost=config.MAX_COST_PER_RUN,
+        llm = LLM(out / "trace.jsonl", config.MAX_COST_PER_RUN, config.MAX_TOKENS_PER_RUN,
                   inject_api_fault=args.inject_fault == "api")
-        plan, solids, problems = make_plan(llm, args.prompt)
-    except (LLMError, BudgetExceeded, RuntimeError) as exc:
-        sys.exit(f"Stopped: {exc}")
+    except LLMError as exc:
+        sys.exit(str(exc))
+    try:
+        report = run(state, llm, out)
+    except KeyboardInterrupt:
+        sys.exit(f"\nStopped. Continue with: python main.py --resume {out}")
 
-    results = save_scene(plan, solids, out)
-    failed = [r for r in results if not r["passed"]]
-    for r in failed:
+    print()
+    for r in report["still_failing"]:
         print("FAIL", r["check"], "|", r["target"], "|", r["measured"], "| limit", r["limit"])
-    for p in problems:
-        print("STILL WRONG:", p)
-    for note in plan["notes"]:
+    for issue in report["open_issues"]:
+        print("OPEN ISSUE", f"[{issue['from']}]", issue["problem"])
+    for note in report["changes_and_notes"]:
         print("Note:", note)
-    print(f"{len(results) - len(failed)} of {len(results)} checks passed | cost ${llm.cost:.5f}")
+    print(f"{report['checks_passed']} of {report['checks_total']} checks passed | "
+          f"{report['steps']} steps | {report['tokens']} tokens | ${report['cost']:.5f}")
+    if not (out / "scene.stl").exists():
+        print("No scene could be built.")
+        return 1
     print("Saved:", out / "scene.stl")
-    return 1 if failed or problems else 0
+    return 0 if report["status"] == "finished" else 1
 
 
 if __name__ == "__main__":

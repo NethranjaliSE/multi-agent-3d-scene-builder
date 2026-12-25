@@ -9,14 +9,18 @@ No model is used here. A plan is a dictionary:
               "x": -25, "y": 0, "turn": 0}],
  "notes": ["anything that was changed, and why"]}
 """
+import hashlib
 import inspect
+import io
 import itertools
 import json
 from pathlib import Path
 
+import numpy as np
+import trimesh
+
 import shapes
-from checks import run_all, to_trimesh
-from render import VIEWS, render
+from checks import check_closed, result, run_all, to_manifold, to_trimesh
 
 SINK = 0.1        # how far an object sinks into what it rests on, so they fuse
 MIN_SPACING = 1   # clear space between objects that stand side by side
@@ -192,25 +196,83 @@ def _union(solids):
     return out
 
 
-def save_scene(plan, solids, folder):
-    """Write the STL files and pictures, run every check and save the results."""
-    folder = Path(folder)
-    parts = folder / "objects"
+def spec_key(plan, solids, name):
+    """Changes only when this object's own shape or position changes."""
+    o = next(o for o in plan["objects"] if o["name"] == name)
+    z = round(solids[name].bounding_box()[2], 4)
+    spec = [o["shape"], sorted(o["args"].items()), o.get("x", 0), o.get("y", 0), o.get("turn", 0), z]
+    return hashlib.sha1(json.dumps(spec).encode()).hexdigest()
+
+
+def pending(plan, built):
+    """Names whose saved file is missing or out of date."""
+    solids = build_solids(plan)
+    return [n for n in solids if built.get(n) != spec_key(plan, solids, n)]
+
+
+def build_objects(plan, folder, built):
+    """Write STL files only for objects that need it. Updates `built`.
+    Returns the names that were written."""
+    parts = Path(folder) / "objects"
     parts.mkdir(parents=True, exist_ok=True)
+    solids = build_solids(plan)
+    names = [n for n in solids if built.get(n) != spec_key(plan, solids, n)
+             or not (parts / f"{n}.stl").exists()]
+    for name in names:
+        to_trimesh(solids[name]).export(parts / f"{name}.stl")
+        built[name] = spec_key(plan, solids, name)
     for old in parts.glob("*.stl"):
         if old.stem not in solids:
-            old.unlink()  # object is no longer in the plan
-    objects = {}
-    for o in plan["objects"]:
-        mesh = to_trimesh(solids[o["name"]])
-        mesh.export(parts / f"{o['name']}.stl")
-        objects[o["name"]] = {"mesh": mesh, "size": _expected_size(o), "holes": o.get("holes"),
-                              "organic": o["shape"] in shapes.ORGANIC, "rests_on": o.get("rests_on")}
-    scene = to_trimesh(_union(solids))
-    scene.export(folder / "scene.stl")
-    for view in VIEWS:
-        render(scene, folder / f"{view}.png", view)
-    results = run_all(objects, scene, folder / "scene.stl")
+            old.unlink()
+            built.pop(old.stem, None)
+    return names
+
+
+def load_objects(plan, folder):
+    return {o["name"]: trimesh.load(Path(folder) / "objects" / f"{o['name']}.stl", force="mesh")
+            for o in plan["objects"]}
+
+
+def check_scene(plan, folder):
+    """Measure the files on disk, not what we meant to build.
+    Joins the objects into scene.stl. Returns (results, damaged): damaged lists
+    objects whose file no longer matches the plan and must be built again."""
+    folder = Path(folder)
+    fresh = build_solids(plan)
+    meshes, broken = {}, []
+    for name, mesh in load_objects(plan, folder).items():
+        closed = mesh.is_watertight and mesh.is_winding_consistent and mesh.volume > 0
+        if not closed or to_manifold(mesh).is_empty():
+            broken.append(name)
+        meshes[name] = mesh
+    if broken:
+        # A torn object cannot be joined or measured, so everything needing it fails.
+        results = [check_closed(meshes[n], n) for n in meshes]
+        results += [result(c, "scene", False, f"not measured: {', '.join(broken)} is broken", "")
+                    for c in ("contact", "overlap", "closed_mesh", "one_piece", "round_trip")]
+    else:
+        objects = {o["name"]: {"mesh": meshes[o["name"]], "size": _expected_size(o),
+                               "holes": o.get("holes"), "organic": o["shape"] in shapes.ORGANIC,
+                               "rests_on": o.get("rests_on")} for o in plan["objects"]}
+        scene = to_trimesh(_union({n: to_manifold(m) for n, m in meshes.items()}))
+        scene.export(folder / "scene.stl")
+        results = run_all(objects, scene, folder / "scene.stl")
+        layout = check_layout(plan, fresh)
+        results.append(result("layout", "scene", not layout, layout or "ok",
+                              "inside its parent, clear space between neighbours"))
+    damaged = []
+    if any(not r["passed"] for r in results):
+        for name, solid in fresh.items():
+            good = trimesh.load(io.BytesIO(to_trimesh(solid).export(file_type="stl")), file_type="stl")
+            m = meshes[name]
+            if len(m.faces) != len(good.faces) or not np.allclose(m.bounds, good.bounds, atol=1e-3):
+                damaged.append(name)
     (folder / "plan.json").write_text(json.dumps(plan, indent=2), encoding="utf-8")
     (folder / "checks.json").write_text(json.dumps(results, indent=2), encoding="utf-8")
-    return results
+    return results, damaged
+
+
+def save_scene(plan, solids, folder):
+    """Build and check in one go (used by tests)."""
+    build_objects(plan, folder, {})
+    return check_scene(plan, folder)[0]

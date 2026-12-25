@@ -23,7 +23,8 @@ class BudgetExceeded(RuntimeError):
 
 
 class LLM:
-    def __init__(self, trace_path, max_cost=0.06, retries=5, inject_api_fault=False):
+    def __init__(self, trace_path, max_cost=0.06, max_tokens_total=400_000,
+                 retries=5, inject_api_fault=False):
         load_dotenv()
         self.key = os.getenv("OPENROUTER_API_KEY", "").strip()
         if not self.key:
@@ -31,15 +32,22 @@ class LLM:
         self.trace_path = Path(trace_path)
         self.trace_path.parent.mkdir(parents=True, exist_ok=True)
         self.max_cost = max_cost
+        self.max_tokens_total = max_tokens_total
         self.retries = retries
         self.faults_left = 2 if inject_api_fault else 0
-        self.cost = self._cost_so_far()  # a resumed run keeps its old spending
+        self.cost, self.tokens = 0.0, 0
+        for row in self._old_rows():  # a resumed run keeps its old spending
+            self.cost += row.get("cost") or 0
+            self.tokens += (row.get("tokens_in") or 0) + (row.get("tokens_out") or 0)
 
-    def _cost_so_far(self):
+    def _old_rows(self):
         if not self.trace_path.exists():
-            return 0.0
-        lines = self.trace_path.read_text(encoding="utf-8").splitlines()
-        return sum(json.loads(line).get("cost") or 0 for line in lines if line.strip())
+            return
+        for line in self.trace_path.read_text(encoding="utf-8").splitlines():
+            try:
+                yield json.loads(line)
+            except ValueError:
+                pass  # the process was killed while writing this line
 
     def _trace(self, **row):
         with self.trace_path.open("a", encoding="utf-8") as f:
@@ -62,6 +70,8 @@ class LLM:
         """Call a model and return its text. Raises LLMError or BudgetExceeded."""
         if self.cost >= self.max_cost:
             raise BudgetExceeded(f"spent ${self.cost:.4f} of ${self.max_cost:.4f}")
+        if self.tokens >= self.max_tokens_total:
+            raise BudgetExceeded(f"used {self.tokens} of {self.max_tokens_total} tokens")
         payload = {"model": model, "messages": messages, "max_tokens": max_tokens, **extra}
         error = ""
         for attempt in range(1, self.retries + 1):
@@ -73,6 +83,7 @@ class LLM:
                     usage = body.get("usage") or {}
                     cost = float(usage.get("cost") or 0)
                     self.cost += cost
+                    self.tokens += (usage.get("prompt_tokens") or 0) + (usage.get("completion_tokens") or 0)
                     self._trace(agent=agent, model=model, reason=reason, attempt=attempt,
                                 ok=True, tokens_in=usage.get("prompt_tokens"),
                                 tokens_out=usage.get("completion_tokens"), cost=cost,

@@ -1,12 +1,13 @@
 """Draw a mesh to a PNG on the CPU: no GPU and no window needed."""
 import numpy as np
-from PIL import Image
+from PIL import Image, ImageDraw
 
 VIEWS = {"front": (0, 12), "corner": (35, 28), "side": (90, 12), "top": (0, 89)}
 
 
-def render(mesh, path=None, view="corner", size=512):
-    """view is a name from VIEWS or (turn, tilt) in degrees."""
+def render(mesh, path=None, view="corner", size=512, colours=None):
+    """view is a name from VIEWS or (turn, tilt) in degrees.
+    colours is one RGB row per face, or None for plain blue."""
     turn, tilt = np.radians(VIEWS[view] if isinstance(view, str) else view)
     forward = np.array([-np.sin(turn) * np.cos(tilt), np.cos(turn) * np.cos(tilt), -np.sin(tilt)])
     right = np.array([np.cos(turn), np.sin(turn), 0.0])
@@ -25,7 +26,8 @@ def render(mesh, path=None, view="corner", size=512):
     shade = 0.25 + 0.75 * np.clip(mesh.face_normals @ light, 0, 1)
     zbuf = np.full((big, big), np.inf)
     img = np.full((big, big, 3), 255, np.uint8)
-    colour = np.array([120, 165, 215])
+    if colours is None:
+        colours = np.tile([120, 165, 215], (len(mesh.faces), 1))
 
     for i in np.nonzero(mesh.face_normals @ forward < 0)[0]:  # faces toward us
         a, b, c = mesh.faces[i]
@@ -42,7 +44,7 @@ def render(mesh, path=None, view="corner", size=512):
         old = zbuf[y0:y1, x0:x1]
         draw = (w1 >= -1e-6) & (w2 >= -1e-6) & (w1 + w2 <= 1 + 1e-6) & (z < old)
         old[draw] = z[draw]
-        img[y0:y1, x0:x1][draw] = colour * shade[i]
+        img[y0:y1, x0:x1][draw] = colours[i] * shade[i]
 
     picture = Image.fromarray(img).resize((size, size), Image.LANCZOS)
     if path:
@@ -52,12 +54,44 @@ def render(mesh, path=None, view="corner", size=512):
 
 def sheet(meshes, path, view="corner", columns=4, size=300):
     """Put several named meshes in one labelled picture."""
-    from PIL import ImageDraw
-    rows = -(-len(meshes) // columns)
+    _page({n: render(m, view=view, size=size) for n, m in meshes.items()}, path, columns, size)
+
+
+PALETTE = {"red": (225, 85, 75), "blue": (90, 140, 225), "green": (90, 185, 100),
+           "orange": (245, 160, 60), "purple": (165, 105, 205), "cyan": (80, 195, 205),
+           "pink": (240, 140, 185), "brown": (165, 120, 85), "yellow": (225, 205, 70)}
+
+
+def scene_sheet(meshes, path, cutaway=False, size=512):
+    """Four views in one picture, one colour per object, for the vision model.
+    With cutaway, one view has its front half removed to show the inside.
+    Returns {object name: colour name}."""
+    import trimesh
+    names = {n: ("grey" if i == 0 else list(PALETTE)[(i - 1) % len(PALETTE)])
+             for i, n in enumerate(meshes)}
+
+    def combine(items):
+        rgb = [np.tile(PALETTE.get(names[n], (200, 200, 200)), (len(m.faces), 1)) for n, m in items.items()]
+        return trimesh.util.concatenate(list(items.values())), np.vstack(rgb)
+    whole, rgb = combine(meshes)
+    pictures = {v: render(whole, view=v, size=size, colours=rgb) for v in VIEWS}
+    if cutaway:
+        from checks import to_manifold, to_trimesh
+        middle = float(whole.bounds[:, 1].mean())
+        half = {n: to_trimesh(to_manifold(m).trim_by_plane([0, 1, 0], middle)) for n, m in meshes.items()}
+        mesh, half_rgb = combine({n: m for n, m in half.items() if len(m.faces)})
+        pictures.pop("side")
+        pictures["cutaway (front half removed)"] = render(mesh, view="corner", size=size, colours=half_rgb)
+    _page(pictures, path, 2, size)
+    return names
+
+
+def _page(pictures, path, columns, size):
+    rows = -(-len(pictures) // columns)
     page = Image.new("RGB", (columns * size, rows * (size + 20)), "white")
     pen = ImageDraw.Draw(page)
-    for i, (name, mesh) in enumerate(meshes.items()):
+    for i, (name, picture) in enumerate(pictures.items()):
         px, py = (i % columns) * size, (i // columns) * (size + 20)
-        page.paste(render(mesh, view=view, size=size), (px, py + 20))
+        page.paste(picture, (px, py + 20))
         pen.text((px + 8, py + 5), name, fill="black")
     page.save(path)
