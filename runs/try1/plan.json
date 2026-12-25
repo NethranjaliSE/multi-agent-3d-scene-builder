@@ -1,0 +1,50 @@
+{
+  "objects": [
+    {
+      "name": "base",
+      "shape": "block",
+      "args": {
+        "width": 40,
+        "depth": 40,
+        "height": 3
+      },
+      "size": [
+        40,
+        40,
+        null
+      ],
+      "holes": null,
+      "rests_on": null,
+      "inside": false,
+      "x": 0,
+      "y": 0,
+      "turn": 0
+    },
+    {
+      "name": "cube",
+      "shape": "block",
+      "args": {
+        "width": 20,
+        "depth": 20,
+        "height": 20,
+        "hole": 10
+      },
+      "size": [
+        20,
+        20,
+        20
+      ],
+      "holes": 1,
+      "rests_on": "base",
+      "inside": false,
+      "x": 0,
+      "y": 0,
+      "turn": 0
+    }
+  ],
+  "notes": [
+    "The prompt has several objects (base plus cube), so a 3 mm high block named 'base' was added to carry them.",
+    "The 10 mm hole is drilled through the cube from top to bottom.",
+    "The cube is centred on the 40 x 40 mm base and fits well inside its edges."
+  ]
+}

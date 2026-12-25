@@ -1,0 +1,131 @@
+[
+  {
+    "check": "closed_mesh",
+    "target": "base",
+    "passed": true,
+    "measured": {
+      "watertight": true,
+      "consistent": true,
+      "volume": 4800.0
+    },
+    "limit": "watertight, consistent, volume > 0"
+  },
+  {
+    "check": "size",
+    "target": "base",
+    "passed": true,
+    "measured": [
+      40.0,
+      40.0,
+      3.0
+    ],
+    "limit": {
+      "expected": [
+        40,
+        40,
+        null
+      ],
+      "tolerance": "0.5 mm"
+    }
+  },
+  {
+    "check": "printable_wall",
+    "target": "base",
+    "passed": true,
+    "measured": 3.0,
+    "limit": 1.2
+  },
+  {
+    "check": "closed_mesh",
+    "target": "cube",
+    "passed": true,
+    "measured": {
+      "watertight": true,
+      "consistent": true,
+      "volume": 6433.686
+    },
+    "limit": "watertight, consistent, volume > 0"
+  },
+  {
+    "check": "size",
+    "target": "cube",
+    "passed": true,
+    "measured": [
+      20.0,
+      20.0,
+      20.0
+    ],
+    "limit": {
+      "expected": [
+        20,
+        20,
+        20
+      ],
+      "tolerance": "0.5 mm"
+    }
+  },
+  {
+    "check": "through_holes",
+    "target": "cube",
+    "passed": true,
+    "measured": 1,
+    "limit": 1
+  },
+  {
+    "check": "printable_wall",
+    "target": "cube",
+    "passed": true,
+    "measured": 5.005,
+    "limit": 1.2
+  },
+  {
+    "check": "contact",
+    "target": "cube on base",
+    "passed": true,
+    "measured": 0.0,
+    "limit": 0.1
+  },
+  {
+    "check": "overlap",
+    "target": "base / cube",
+    "passed": true,
+    "measured": 0.1,
+    "limit": 0.3
+  },
+  {
+    "check": "closed_mesh",
+    "target": "scene",
+    "passed": true,
+    "measured": {
+      "watertight": true,
+      "consistent": true,
+      "volume": 11201.517
+    },
+    "limit": "watertight, consistent, volume > 0"
+  },
+  {
+    "check": "one_piece",
+    "target": "scene",
+    "passed": true,
+    "measured": 1,
+    "limit": 1
+  },
+  {
+    "check": "printable_fit",
+    "target": "scene",
+    "passed": true,
+    "measured": [
+      40.0,
+      40.0,
+      22.9
+    ],
+    "limit": 200.0
+  },
+  {
+    "check": "round_trip",
+    "target": "runs\\try1\\scene.stl",
+    "passed": true,
+    "measured": "loaded",
+    "limit": "closed_mesh and one_piece"
+  }
+]

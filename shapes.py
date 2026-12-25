@@ -70,6 +70,12 @@ def ball(diameter):
     return _fit(Manifold.sphere(1, 96), diameter, diameter, diameter)
 
 
+def closed_box(width, depth, height, wall=1.6):
+    """Sealed hollow box, for putting something inside."""
+    return _box(width, depth, height) - _box(
+        width - 2 * wall, depth - 2 * wall, height - 2 * wall, (0, 0, wall))
+
+
 # ---------- furniture ----------
 
 def round_table(diameter, height, top=4, leg=5):
@@ -127,7 +133,9 @@ def bookshelf(width, depth, height, shelves=4, board=1.8):
 # ---------- structures ----------
 
 def staircase(steps, width, rise, run, handrail="left", rail=2.5, rail_height=18):
-    """Climbs away from the viewer (+y). Left is the climber's left (-x)."""
+    """Climbs away from the viewer (+y). Left is the climber's left (-x).
+    handrail is left, right, both or none. A handrail makes the total height
+    larger than steps * rise."""
     length = steps * run
     solid = _join([_box(width, length - i * run, (i + 1) * rise, (0, i * run / 2, 0))
                    for i in range(steps)])
@@ -230,5 +238,5 @@ def hollow_log(length, diameter, wall=3):
 
 ORGANIC = {"cat", "rabbit", "mushroom", "hollow_log"}
 LIBRARY = {f.__name__: f for f in (
-    block, cylinder, ball, round_table, coffee_table, mug, sofa, floor_lamp, bookshelf,
+    block, cylinder, ball, closed_box, round_table, coffee_table, mug, sofa, floor_lamp, bookshelf,
     staircase, gatehouse, cat, rabbit, mushroom, hollow_log)}

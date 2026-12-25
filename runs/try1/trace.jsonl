@@ -1,0 +1,1 @@
+{"agent": "planner", "model": "qwen/qwen4-35b-a3b", "reason": "turn the prompt into a plan", "attempt": 1, "ok": true, "tokens_in": 1170, "tokens_out": 482, "cost": 0.0002389, "seconds": 4.34}
