@@ -23,7 +23,7 @@
       "expected": [
         120,
         80,
-        null
+        3
       ],
       "tolerance": "0.5 mm"
     }
@@ -85,27 +85,9 @@
     "measured": {
       "watertight": true,
       "consistent": true,
-      "volume": 1174.748
+      "volume": 856.73
     },
     "limit": "watertight, consistent, volume > 0"
-  },
-  {
-    "check": "size",
-    "target": "mug",
-    "passed": true,
-    "measured": [
-      19.22,
-      14.0,
-      16.0
-    ],
-    "limit": {
-      "expected": [
-        null,
-        null,
-        16
-      ],
-      "tolerance": "0.5 mm"
-    }
   },
   {
     "check": "printable_wall",
@@ -128,7 +110,7 @@
     "measured": {
       "watertight": true,
       "consistent": true,
-      "volume": 3352.917
+      "volume": 1580.661
     },
     "limit": "watertight, consistent, volume > 0"
   },
@@ -188,7 +170,7 @@
     "measured": {
       "watertight": true,
       "consistent": true,
-      "volume": 47381.395
+      "volume": 45304.797
     },
     "limit": "watertight, consistent, volume > 0"
   },
@@ -206,7 +188,7 @@
     "measured": [
       120.0,
       80.0,
-      58.8
+      56.8
     ],
     "limit": 200.0
   },

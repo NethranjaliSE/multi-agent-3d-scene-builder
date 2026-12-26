@@ -7,12 +7,15 @@
   "still_failing": [],
   "open_issues": [],
   "changes_and_notes": [
-    "The prompt gives no mug or cat sizes, so a 14 mm wide by 16 mm tall mug and a 24 x 20 x 30 mm cat were chosen.",
-    "The mug sits on the table top at its centre; the cat stands on the base beside the table with about 12 mm of clear space from the table edge."
+    "The prompt gives no mug or cat size, so a 14 x 18 mm mug and a 20 x 22 x 32 mm cat were chosen.",
+    "The cat stands to the right of the table with about 5 mm clear space from its edge."
   ],
+  "setup": "full",
+  "seconds": 25.2,
+  "seconds_lost_to_api_errors": 0,
   "fault_injected": null,
   "steps": 6,
   "revision_rounds": 0,
-  "tokens": 9574,
-  "cost": 0.00103
+  "tokens": 8600,
+  "cost": 0.001295
 }

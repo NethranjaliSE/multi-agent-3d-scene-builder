@@ -59,7 +59,7 @@
       "expected": [
         20,
         20,
-        null
+        20
       ],
       "tolerance": "0.5 mm"
     }

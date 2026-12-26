@@ -6,7 +6,7 @@
     "measured": {
       "watertight": true,
       "consistent": true,
-      "volume": 21000.0
+      "volume": 23100.0
     },
     "limit": "watertight, consistent, volume > 0"
   },
@@ -19,43 +19,25 @@
   },
   {
     "check": "closed_mesh",
-    "target": "rabbit",
+    "target": "hollow_log",
     "passed": true,
     "measured": {
       "watertight": true,
       "consistent": true,
-      "volume": 3032.804
-    },
-    "limit": "watertight, consistent, volume > 0"
-  },
-  {
-    "check": "contact",
-    "target": "rabbit on base",
-    "passed": true,
-    "measured": 0.0,
-    "limit": 0.1
-  },
-  {
-    "check": "closed_mesh",
-    "target": "log_1",
-    "passed": true,
-    "measured": {
-      "watertight": true,
-      "consistent": true,
-      "volume": 5566.664
+      "volume": 4796.452
     },
     "limit": "watertight, consistent, volume > 0"
   },
   {
     "check": "through_holes",
-    "target": "log_1",
+    "target": "hollow_log",
     "passed": true,
     "measured": 1,
     "limit": 1
   },
   {
     "check": "contact",
-    "target": "log_1 on base",
+    "target": "hollow_log on base",
     "passed": true,
     "measured": 0.0,
     "limit": 0.1
@@ -67,7 +49,7 @@
     "measured": {
       "watertight": true,
       "consistent": true,
-      "volume": 382.201
+      "volume": 209.778
     },
     "limit": "watertight, consistent, volume > 0"
   },
@@ -85,7 +67,7 @@
     "measured": {
       "watertight": true,
       "consistent": true,
-      "volume": 667.918
+      "volume": 209.778
     },
     "limit": "watertight, consistent, volume > 0"
   },
@@ -103,7 +85,7 @@
     "measured": {
       "watertight": true,
       "consistent": true,
-      "volume": 265.5
+      "volume": 209.778
     },
     "limit": "watertight, consistent, volume > 0"
   },
@@ -115,15 +97,44 @@
     "limit": 0.1
   },
   {
-    "check": "overlap",
-    "target": "base / rabbit",
+    "check": "closed_mesh",
+    "target": "rabbit",
     "passed": true,
-    "measured": 0.1,
-    "limit": 0.3
+    "measured": {
+      "watertight": true,
+      "consistent": true,
+      "volume": 3061.965
+    },
+    "limit": "watertight, consistent, volume > 0"
+  },
+  {
+    "check": "size",
+    "target": "rabbit",
+    "passed": true,
+    "measured": [
+      30.0,
+      15.0,
+      28.0
+    ],
+    "limit": {
+      "expected": [
+        30,
+        15,
+        28
+      ],
+      "tolerance": "5%"
+    }
+  },
+  {
+    "check": "contact",
+    "target": "rabbit on base",
+    "passed": true,
+    "measured": 0.0,
+    "limit": 0.1
   },
   {
     "check": "overlap",
-    "target": "base / log_1",
+    "target": "base / hollow_log",
     "passed": true,
     "measured": 0.1,
     "limit": 0.3
@@ -151,49 +162,35 @@
   },
   {
     "check": "overlap",
-    "target": "rabbit / log_1",
+    "target": "base / rabbit",
+    "passed": true,
+    "measured": 0.1,
+    "limit": 0.3
+  },
+  {
+    "check": "overlap",
+    "target": "hollow_log / mushroom_1",
     "passed": true,
     "measured": 0.0,
     "limit": 0.3
   },
   {
     "check": "overlap",
-    "target": "rabbit / mushroom_1",
+    "target": "hollow_log / mushroom_2",
     "passed": true,
     "measured": 0.0,
     "limit": 0.3
   },
   {
     "check": "overlap",
-    "target": "rabbit / mushroom_2",
+    "target": "hollow_log / mushroom_3",
     "passed": true,
     "measured": 0.0,
     "limit": 0.3
   },
   {
     "check": "overlap",
-    "target": "rabbit / mushroom_3",
-    "passed": true,
-    "measured": 0.0,
-    "limit": 0.3
-  },
-  {
-    "check": "overlap",
-    "target": "log_1 / mushroom_1",
-    "passed": true,
-    "measured": 0.0,
-    "limit": 0.3
-  },
-  {
-    "check": "overlap",
-    "target": "log_1 / mushroom_2",
-    "passed": true,
-    "measured": 0.0,
-    "limit": 0.3
-  },
-  {
-    "check": "overlap",
-    "target": "log_1 / mushroom_3",
+    "target": "hollow_log / rabbit",
     "passed": true,
     "measured": 0.0,
     "limit": 0.3
@@ -214,7 +211,28 @@
   },
   {
     "check": "overlap",
+    "target": "mushroom_1 / rabbit",
+    "passed": true,
+    "measured": 0.0,
+    "limit": 0.3
+  },
+  {
+    "check": "overlap",
     "target": "mushroom_2 / mushroom_3",
+    "passed": true,
+    "measured": 0.0,
+    "limit": 0.3
+  },
+  {
+    "check": "overlap",
+    "target": "mushroom_2 / rabbit",
+    "passed": true,
+    "measured": 0.0,
+    "limit": 0.3
+  },
+  {
+    "check": "overlap",
+    "target": "mushroom_3 / rabbit",
     "passed": true,
     "measured": 0.0,
     "limit": 0.3
@@ -226,7 +244,7 @@
     "measured": {
       "watertight": true,
       "consistent": true,
-      "volume": 30871.948
+      "volume": 31548.845
     },
     "limit": "watertight, consistent, volume > 0"
   },
@@ -242,9 +260,9 @@
     "target": "scene",
     "passed": true,
     "measured": [
-      100.0,
+      110.0,
       70.0,
-      28.9
+      30.9
     ],
     "limit": 200.0
   },

@@ -7,12 +7,14 @@
   "still_failing": [],
   "open_issues": [],
   "changes_and_notes": [
-    "The prompt gives no base height, so 3 mm was chosen.",
-    "The cube is centred on the base at x=0, y=0."
+    "A base was added because the scene has more than one object and the prompt gives no ground of its own; it is 3 mm high under the 40 x 40 mm footprint given."
   ],
+  "setup": "full",
+  "seconds": 21.7,
+  "seconds_lost_to_api_errors": 0,
   "fault_injected": null,
   "steps": 6,
   "revision_rounds": 0,
-  "tokens": 8707,
-  "cost": 0.000956
+  "tokens": 8280,
+  "cost": 0.001201
 }

@@ -62,6 +62,11 @@ PALETTE = {"red": (225, 85, 75), "blue": (90, 140, 225), "green": (90, 185, 100)
            "pink": (240, 140, 185), "brown": (165, 120, 85), "yellow": (225, 205, 70)}
 
 
+# For the vision model. No pure side view: there, things that stand side by side
+# cover each other, and the model takes that for a mistake.
+SHEET_VIEWS = {"front": (0, 12), "from the right": (35, 28), "from the left": (-35, 28), "top": (0, 89)}
+
+
 def scene_sheet(meshes, path, cutaway=False, size=512):
     """Four views in one picture, one colour per object, for the vision model.
     With cutaway, one view has its front half removed to show the inside.
@@ -74,13 +79,13 @@ def scene_sheet(meshes, path, cutaway=False, size=512):
         rgb = [np.tile(PALETTE.get(names[n], (200, 200, 200)), (len(m.faces), 1)) for n, m in items.items()]
         return trimesh.util.concatenate(list(items.values())), np.vstack(rgb)
     whole, rgb = combine(meshes)
-    pictures = {v: render(whole, view=v, size=size, colours=rgb) for v in VIEWS}
+    pictures = {n: render(whole, view=v, size=size, colours=rgb) for n, v in SHEET_VIEWS.items()}
     if cutaway:
         from checks import to_manifold, to_trimesh
         middle = float(whole.bounds[:, 1].mean())
         half = {n: to_trimesh(to_manifold(m).trim_by_plane([0, 1, 0], middle)) for n, m in meshes.items()}
         mesh, half_rgb = combine({n: m for n, m in half.items() if len(m.faces)})
-        pictures.pop("side")
+        pictures.pop("from the left")
         pictures["cutaway (front half removed)"] = render(mesh, view="corner", size=size, colours=half_rgb)
     _page(pictures, path, 2, size)
     return names

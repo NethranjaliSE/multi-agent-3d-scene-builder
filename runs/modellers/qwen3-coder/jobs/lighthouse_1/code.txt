@@ -1,0 +1,36 @@
+# Lighthouse design:
+# - Base cylinder (narrower at top)
+# - Gallery ring (torus)
+# - Lamp room (smaller cylinder on top)
+# - Pointed roof (cone on top)
+
+# Main body: A cone-like tower (cylinder that tapers)
+base_d = 20
+top_d = 14
+height_body = 40
+body = cylinder(base_d, height_body, top=top_d)
+
+# Gallery ring (platform around the middle of the lighthouse)
+gallery_ring = torus(12, 2)
+gallery = move(gallery_ring, 0, 0, 30)
+
+# Lamp room (on top of main body)
+lamp_d = 10
+lamp_h = 10
+lamp_room = cylinder(lamp_d, lamp_h)
+lamp_room = move(lamp_room, 0, 0, height_body)
+
+# Roof / lantern top (cone shape)
+roof_h = 15
+roof_base_d = lamp_d
+roof_top_d = 2
+roof = cylinder(roof_base_d, roof_h, top=roof_top_d)
+roof = move(roof, 0, 0, height_body + lamp_h)
+
+# Combine all parts
+tower = body + gallery + lamp_room + roof
+
+# Add a flat base to ensure it stands
+base_height = 2
+base = cylinder(base_d + 2, base_height)
+result = move(tower, 0, 0, base_height) + base

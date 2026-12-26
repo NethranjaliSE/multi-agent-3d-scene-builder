@@ -9,9 +9,9 @@
     "name": "gatehouse",
     "shape": "gatehouse",
     "args": {
-     "width": 60,
-     "depth": 20,
-     "height": 42
+     "width": 80,
+     "depth": 30,
+     "height": 45
     },
     "size": null,
     "holes": 1,
@@ -20,36 +20,15 @@
     "x": 0,
     "y": 0,
     "turn": 0
-   },
-   {
-    "name": "battlements",
-    "shape": "custom",
-    "args": {
-     "width": 34,
-     "depth": 8,
-     "height": 9
-    },
-    "describe": "A crenellated parapet strip running left-right along x: a thin low wall band with evenly spaced square merlon blocks standing up along its top edge. It sits flat on top of the gatehouse wall between the two round towers and faces the viewer along y.",
-    "size": null,
-    "holes": null,
-    "rests_on": "gatehouse",
-    "inside": false,
-    "x": 0,
-    "y": 0,
-    "turn": 0,
-    "code": "# Battlements: a crenellated parapet strip\n# Size: 34 wide (x), 8 deep (y), 9 high (z) mm\n\nwall_thickness = 1.6\nmerlon_width = 2.0\nmerlon_height = 5.0\nnum_merlons = 7\n\n# Main base wall\nwall = box(34, 8, 4)\n\n# Create merlons\nmerlons = []\nspacing = 34 / num_merlons\nfor i in range(num_merlons):\n    x_pos = -16 + i * spacing + spacing / 2\n    m = move(box(merlon_width, 3, merlon_height), x_pos, 0, 4)\n    merlons.append(m)\n\nresult = wall + union(merlons)"
    }
   ],
   "notes": [
-   "The prompt gives no sizes, so the gatehouse was sized 60 x 20 x 42 mm and the battlements 34 x 8 x 9 mm.",
-   "One object only, so no base was added; the gatehouse stands on its own.",
-   "The gatehouse primitive provides the two round towers and the through-arch, so the battlements were added as a separate custom parapet on top of the wall.",
-   "The arch opening counts as 1 through-hole."
+   "The prompt gives no sizes, so a 80 x 30 x 45 mm gatehouse was chosen; the width is more than 2.6 times the depth as required.",
+   "The see-through arch counts as 1 hole; towers, wall and battlements are all part of the gatehouse."
   ]
  },
  "built": {
-  "gatehouse": "69d88e1ab86e7f48fafeb7139371916c0e3a270a",
-  "battlements": "9c7219d56ed6a2c236ca267abe4512682734f030"
+  "gatehouse": "fe219d847f0d15e69729b6764d3d0146de17bca6"
  },
  "results": [
   {
@@ -59,7 +38,7 @@
    "measured": {
     "watertight": true,
     "consistent": true,
-    "volume": 29939.15
+    "volume": 68093.697
    },
    "limit": "watertight, consistent, volume > 0"
   },
@@ -79,44 +58,12 @@
   },
   {
    "check": "closed_mesh",
-   "target": "battlements",
-   "passed": true,
-   "measured": {
-    "watertight": true,
-    "consistent": true,
-    "volume": 1298.0
-   },
-   "limit": "watertight, consistent, volume > 0"
-  },
-  {
-   "check": "printable_wall",
-   "target": "battlements",
-   "passed": true,
-   "measured": 2.0,
-   "limit": 1.2
-  },
-  {
-   "check": "contact",
-   "target": "battlements on gatehouse",
-   "passed": true,
-   "measured": 0.0,
-   "limit": 0.1
-  },
-  {
-   "check": "overlap",
-   "target": "gatehouse / battlements",
-   "passed": true,
-   "measured": 0.1,
-   "limit": 0.3
-  },
-  {
-   "check": "closed_mesh",
    "target": "scene",
    "passed": true,
    "measured": {
     "watertight": true,
     "consistent": true,
-    "volume": 31234.513
+    "volume": 68093.697
    },
    "limit": "watertight, consistent, volume > 0"
   },
@@ -132,9 +79,9 @@
    "target": "scene",
    "passed": true,
    "measured": [
-    60.0,
-    20.0,
-    50.9
+    80.0,
+    30.0,
+    45.0
    ],
    "limit": 200.0
   },
@@ -156,227 +103,80 @@
  "issues": [],
  "dismissed": [],
  "checked": true,
- "seen": false,
- "audited": false,
+ "seen": true,
+ "audited": true,
  "looks": 1,
- "step": 25,
+ "weak": {},
+ "retries": {},
+ "checks_run": 1,
+ "setup": "full",
+ "step": 6,
  "errors_in_a_row": 0,
  "refused_in_a_row": 0,
- "rounds": 4,
+ "rounds": 0,
  "history": [
   {
    "step": 1,
    "agent": "planner",
-   "reason": "There is no plan yet and nothing has been built, so the run cannot proceed until the prompt is decomposed into concrete scene entries.",
-   "instruction": "Break the request into discrete, individually buildable objects and placements: two cylindrical round towers flanking the gate, a gatehouse wall block connecting them, a through-going archway (a real opening, not a painted texture - specify a boolean subtraction or arch-shaped void so the tunnel is see-through), and crenellated battlements (alternating merlon gaps) along the top of the wall and tower tops. State coordinates/sizes for each entry so towers sit symmetrically, the arch is centred and open front-to-back, and the whole thing rests on a common base plane. Keep the plan flat and checkable - each entry should name one mesh and its position.",
-   "result": "Planned 2 objects: gatehouse, battlements. Layout is valid.",
-   "seconds": 7.16
+   "reason": "There is no plan yet, and the planner is the only agent that can create one from the prompt; every other agent depends on plan entries.",
+   "instruction": "Write a complete plan for the castle gatehouse from the prompt: two round towers (cylindrical, with their own battlements/conical or crenellated tops), a central gatehouse wall between them, a true arch opening (an archway you can visibly see through - i.e. a through-hole/tunnel in the wall, not a decorative surface), and battlements (crenellations with alternating merlons and gaps) along the top of the wall. Include a base/ground element, sensible dimensions and positions so towers flank the gate symmetrically, and note which objects are custom shapes needing modeller work.",
+   "result": "Planned objects: gatehouse. Layout is valid.",
+   "seconds": 4.68
   },
   {
    "step": 2,
-   "agent": "modeller",
-   "reason": "A plan already exists, so no replanning is needed; battlements is still listed as a custom shape with no code written, so it cannot be built or checked until its geometry code exists.",
-   "instruction": "Write the sandbox code for the 'battlements' object: a row of alternating merlons and crenels along a wall top, sized to sit on the gatehouse wall span. Keep it a single joined solid strip, make sure the crenel gaps are cut fully through so they read as open notches from outside, and use dimensions consistent with the gatehouse entry in the plan so the two parts mate without floating or overlapping.",
-   "result": "Wrote battlements (attempt 1)",
-   "seconds": 517.15
+   "agent": "builder",
+   "reason": "A plan exists and the single object 'gatehouse' is waiting to be built, so no re-planning or repairs are needed; the builder is free and building is the only thing that can advance the state.",
+   "instruction": "Build the 'gatehouse' object as specified: two round towers flanking a central wall, a genuine see-through arch (real opening, no solid fill behind it), and battlements (crenellations) along the top of the wall. Keep it a single watertight solid with a clean, printable footprint.",
+   "result": "Built gatehouse; 0 object(s) left untouched.",
+   "seconds": 2.47
   },
   {
    "step": 3,
-   "agent": "builder",
-   "reason": "The plan exists and the modeller has finished all custom shapes (none left to write), so both gatehouse and battlements are now waiting to be built. Building is free and must happen before any check or audit can be meaningful, so it is the only productive next step.",
-   "instruction": "Build the two pending objects: gatehouse and battlements, using the shapes already written by the modeller. Do not touch or rewrite any shape code; if a shape fails to run or produce geometry, report that as a problem instead of editing it. Verify the gatehouse comes out as a wall with two round towers and a genuinely open (see-through) archway, and that the battlements sit along the wall top, so the checker can measure and join them into scene.stl.",
-   "result": "Built gatehouse, battlements; 0 object(s) left untouched.",
-   "seconds": 3.66
+   "agent": "checker",
+   "reason": "The builder has left no objects waiting and there are no shape defects, so nothing can be built or repaired; the built files are still unmeasured and no scene.stl exists yet, which vision and any later repair depend on.",
+   "instruction": "Measure the gatehouse files and join them into scene.stl. While measuring, record the numbers that the prompt demands: the two towers' roundness/radius and height, the arch opening's clear width and height plus confirmation that it is a genuine through-hole (no material blocking the passage), the wall span between towers, and the battlements' crenellation count, merlon width and gap width along the wall top.",
+   "result": "8 of 8 checks passed.",
+   "seconds": 3.96
   },
   {
    "step": 4,
-   "agent": "checker",
-   "reason": "Both objects are now built and nothing is waiting to be built, but checks have never been run on these files and no scene.stl exists yet; measuring and joining must happen before vision or any other evaluation.",
-   "instruction": "Measure the built gatehouse and battlements files for validity (watertight/manifold, non-zero volume, no stray fragments), report bounding boxes and positions so wall/tower proportions and the see-through arch opening can be judged later, then join everything into scene.stl.",
-   "result": "12 of 12 checks passed.",
-   "seconds": 2.81
+   "agent": "auditor",
+   "reason": "The plan, build and geometric checks are done, but neither prompt-coverage audit nor visual review has been done. Auditing the plan against the request first is the efficient order: any missing feature (two round towers, a see-through arch, battlements along the wall) is fixed at the plan level, then the shape is rebuilt, and vision can then inspect the final rendered version instead of a version that is about to change.",
+   "instruction": "Compare the gatehouse plan against the request item by item: (1) exactly two round towers flanking the gate, (2) an arch that is a real opening you can see through (through-hole, not a recessed niche or solid wall), (3) battlements/crenellations running along the top of the wall, and any other implied castle-gatehouse parts. Report each requirement as covered, partially covered, or missing, and point to the plan entry responsible so the fixer can change only those entries.",
+   "result": "Everything in the prompt is in the plan.",
+   "seconds": 8.39
   },
   {
    "step": 5,
-   "agent": "auditor",
-   "reason": "Everything is built and all checks pass, but neither the plan nor this version has been verified against the request yet - finishing now would be premature since the prompt asks for details (two round towers, a see-through arch) that may not be represented in the 2-entry plan.",
-   "instruction": "Compare the current plan (gatehouse, battlements) against the original request word by word and flag anything unrepresented or incomplete: the two round towers must exist as distinct towers flanking the gate, the arch must be an actual opening you can see through (not a solid or filled-in surface), and battlements must run along the wall. Report concrete missing/incorrect items so fixer can patch only the affected plan entries.",
-   "result": "Everything in the prompt is in the plan.",
-   "seconds": 3.91
+   "agent": "vision",
+   "reason": "The gatehouse is built, all code checks pass and the auditor found nothing missing, but no one has looked at the rendered scene yet. The prompt's key claims (an arch you can actually see through, round towers, battlements) are visual ones that numeric checks cannot confirm, so vision is the right step before any finish.",
+   "instruction": "Render the gatehouse from several angles (front elevation through the arch, three-quarter view, top-down). Verify: (1) the arch is a real opening with clear sky visible through it, not a filled or blocked hole; (2) there are two towers and both are round cylinders, symmetric and flanking the gate; (3) battlements (alternating merlons and gaps) are present along the wall top and read as discrete blocks, not a solid strip. Report each object as fine or defective with a specific description of what looks wrong.",
+   "result": "Looked at vision_1.png. Saw {'round tower': 2, 'arch': 1, 'battlements': 1}. No issues.",
+   "seconds": 6.57
   },
   {
    "step": 6,
-   "agent": "vision",
-   "reason": "All checks pass and no problems are open, but vision has not been run on this version; code-based checks cannot confirm visual promises like a see-through arch or round towers, so a visual pass is the last cheap verification before finishing.",
-   "instruction": "Render and inspect the current scene from several angles (front elevation of the gate, straight through the arch from both sides, an angled 3/4 view, and a top view). Confirm specifically: (1) the arch is a genuine through-opening you can see daylight/sky through from front to back, not a painted or blocked niche; (2) there are two distinct round (cylindrical) towers, one on each side of the gate, and they are visibly round rather than boxy; (3) battlements with clear alternating merlon/crenel gaps run along the top of the wall connecting the towers; (4) the two towers, the wall and the gate are properly joined into one coherent structure with no floating, intersecting, or missing pieces. Report any element that looks wrong or ambiguous as a concrete open problem with the object it belongs to.",
-   "result": "Looked at vision_1.png. Saw {'gatehouse': 1, 'battlements': 1}. 1 issue(s): The red parapet hovers above the wall with a clear gap between it and the wall top, so it looks like it is floating rather than sitting on the wall.",
-   "seconds": 7.27
-  },
-  {
-   "step": 7,
-   "agent": "fixer",
-   "reason": "Checks all pass and both objects are built, so the only open item is the vision finding; the floating parapet comes from how the battlements entry places the walkway/merlons relative to the wall top, so the plan entries that cause it must be adjusted before any shape is rewritten or rebuilt. No other agent can act: planner would restart unnecessarily, auditor/vision are already done for this version, and there is nothing waiting to be built.",
-   "instruction": "Touch only the 'battlements' entry. Remove the vertical gap between the parapet/wall-top so the battlement base sits flush with (slightly embedded into) the top surface of the gatehouse wall: give the crenellated band a bottom z equal to the wall top height rather than a raised platform, and if a walkway slab is needed keep it at the wall top with overlapping bounds instead of a floating slab. Leave the gatehouse entry (including the see-through arch and the two round towers) unchanged, and keep the plan complete against the original prompt.",
-   "result": "Rewrote the battlements description so its solid base sits flush with, and slightly embedded into, the gatehouse wall top instead of hovering above it. (changed: battlements; dismissed 0)",
-   "seconds": 5.21
-  },
-  {
-   "step": 8,
-   "agent": "modeller",
-   "reason": "The plan entry for battlements was just rewritten by the fixer, so its shape code is stale and must be regenerated before the object is rebuilt; the state already lists battlements as a custom shape to be written.",
-   "instruction": "Rewrite the battlements shape to match the revised description: the crenellated parapet must be one connected piece whose solid base sits exactly at (slightly embedded a few units into) the top of the gatehouse wall, with no gap or floating. Keep the alternating merlons/crenellation on top, run the parapet along the wall spans of both sides of the arch, and make sure nothing blocks the see-through archway opening.",
-   "result": "Wrote battlements (attempt 3, still has problems: one_piece: measured 6, needed 1)",
-   "seconds": 26.57
-  },
-  {
-   "step": 9,
-   "agent": "modeller",
-   "reason": "The rewritten battlements shape still fails its own quality check (6 disconnected pieces instead of 1), so the custom shape must be corrected before it can be built or checked again.",
-   "instruction": "Rewrite battlements as ONE connected solid: a single continuous base slab/wall-cap that is flush with and slightly embedded into the gatehouse wall top, with the merlons (crenellations) fused directly on top of that slab so every piece touches it. No floating or separate blocks, no gaps between merlons and base; keep the same footprint and overall battlement look around the wall.",
-   "result": "REFUSED: no custom object needs its shape written",
-   "seconds": 3.77
-  },
-  {
-   "step": 10,
-   "agent": "builder",
-   "reason": "The only queued work is the rebuilt battlements shape waiting to be built; modeller refuses to write shapes again and checker/vision have nothing new to measure until the file exists, so building is the one move that advances the run without disturbing the passing gatehouse.",
-   "instruction": "Build only the waiting 'battlements' object from its current shape code (the rewritten version whose solid base is flush with and slightly embedded into the gatehouse wall top). Leave gatehouse and every other object untouched. Do not try to repair the 'one_piece' warning yourself - build what was written so the checker can measure the actual geometry; if the parapet is emitted as several separate solids, that is information the checker and vision need.",
-   "result": "Built battlements; 1 object(s) left untouched.",
-   "seconds": 2.97
-  },
-  {
-   "step": 11,
-   "agent": "checker",
-   "reason": "The battlements were just rebuilt after the fixer's rewrite, and no checks have been run against these new files yet; measuring now confirms the parapet actually contacts the wall (and settles the single-body vs 6-piece question) before any further visual review.",
-   "instruction": "Measure the freshly built battlements and gatehouse: confirm the battlement base is flush with / slightly embedded into the gatehouse wall top with zero gap between them, report the body/piece count of each object (expect one connected solid per object, not separate floating blocks), verify the through-arch opening is clear and both towers are present, then join everything into scene.stl.",
-   "result": "10 of 12 checks passed. Failed: one_piece on scene (6); round_trip on runs\\p6\\scene.stl (loaded, closed: True, bodies: 6)",
-   "seconds": 2.74
-  },
-  {
-   "step": 12,
-   "agent": "fixer",
-   "reason": "Both failing checks are the same root cause: the built scene is 6 disconnected bodies, so the battlements geometry is still multiple loose solids. The modeller refuses to rewrite because no plan entry is marked dirty, and nothing is waiting to be built - the plan entry itself must be corrected first so the shape gets rewritten and rebuilt.",
-   "instruction": "Touch only the 'battlements' plan entry. Make it state explicitly that the whole battlements object must be ONE single connected solid: a continuous parapet/walkway slab whose base overlaps and is embedded into the gatehouse wall top, with every merlon overlapping that slab (no gaps, no separate floating cubes, no zero-thickness contact). Mention that the checker requires one_piece / a single closed body for the joined scene, so any detached part will fail. Do not alter the gatehouse entry except where it must be referenced for the wall top height.",
-   "result": "Rewrote the battlements 'describe' to demand one fused solid: a continuous slab embedded into the gatehouse wall top with all merlons overlapping it by at least 1.5 mm, noting the one_piece/single-closed-body check. (changed: battlements; dismissed 0)",
-   "seconds": 9.84
-  },
-  {
-   "step": 13,
-   "agent": "modeller",
-   "reason": "The fixer just rewrote the battlements entry, so the shape code is stale: battlements is still queued to be written and its last version measured 6 separate bodies instead of 1, which is exactly the failing one_piece check. Nothing else is blocking (gatehouse is built and sound), and running builder/checker again would just re-measure the same 6-body geometry.",
-   "instruction": "Rewrite the battlements shape so it unions into exactly ONE connected closed solid: a single continuous slab spanning the whole wall top, embedded ~1-2 mm down into the gatehouse wall so it is fused with the slab, and every merlon/crenel block overlapping that slab by at least 1.5 mm (no coplanar or face-touching-only joins - use real volumetric overlap, e.g. union of the slab with merlons whose bases start below the slab top). Do not change the gatehouse object; only output the battlements definition, and keep the overall footprint and crenel count consistent with the plan.",
-   "result": "Wrote battlements (attempt 3, still has problems: one_piece: measured 8, needed 1; printable_wall: measured 0.586, needed 1.2)",
-   "seconds": 64.58
-  },
-  {
-   "step": 14,
-   "agent": "auditor",
-   "reason": "Three fixer/modeller rounds have gone around the same battlements defect (multi-body slab, sub-thickness merlons) with no convergence, so blind iteration is burning the remaining 12 steps on one part. Meanwhile the plan has never been validated against the prompt: it holds only 'gatehouse' and 'battlements', while the request explicitly names two round towers and an arch you can see through, and nothing confirms those are really covered by the 'gatehouse' entry. Scope gaps need modelling and build time, so they must be surfaced now rather than discovered at the end.",
-   "instruction": "Compare the original prompt element by element against the current plan entries ('gatehouse', 'battlements'): are BOTH round towers present and distinctly tower-shaped, is there an arch with a genuine see-through opening (not a solid recess or filled span), do battlements run along the wall, and is the wall/gatehouse mass consistent with a gatehouse. Report every requirement that is missing, ambiguous inside an entry, or contradicted by the prompt, and state which entry each gap belongs to. Do not propose cosmetic changes; target real omissions only.",
-   "result": "Everything in the prompt is in the plan.",
-   "seconds": 18.04
-  },
-  {
-   "step": 15,
-   "agent": "builder",
-   "reason": "The fixer's plan revision forced a fresh modeller write, so battlements now has a new shape sitting un-built while gatehouse is unchanged; measuring now would only re-check stale geometry. There are no open problems for fixer and no unbuilt shape is safe to skip, so build the pending object first and let checker score the new version.",
-   "instruction": "Build only the pending 'battlements' from its latest shape code and leave the existing gatehouse alone; emit it as one closed body per the revised description (continuous base slab embedded into/overlapping the wall top so every merlon fuses to it), overwrite the previous battlements file so the scene joins the current geometry, and report any residual multi-body or thin-wall artifacts you see instead of silently patching them.",
-   "result": "Built battlements; 1 object(s) left untouched.",
-   "seconds": 3.1
-  },
-  {
-   "step": 16,
-   "agent": "checker",
-   "reason": "The builder has just produced a fresh build of battlements with the rewritten description, but no measurements exist for these new files (checks: not run on the current files). Nothing is waiting to be built and no shape needs writing, so the only useful move is to measure the new output and join it into scene.stl - this tells us whether the one_piece fuse actually took effect before spending more steps on fixer/modeller.",
-   "instruction": "Measure the newly built files and regenerate scene.stl. For each object report its check results, and specifically: (1) how many separate closed bodies the battlements contain now versus the 6-8 seen previously, (2) the minimum wall/feature thickness that failed printable_wall last time, and (3) whether the merlons are physically intersecting the wall slab or merely touching/coplanar. Round-trip load the scene and confirm it is closed and reports a single body if the fuse succeeded.",
-   "result": "10 of 12 checks passed. Failed: one_piece on scene (8); round_trip on runs\\p6\\scene.stl (loaded, closed: True, bodies: 8)",
-   "seconds": 2.32
-  },
-  {
-   "step": 17,
-   "agent": "modeller",
-   "reason": "The only open failure is the battlements geometry: three attempts have produced 8 disconnected bodies, so the shape code itself is wrong. Nothing is waiting to be built, the plan is audited, and re-running builder/checker would only reproduce the same 8-body result.",
-   "instruction": "Rewrite the battlements so it is ONE connected solid by construction, not by overlap luck. Do not stack separate merlon boxes on a slab (that is what keeps yielding 8 bodies). Instead take a single solid parapet block spanning the full wall length and subtract evenly spaced notch boxes to carve the crenellations, so the merlons remain attached through the continuous base and the un-notched lower portion. Build it in a single extrude/boolean operation into one mesh, then self-check the component count before finishing. Constraints to keep: the slab bottom must be embedded well into the top of the gatehouse wall so gatehouse and parapet fuse into one body, no floating or touching-only parts, minimum wall/slab thickness at least 1.2 mm, notch depth shallower than the slab thickness so no body is severed, and symmetric spacing of merlons along the wall.",
-   "result": "REFUSED: no custom object needs its shape written",
-   "seconds": 6.67
-  },
-  {
-   "step": 18,
-   "agent": "fixer",
-   "reason": "Both open problems are the same measured defect (scene splits into 8 bodies instead of one closed solid) and they trace to the battlements entry, whose rebuild added bodies instead of fusing. The modeller refused because no shape task is queued and the builder has nothing waiting, so the only lever left is tightening the plan entry that drives those two failing checks before another model/build cycle.",
-   "instruction": "Rewrite only the 'battlements' describe so it cannot produce loose bodies: specify (a) one continuous crenellation band slab that spans the full wall/gatehouse top width, sunk at least 2.0 mm into the gatehouse wall top so it always intersects the existing solid, and (b) every merlon as a block at least 3.0 mm thick whose base overlaps the band by at least 2.0 mm and whose sides never touch each other only edge-to-edge; forbid any standalone or floating primitive. Explicitly demand a single connected closed solid as the return value and warn that one_piece/round_trip measure the whole scene as 1 body. Prefer a simple robust construction over detail: e.g. build the crenellated profile as one extruded/cut sawtooth solid derived from the wall top rather than many placed boxes, and keep the merlon count small. Do not alter gatehouse or any other entry.",
-   "result": "Rewrote only the battlements describe to demand a single extruded sawtooth parapet band sunk 2 mm into the wall top with 5 thick merlons, so the scene models as one connected closed body. (changed: battlements; dismissed 0)",
-   "seconds": 8.44
-  },
-  {
-   "step": 19,
-   "agent": "modeller",
-   "reason": "The fixer just rewrote the battlements description, so the existing shape code is stale (it measured as 8 disconnected bodies and 0.586 mm walls). The state shows battlements as a custom shape still needing to be written before it can be rebuilt, so the shape must be regenerated to match the new spec.",
-   "instruction": "Rewrite only 'battlements' as ONE connected solid: a continuous horizontal parapet slab that sinks at least 2 mm into the gatehouse wall top, with 5 chunky merlons whose bases are fully buried inside that slab (overlap >= 1.5 mm vertically and >= 2 mm horizontally, so their cross-sections merge rather than merely touch). Every feature must clear the printable-wall threshold: make slab and merlons at least 2 mm thick (aim 3-4 mm) instead of the previous 0.586 mm slices. Use a single unioned result (no loose solids, no coplanar face-only contacts) and verify the union leaves one closed body when fused with the already-built gatehouse placement.",
-   "result": "Wrote battlements (attempt 3, still has problems: one_piece: measured 2, needed 1)",
-   "seconds": 56.94
-  },
-  {
-   "step": 20,
-   "agent": "builder",
-   "reason": "The modeller just finished the rewritten battlements and it is the only object waiting to be built; building it is required before checks can measure the new files, and builder is free. No open problems exist and the plan already covers the prompt, so replanning or auditing is not needed.",
-   "instruction": "Build only the waiting 'battlements' object from its current code and leave the already-built gatehouse untouched. Confirm the new single fused sawtooth parapet band (2 mm sunk into the wall top, 5 thick merlons) is what gets written out.",
-   "result": "Built battlements; 1 object(s) left untouched.",
-   "seconds": 2.47
-  },
-  {
-   "step": 21,
-   "agent": "checker",
-   "reason": "The builder just rebuilt battlements after the fixer rewrote it, so fresh files exist but checks have not been run on them; nothing is waiting to be built and no custom shape is pending, so measurement/joining is the only useful step.",
-   "instruction": "Re-measure the freshly built battlements (especially one_piece: separate merlons must now be fused into a single body with the parapet band and sunk into the wall top) and re-check printable_wall thickness (needs >= 1.2 mm). Then join all parts into scene.stl and re-run the closed/body-count and round_trip checks on that file. Report the exact body count per object so we know whether merlons are still detached or the towers/gatehouse arch are the real source of disconnected bodies.",
-   "result": "10 of 12 checks passed. Failed: one_piece on scene (2); round_trip on runs\\p6\\scene.stl (loaded, closed: True, bodies: 2)",
-   "seconds": 3.21
-  },
-  {
-   "step": 22,
-   "agent": "fixer",
-   "reason": "The only remaining failures are code-level (2 disconnected bodies instead of 1) and the plan was rewritten by the last fixer step, so it has not been audited; modeller refuses (no unwritten custom shapes) and builder/checker have nothing new to act on, so the only agent that can move these checks forward is fixing the geometry-producing entry. Merging the battlements cut bodies from 8 to 2, so the leftover disconnection almost certainly lives in the gatehouse/tower layout - the round towers and wall do not actually share volume.",
-   "instruction": "Rewrite only the gatehouse entry (leave the fixed battlements entry alone): require the curtain wall to be one solid block that spans across and past both towers, each round tower cylinder centred so its axis lies inside the wall volume and its radius makes it overlap the wall by at least 5 mm of shared material, any base/plinth to intersect both towers and the wall, and the arch to be subtracted completely through the wall as a through-hole rather than leaving separated slabs. State explicitly that every added feature must interpenetrate the main solid so the union is a single connected closed body; keep the two towers visibly round and the arch open.",
-   "result": "Replaced the plain gatehouse primitive with a custom single-solid curtain wall whose towers overlap the wall by at least 5 mm and whose arch is cut fully through while leaving wall above, so the union stays one connected closed body. (changed: gatehouse; dismissed 0)",
-   "seconds": 8.17
-  },
-  {
-   "step": 23,
-   "agent": "modeller",
-   "reason": "The fixer just converted 'gatehouse' into a custom shape and it is queued under 'custom shapes to be written' / waiting to be built; nothing else can proceed until its code exists, and there are no open problems or audit/vision gaps to handle first.",
-   "instruction": "Write the gatehouse as ONE watertight connected solid: merge the two round towers, the curtain wall and any base into a single manifold body (towers embedded at least 5 mm into the wall sides so unions actually overlap), cut the archway fully through the wall thickness front-to-back while leaving continuous masonry above it as a lintel, keep all dimensions positive and use robust CSG primitives rather than thin coplanar shells that would create non-manifold edges or detached bodies.",
-   "result": "Wrote gatehouse (attempt 1)",
-   "seconds": 8.93
-  },
-  {
-   "step": 24,
-   "agent": "builder",
-   "reason": "The modeller just finished the rewritten gatehouse custom shape and gatehouse is still waiting to be built; checker cannot re-measure or join scene.stl until the new single-solid gatehouse exists, and battlements must stay untouched.",
-   "instruction": "Build the pending gatehouse object only (the new single-solid curtain wall with towers overlapping >=5 mm and a fully through arch), leave the already-built battlements and other entries alone, and report body count / any geometry errors.",
-   "result": "Built gatehouse; 1 object(s) left untouched.",
-   "seconds": 2.47
-  },
-  {
-   "step": 25,
-   "agent": "checker",
-   "reason": "Nothing is waiting to be built and no shape is pending, but the freshly built gatehouse has never been measured and the scene has not been joined since the last two rebuilds; checker is free and is the only step that can verify the one_piece/round_trip failures are gone and produce scene.stl, which finish requires.",
-   "instruction": "Measure the current files with code: join gatehouse + battlements into scene.stl and re-run the full check set, paying special attention to one_piece on the scene (previously 2 bodies) and round_trip on scene.stl (previously 2 closed bodies), and report each remaining failure with the object and metric involved so it can be attributed to a specific plan entry.",
-   "result": "10 of 12 checks passed. Failed: one_piece on scene (2); round_trip on runs\\p6\\scene.stl (loaded, closed: True, bodies: 2)",
-   "seconds": 5.76
+   "agent": "finish",
+   "reason": "The single planned object is built, all 8 measurements pass, the auditor found nothing missing from the prompt, and vision confirmed 2 round towers, a see-through arch and battlements with no reported issues. Nothing is waiting, nothing is defective and no problem is open, so there is no work left to route.",
+   "instruction": "",
+   "result": "The run is complete.",
+   "seconds": 1.53
   }
  ],
  "best": {
   "failed": 0,
-  "step": 3,
+  "issues": [],
+  "step": 2,
   "plan": {
    "objects": [
     {
      "name": "gatehouse",
      "shape": "gatehouse",
      "args": {
-      "width": 60,
-      "depth": 20,
-      "height": 42
+      "width": 80,
+      "depth": 30,
+      "height": 45
      },
      "size": null,
      "holes": 1,
@@ -385,31 +185,11 @@
      "x": 0,
      "y": 0,
      "turn": 0
-    },
-    {
-     "name": "battlements",
-     "shape": "custom",
-     "args": {
-      "width": 34,
-      "depth": 8,
-      "height": 9
-     },
-     "describe": "A crenellated parapet strip running left-right along x: a thin low wall band with evenly spaced square merlon blocks standing up along its top edge. It sits flat on top of the gatehouse wall between the two round towers and faces the viewer along y.",
-     "size": null,
-     "holes": null,
-     "rests_on": "gatehouse",
-     "inside": false,
-     "x": 0,
-     "y": 0,
-     "turn": 0,
-     "code": "# Battlements: a crenellated parapet strip\n# Size: 34 wide (x), 8 deep (y), 9 high (z) mm\n\nwall_thickness = 1.6\nmerlon_width = 2.0\nmerlon_height = 5.0\nnum_merlons = 7\n\n# Main base wall\nwall = box(34, 8, 4)\n\n# Create merlons\nmerlons = []\nspacing = 34 / num_merlons\nfor i in range(num_merlons):\n    x_pos = -16 + i * spacing + spacing / 2\n    m = move(box(merlon_width, 3, merlon_height), x_pos, 0, 4)\n    merlons.append(m)\n\nresult = wall + union(merlons)"
     }
    ],
    "notes": [
-    "The prompt gives no sizes, so the gatehouse was sized 60 x 20 x 42 mm and the battlements 34 x 8 x 9 mm.",
-    "One object only, so no base was added; the gatehouse stands on its own.",
-    "The gatehouse primitive provides the two round towers and the through-arch, so the battlements were added as a separate custom parapet on top of the wall.",
-    "The arch opening counts as 1 through-hole."
+    "The prompt gives no sizes, so a 80 x 30 x 45 mm gatehouse was chosen; the width is more than 2.6 times the depth as required.",
+    "The see-through arch counts as 1 hole; towers, wall and battlements are all part of the gatehouse."
    ]
   },
   "results": [
@@ -420,7 +200,7 @@
     "measured": {
      "watertight": true,
      "consistent": true,
-     "volume": 29939.15
+     "volume": 68093.697
     },
     "limit": "watertight, consistent, volume > 0"
    },
@@ -440,44 +220,12 @@
    },
    {
     "check": "closed_mesh",
-    "target": "battlements",
-    "passed": true,
-    "measured": {
-     "watertight": true,
-     "consistent": true,
-     "volume": 1298.0
-    },
-    "limit": "watertight, consistent, volume > 0"
-   },
-   {
-    "check": "printable_wall",
-    "target": "battlements",
-    "passed": true,
-    "measured": 2.0,
-    "limit": 1.2
-   },
-   {
-    "check": "contact",
-    "target": "battlements on gatehouse",
-    "passed": true,
-    "measured": 0.0,
-    "limit": 0.1
-   },
-   {
-    "check": "overlap",
-    "target": "gatehouse / battlements",
-    "passed": true,
-    "measured": 0.1,
-    "limit": 0.3
-   },
-   {
-    "check": "closed_mesh",
     "target": "scene",
     "passed": true,
     "measured": {
      "watertight": true,
      "consistent": true,
-     "volume": 31234.513
+     "volume": 68093.697
     },
     "limit": "watertight, consistent, volume > 0"
    },
@@ -493,9 +241,9 @@
     "target": "scene",
     "passed": true,
     "measured": [
-     60.0,
-     20.0,
-     50.9
+     80.0,
+     30.0,
+     45.0
     ],
     "limit": 200.0
    },
@@ -515,6 +263,5 @@
    }
   ]
  },
- "status": "stopped",
- "stop_reason": "reached the limit of 25 steps"
+ "status": "finished"
 }

@@ -6,14 +6,16 @@ and returns one sentence saying what happened. Builder and checker are plain cod
 import base64
 import copy
 import json
+import re
 from pathlib import Path
 
 import config
 import faults
 import sandbox
 import shapes
-from checks import check_closed, check_holes, check_one_piece, check_wall, to_trimesh
-from planner import SYSTEM, make_plan, read_json, review
+from checks import MIN_WALL, check_closed, check_holes, check_one_piece, shells, thinnest_wall, to_trimesh
+from llm import LLMError
+from planner import SYSTEM, add_changes, make_plan, read_json, review
 from render import scene_sheet
 from scene import build_objects, check_scene, load_objects
 
@@ -45,7 +47,7 @@ def planner(state, llm, folder, instruction):
     state["plan"], state["issues"] = plan, []
     state["checked"] = state["seen"] = state["audited"] = False
     names = ", ".join(o["name"] for o in plan["objects"])
-    return f"Planned {len(plan['objects'])} objects: {names}. " + (
+    return f"Planned objects: {names}. " + (
         f"{len(errors)} layout problem(s) remain." if errors else "Layout is valid.")
 
 
@@ -60,59 +62,135 @@ this size, so build it close to these proportions. The front faces the viewer, t
 
 Rules:
 - Store the finished solid in a variable called result.
-- It must be ONE connected solid. Let parts overlap by at least 0.5 mm; touching is not enough.
-- Every wall, rod and plate must be at least 1.5 mm thick.
+- It must be ONE connected solid. Use drop() or stack() to put parts on each other. Otherwise
+  make parts overlap by at least 1 mm. Touching is not enough.
+- Every wall, rod and plate must be at least 2 mm thick, also after scaling.
+- Do not hollow things out unless the description needs an opening.
 - Give it a flat bottom to stand on.
-- The shape must be recognisable without colour, so make its typical parts clear.
+- Use 4 to 12 simple, chunky parts that make the object recognisable from its outline alone.
+
+Example 1, a wishing well:
+```python
+wall = cylinder(24, 14) - move(cylinder(17, 14), 0, 0, 3)
+posts = move(box(3, 3, 26), -9.5, 0, 0) + move(box(3, 3, 26), 9.5, 0, 0)
+roof = plate([[-16, 0], [16, 0], [0, 11]], 22)
+body = wall + posts
+result = body + drop(roof, body)
+```
+Example 2, a toy truck driving towards -x:
+```python
+chassis = move(box(44, 16, 5), 0, 0, 4)
+cab = drop(move(box(13, 16, 14), -15, 0, 0), chassis)
+load = drop(move(box(27, 16, 10), 7, 0, 0), chassis)
+truck = chassis + cab + load
+for x in [-14, 13]:
+    for y in [-7, 7]:
+        wheel = turn(cylinder(10, 4), 90, 0, 0)
+        truck = truck + move(wheel, x, y + 2, 5)
+result = truck
+```
 Reply with only the code in one ```python block."""
 
 
 def read_code(reply):
-    if "```" not in reply:
-        return reply.strip()
-    body = reply.split("```")[1]
-    return body.split("\n", 1)[1].strip() if body[:6].lower().startswith("python") else body.strip()
+    """The code in a reply. With several blocks, the last one that sets a result."""
+    blocks = re.findall(r"```(?:python|py)?[ \t]*\n(.*?)(?:```|\Z)", reply, re.S)
+    blocks = [b for b in blocks if "result" in b] or blocks
+    return (blocks[-1] if blocks else reply).strip()
 
 
-def shape_problems(o, code):
-    """Problems of one written shape at its final size."""
-    mesh = to_trimesh(shapes.build_shape({**o, "code": code}))
-    tests = [check_closed(mesh, o["name"]), check_one_piece(mesh, o["name"])]
+def shape_problems(o, code, raw):
+    """Problems of one written shape, in words that help to repair the code.
+    Positions are in the coordinates of the code, before scaling."""
+    name, size = o["name"], [o["args"][k] for k in ("width", "depth", "height")]
+    mesh, raw_mesh = to_trimesh(shapes.build_shape({**o, "code": code})), to_trimesh(raw)
+    low, extents = raw_mesh.bounds[0], raw_mesh.extents
+    problems = []
+    if not check_closed(mesh, name)["passed"]:
+        problems.append("the surface is not closed; make parts overlap clearly instead of just touching")
+    if not check_one_piece(mesh, name)["passed"]:
+        pieces = sorted((p for p in shells(raw_mesh) if p.volume > 0), key=lambda p: -p.volume)
+        text = [f"piece {i}: " + ", ".join(f"{a} {p.bounds[0][k]:.1f}..{p.bounds[1][k]:.1f}"
+                                           for k, a in enumerate("xyz")) for i, p in enumerate(pieces[:5], 1)]
+        problems.append(f"the result falls apart into {len(pieces)} separate pieces, but it must be one. "
+                        f"The biggest is piece 1. Join the others to it, for example with drop(): " + "; ".join(text))
     if not shapes.is_organic(o):
-        tests.append(check_wall(mesh, o["name"]))
+        thin, spot = thinnest_wall(mesh, where=True)
+        if thin < MIN_WALL:
+            spot = low + (spot - mesh.bounds[0]) / mesh.extents * extents
+            problems.append(f"a wall is only {thin:.2f} mm thick after scaling, but at least {MIN_WALL} is needed. It is "
+                            f"near x {spot[0]:.1f}, y {spot[1]:.1f}, z {spot[2]:.1f}. Make that part thicker or remove it")
     if o.get("holes") is not None:
-        tests.append(check_holes(mesh, o["name"], o["holes"]))
-    return [f"{t['check']}: measured {t['measured']}, needed {t['limit']}" for t in tests if not t["passed"]]
+        holes = check_holes(mesh, name, o["holes"])
+        if not holes["passed"]:
+            problems.append(f"it has {holes['measured']} through-holes but needs {o['holes']}")
+    stretch = [s / e for s, e in zip(size, extents)]
+    if max(stretch) > 1.8 * min(stretch):
+        problems.append(f"the code makes it {extents[0]:.0f} x {extents[1]:.0f} x {extents[2]:.0f} mm, so scaling to "
+                        f"{size[0]} x {size[1]} x {size[2]} mm would distort it. Use the right proportions")
+    return problems
 
 
-def modeller(state, llm, folder, instruction, attempts=3):
-    """Writes code for custom objects. The code runs in the sandbox."""
-    done = []
+def write_shape(llm, o, prompt, folder, models, log=print):
+    """Ask for code until the shape has no problems. Returns (code, problems, tries)."""
+    first = [{"role": "user", "content": MODEL_PROMPT.format(
+        name=o["name"], describe=o["describe"], prompt=prompt, guide=sandbox.GUIDE, **o["args"])}]
+    best, messages, reason = None, first, f"write the shape of {o['name']}"
+
+    def ask_again(code, problems):
+        return first + [{"role": "assistant", "content": f"```python\n{code}\n```"}, {"role": "user", "content":
+                        "Problems with this code:\n- " + "\n- ".join(problems)
+                        + "\nKeep what works. Reply with the full corrected code."}]
+    if o.get("draft"):  # repair the last version instead of starting from nothing
+        messages = ask_again(o["draft"]["code"], o["draft"]["problems"] or ["it must match the description above"])
+        reason = f"repair the shape of {o['name']}"
+    jobs = Path(folder) / "jobs"
+    done = len(list(jobs.glob(f"{o['name']}_*"))) if jobs.exists() else 0
+    for attempt, model in enumerate(models, 1):
+        try:
+            code = read_code(llm.chat(model, messages, agent="modeller", reason=reason[:200], max_tokens=16000))
+        except LLMError:
+            if best is None:
+                raise
+            break  # the connection is gone, so use the best version so far
+        try:
+            if not code:
+                raise sandbox.SandboxError("the reply was empty. Think less and reply with the code")
+            raw = sandbox.run_code(code, jobs / f"{o['name']}_{done + attempt}")
+            problems = shape_problems(o, code, raw)
+            if best is None or len(problems) < len(best[1]):
+                best = (code, problems)
+        except Exception as exc:  # the sandbox and the 3D library have error types of their own
+            problems = [f"the code stopped with an error: {exc}"]
+        if not problems:
+            return code, [], attempt
+        log(f"    {o['name']}, attempt {attempt} ({model.split('/')[-1]}): {problems[0][:150]}")
+        reason = f"repair {o['name']}: {problems[0]}"
+        messages = ask_again(code or "(empty)", problems)
+    if best is None:
+        raise ValueError(f"no working code for {o['name']} after {len(models)} attempts: {problems[0]}")
+    return best[0], best[1], len(models)
+
+
+def modeller(state, llm, folder, instruction):
+    """Writes code for custom objects, or repairs shapes that still have problems."""
+    done, weak = [], state["weak"]
     for o in state["plan"]["objects"]:
-        if o["shape"] != "custom" or o.get("code"):
+        name = o["name"]
+        if o["shape"] != "custom" or (o.get("code") and name not in weak):
             continue
-        messages = [{"role": "user", "content": MODEL_PROMPT.format(
-            name=o["name"], describe=o["describe"], prompt=state["prompt"], guide=sandbox.GUIDE, **o["args"])}]
-        best, reason = None, f"write the shape of {o['name']}"
-        for attempt in range(1, attempts + 1):
-            reply = llm.chat(config.CODER, messages, agent="modeller", reason=reason, max_tokens=5000)
-            code = read_code(reply)
-            try:
-                sandbox.run_code(code, Path(folder) / "jobs" / f"{o['name']}_{attempt}")
-                errors = shape_problems(o, code)
-                if best is None or len(errors) < best[0]:
-                    best = (len(errors), code)
-            except (sandbox.SandboxError, RuntimeError, ZeroDivisionError) as exc:
-                errors = [str(exc)]
-            if not errors:
-                break
-            reason = f"repair {o['name']}: {errors[0][:120]}"
-            messages = messages[:1] + [{"role": "assistant", "content": reply or "(empty)"}, {
-                "role": "user", "content": "Problems:\n- " + "\n- ".join(errors) + "\nReply with the full corrected code."}]
-        if best is None:
-            raise ValueError(f"no working code for {o['name']} after {attempts} attempts: {errors[0]}")
-        o["code"] = best[1]
-        done.append(f"{o['name']} (attempt {attempt}{', still has problems: ' + '; '.join(errors) if errors else ''})")
+        if o.get("code"):
+            state["retries"][name] = state["retries"].get(name, 0) + 1
+            o["draft"] = {"code": o["code"], "problems": weak[name]}
+        code, problems, tries = write_shape(llm, o, state["prompt"], folder, config.MODELLERS)
+        if o.get("code") and len(problems) > len(weak[name]):
+            code, problems = o["code"], weak[name]  # the old version was better
+        o["code"] = code
+        o.pop("draft", None)
+        weak.pop(name, None)
+        if problems:
+            weak[name] = problems
+        done.append(f"{name} ({tries} attempt(s)" + (f", still has problems: {'; '.join(problems)[:300]})" if problems else ")"))
     state["checked"] = state["seen"] = False
     return "Wrote " + ", ".join(done)
 
@@ -121,13 +199,15 @@ def builder(state, llm, folder, instruction):
     names = build_objects(state["plan"], folder, state["built"])
     if names:
         state["checked"] = state["seen"] = False
-    note = faults.after_build(state, folder)
     kept = len(state["plan"]["objects"]) - len(names)
-    return f"Built {', '.join(names) or 'nothing'}; {kept} object(s) left untouched." + note
+    lost = faults.after_build(state, folder)
+    names = [n for n in names if n != lost]
+    return f"Built {', '.join(names) or 'nothing'}; {kept} object(s) left untouched."
 
 
 def checker(state, llm, folder, instruction):
     results, damaged = check_scene(state["plan"], folder)
+    state["checks_run"] += 1
     state["results"], state["checked"] = results, True
     for name in damaged:
         state["built"].pop(name, None)  # makes the builder do this one again
@@ -146,9 +226,11 @@ VISION_PROMPT = """You inspect pictures of a small 3D model. The person asked fo
 The picture shows the same model from several sides. In the front view, left is the left
 of the scene, and objects "in front" are nearer to you. Colours only tell objects apart:
 {legend}
-Notes about deliberate changes: {notes}
-
-Code has already measured sizes, gaps, overlaps and wall thickness, so do not judge those.
+Where things stand, measured by code: {places}
+{settled}
+Code has already checked sizes, gaps, overlaps and wall thickness, so do not judge those.
+In views from an angle, things can hide each other. Judge left, right, beside and in front only
+from the top view and the measured positions.
 Shapes are simple and stylised on purpose. Report only clear mistakes a person would notice:
 - something the person asked for is missing, or the count is wrong
 - an object cannot be recognised as what it should be
@@ -160,25 +242,45 @@ First count what you see. Then reply with one JSON object only:
 Use an empty issues list if the scene is right."""
 
 
+def places(meshes):
+    """Footprints in words, so the model need not guess positions from a picture."""
+    return "; ".join(f"{n} covers x {m.bounds[0][0]:.0f} to {m.bounds[1][0]:.0f} (left to right) and "
+                     f"y {m.bounds[0][1]:.0f} to {m.bounds[1][1]:.0f} (front to back)" for n, m in meshes.items())
+
+
+def about_settled_size(issue, settled):
+    """True for a remark on the size of something whose size could not be as asked."""
+    text = f"{issue.get('object')} {issue['problem']}".lower()
+    names = {n for c in settled for n in re.findall(r"'(\w+)'", c.lower())}
+    return (any(n in text for n in names)
+            and bool(re.search(r"\bmm\b|\bsize|small|large|reduced|shrunk|contradict", text)))
+
+
 def vision(state, llm, folder, instruction):
     state["looks"] += 1
     meshes = load_objects(state["plan"], folder)
     path = Path(folder) / f"vision_{state['looks']}.png"
     legend = scene_sheet(meshes, path, cutaway=any(o.get("inside") for o in state["plan"]["objects"]))
-    text = VISION_PROMPT.format(prompt=state["prompt"], notes=state["plan"]["notes"] or "none",
+    settled = [n for n in state["plan"]["notes"] if n.startswith("CONTRADICTION")]
+    text = VISION_PROMPT.format(prompt=state["prompt"], places=places(meshes), settled=(
+        "The request contradicts itself. Code has already solved and reported this, so it is NOT a mistake:\n"
+        + "\n".join(settled) + "\n") if settled else "",
                                 legend=", ".join(f"{n} is {c}" for n, c in legend.items()))
     image = "data:image/png;base64," + base64.b64encode(path.read_bytes()).decode()
     data = ask_json(llm, config.VISION, [{"role": "user", "content": [
         {"type": "text", "text": text}, {"type": "image_url", "image_url": {"url": image}}]}],
         "vision", instruction or "look at the scene")
     found = [i for i in data.get("issues") or [] if isinstance(i, dict) and i.get("problem")]
+    ignored = [i for i in found if about_settled_size(i, settled)]
+    found = [i for i in found if i not in ignored]
     state["issues"] = [i for i in state["issues"] if i["from"] != "vision"] + [
         {"from": "vision", "object": str(i.get("object")), "problem": str(i["problem"]),
          "fix": str(i.get("fix", ""))} for i in found if str(i["problem"]) not in state["dismissed"]]
     state["seen"] = True
     new = [i["problem"] for i in state["issues"] if i["from"] == "vision"]
     return f"Looked at {path.name}. Saw {data.get('seen')}. " + (
-        f"{len(new)} issue(s): {'; '.join(new)}" if new else "No issues.")
+        f"{len(new)} issue(s): {'; '.join(new)}" if new else "No issues.") + (
+        f" Ignored {len(ignored)} remark(s) about a size that the reported contradiction already explains." if ignored else "")
 
 
 AUDIT_PROMPT = """Compare a request with a list of objects. The list may be wrong or incomplete.
@@ -186,7 +288,9 @@ Request: "{prompt}"
 Objects: {objects}
 
 Write down every separate thing the request asks for and how many. Read this from the request,
-not from the list. Parts of a thing (steps, legs, shelves, towers, a hole) are not separate things.
+not from the list. Parts of a thing (steps, handrail, legs, shelves, towers, arch, battlements, a hole)
+are not separate things: they belong to the object they are part of. "includes" says what an object
+already has.
 For each thing, give the names from the list that match it.
 Reply with one JSON object only:
 {{"needed": [{{"thing": "mug", "count": 2, "matched": ["mug_1", "mug_2"]}}]}}"""
@@ -194,7 +298,8 @@ Reply with one JSON object only:
 
 def auditor(state, llm, folder, instruction):
     """Reads the original prompt again, so it can notice things the plan has lost."""
-    objects = [{"name": o["name"], "shape": o["shape"]} for o in state["plan"]["objects"]]
+    objects = [{"name": o["name"], "shape": o["shape"], "includes": o.get("describe") or
+                " ".join((shapes.LIBRARY[o["shape"]].__doc__ or o["shape"]).split())} for o in state["plan"]["objects"]]
     data = ask_json(llm, config.FAST, [{"role": "user", "content": AUDIT_PROMPT.format(
         prompt=state["prompt"], objects=json.dumps(objects))}],
         "auditor", instruction or "compare the plan with the original prompt")
@@ -241,7 +346,7 @@ def open_problems(state):
     return out + state["issues"]
 
 
-def apply_fix(plan, fix):
+def apply_fix(plan, fix, weak=None):
     plan = copy.deepcopy(plan)
     by_name = {o["name"]: o for o in plan["objects"]}
     for c in fix.get("change") or []:
@@ -253,7 +358,9 @@ def apply_fix(plan, fix):
             new["args"] = {**o["args"], **new["args"]}
         new.pop("name", None)
         if "describe" in new or new.get("shape", o["shape"]) != o["shape"]:
-            o.pop("code", None)  # the shape must be written again
+            code = o.pop("code", None)  # the shape must be written again
+            if code and new.get("shape", "custom") == "custom":
+                o["draft"] = {"code": code, "problems": list((weak or {}).get(o["name"], []))}
         o.update(new)
     gone = set(fix.get("remove") or [])
     plan["objects"] = [o for o in plan["objects"] if o["name"] not in gone] + list(fix.get("add") or [])
@@ -273,7 +380,7 @@ def fixer(state, llm, folder, instruction, attempts=3):
         fix, changes = {}, []
         try:
             fix = read_json(reply)
-            plan = apply_fix(state["plan"], fix)
+            plan = apply_fix(state["plan"], fix, state["weak"])
             errors, _, changes = review(plan)
         except (ValueError, TypeError, AttributeError, KeyError) as exc:
             errors = [f"The reply could not be used: {exc}"]
@@ -301,14 +408,16 @@ def fixer(state, llm, folder, instruction, attempts=3):
     note = str(fix.get("note") or f"Changed {', '.join(touched)}")
     if any(i["from"] == "user" for i in state["issues"]):
         plan["notes"].append(f"EDIT: {note}")
-    plan["notes"] += changes
+    add_changes(plan, changes)
     state["plan"], state["issues"] = plan, []
+    waiting = {o["name"] for o in plan["objects"] if o["shape"] != "custom" or not o.get("code")}
+    state["weak"] = {n: p for n, p in state["weak"].items() if n in after and n not in waiting}
     state["checked"] = state["seen"] = state["audited"] = False
     return f"{note} (changed: {', '.join(touched)}; dismissed {len(dropped)})"
 
 
 AGENTS = {
-    "modeller": (modeller, "writes the shape of custom objects as code, which runs in a sandbox"),
+    "modeller": (modeller, "writes the shape of custom objects as code, or repairs a custom shape that has defects"),
     "planner": (planner, "writes a complete new plan from the prompt. Starts over, so use it only when there is no plan"),
     "builder": (builder, "builds the objects waiting to be built and leaves the others alone. Free"),
     "checker": (checker, "measures the built files with code and joins them into scene.stl. Free"),

@@ -81,6 +81,7 @@ def closed_box(width, depth, height, wall=1.6):
 # ---------- furniture ----------
 
 def round_table(diameter, height, top=4, leg=5):
+    """Round top on four legs."""
     r = diameter * 0.32
     legs = [_cyl(leg, height - top + 1, (r * math.cos(a), r * math.sin(a), 0))
             for a in (math.pi / 4 + i * math.pi / 2 for i in range(4))]
@@ -88,6 +89,7 @@ def round_table(diameter, height, top=4, leg=5):
 
 
 def coffee_table(width, depth, height, top=3, leg=3):
+    """Low rectangular table with four legs. Also works as a desk or dining table."""
     x, y = width / 2 - leg / 2 - 1, depth / 2 - leg / 2 - 1
     legs = [_box(leg, leg, height - top + 1, (sx * x, sy * y, 0))
             for sx in (-1, 1) for sy in (-1, 1)]
@@ -104,6 +106,7 @@ def mug(diameter, height, wall=1.6):
 
 
 def sofa(width, depth, height):
+    """Complete with back, two arms and two seat cushions. The front faces -y."""
     arm, back, seat = width * 0.12, depth * 0.28, height * 0.5
     inner = width - 2 * arm
     parts = [_box(width, depth, height * 0.35),
@@ -117,13 +120,15 @@ def sofa(width, depth, height):
 
 
 def floor_lamp(diameter, height, pole=3):
+    """Complete with foot, pole and shade."""
     shade = height * 0.28
     return _join([_cyl(diameter * 0.8, 2.5), _cyl(pole, height - 1),
                   _cyl(diameter, shade, (0, 0, height - shade), top=diameter * 0.6)])
 
 
 def bookshelf(width, depth, height, shelves=4, board=1.8):
-    """`shelves` is the number of levels that can hold books."""
+    """Complete with its shelves, open at the front (-y). `shelves` is the number
+    of levels that can hold books."""
     space = (height - board * (shelves + 1)) / shelves
     solid = _box(width, depth, height)
     for i in range(shelves):
@@ -135,7 +140,8 @@ def bookshelf(width, depth, height, shelves=4, board=1.8):
 # ---------- structures ----------
 
 def staircase(steps, width, rise, run, handrail="left", rail=2.5, rail_height=18):
-    """Climbs away from the viewer (+y). Left is the climber's left (-x).
+    """Complete with all its steps and its handrail: never add those as separate
+    objects. Climbs away from the viewer (+y). Left is the climber's left (-x).
     handrail is left, right, both or none. A handrail makes the total height
     larger than steps * rise."""
     length = steps * run
@@ -156,9 +162,13 @@ def staircase(steps, width, rise, run, handrail="left", rail=2.5, rail_height=18
 
 
 def gatehouse(width, depth, height):
-    """Two round towers and a wall with an arch you can see through.
+    """Complete castle gatehouse: two round towers, a wall between them with an arch
+    you can see through, and battlements on the wall and towers. Never add those as
+    separate objects.
     A thin doorstep closes the arch at the bottom, so the opening is a
-    measurable through-hole."""
+    measurable through-hole. The width must be at least 2.6 times the depth."""
+    if width < 2.6 * depth:
+        raise ValueError(f"a gatehouse {depth} deep must be at least {2.6 * depth:.0f} wide, to leave room for the arch")
     tower, merlon = depth, height * 0.09
     x = (width - tower) / 2
     wall_h, wall_d = height * 0.72, depth * 0.55
@@ -222,6 +232,7 @@ def rabbit(width, depth, height):
 
 
 def mushroom(diameter, height):
+    """One mushroom, stem and cap."""
     stem_h = height * 0.6
     cap = _flat_bottom(_ball((0, 0, 0), diameter / 2, diameter / 2, height - stem_h))
     solid = _cyl(diameter * 0.42, stem_h + 0.5, top=diameter * 0.32) + cap.translate([0, 0, stem_h])

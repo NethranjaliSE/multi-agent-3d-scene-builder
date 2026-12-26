@@ -13,13 +13,11 @@
      "width": 30,
      "rise": 5,
      "run": 8,
-     "handrail": "left",
-     "rail": 2.5,
-     "rail_height": 18
+     "handrail": "left"
     },
     "size": [
      30,
-     80,
+     null,
      null
     ],
     "holes": null,
@@ -28,36 +26,16 @@
     "x": 0,
     "y": 0,
     "turn": 0
-   },
-   {
-    "name": "handrail",
-    "shape": "custom",
-    "args": {
-     "width": 3,
-     "depth": 80,
-     "height": 62
-    },
-    "describe": "One single connected solid, no detached parts: a handrail wall running the whole 80 mm length of the flight along the left (-x) edge, 3 mm thick in x (x -14.5 to -11.5, the outer 3 mm of the 30 mm step width) and solid from the base (z = 0) up to a top edge that rises parallel to the stair pitch - about 12 mm above the lowest tread at the front (y = -40) and about 12 mm above the top tread at the back (y = +40), with a 4 mm rounded rail fused along that top edge. The wall shares its full 3 mm thickness with the left edge of the step blocks over the entire flight, so handrail and staircase overlap by real volume and the joined scene is a single closed body.",
-    "organic": false,
-    "size": null,
-    "holes": null,
-    "rests_on": "staircase",
-    "inside": false,
-    "x": -13,
-    "y": 0,
-    "turn": 0,
-    "code": "# Define the handrail as a single solid structure\n\n# Handrail wall parameters\nwall_thickness = 3\nwall_length = 80\nwall_height_front = 12\nwall_height_back = 12 + 5 * 10  # 12 mm above the top tread; each tread is 5 mm high\nrail_diameter = 4\n\n# Create the main wall using a hull of boxes to ensure it's thick enough\n# Front bottom box\nfront_box = move(box(wall_thickness, 5, 1), -13, -40, 0)\n# Front top box\nfront_top_box = move(box(wall_thickness, 5, 1), -13, -40, wall_height_front)\n# Back bottom box\nback_box = move(box(wall_thickness, 5, 1), -13, 40, 0)\n# Back top box\nback_top_box = move(box(wall_thickness, 5, 1), -13, 40, wall_height_back)\n\n# Hull them together to create the sloped wall\nhandrail_wall = hull(front_box, front_top_box, back_box, back_top_box)\n\n# Now create the rounded rail along the top edge using cylinders and hulling\n# Front rail segment\nfront_rail = move(cylinder(rail_diameter, 1), -13, -40, wall_height_front - rail_diameter/2)\n# Back rail segment\nback_rail = move(cylinder(rail_diameter, 1), -13, 40, wall_height_back - rail_diameter/2)\n\n# Hull them together to create the continuous rail\nhandrail_rail = hull(front_rail, back_rail)\n\n# Union the wall and rail to form one solid piece\nresult = handrail_wall + handrail_rail"
    }
   ],
   "notes": [
-   "Single object, so no base is needed and this entry has rests_on = null.",
-   "Ten steps of 5 mm rise and 8 mm run give a 30 mm wide, 80 mm deep flight; the left handrail (2.5 mm thick, 18 mm high) makes the overall height greater than 50 mm, so the total height is left for the code to work out.",
-   "The staircase climbs away from the viewer (+y) and the handrail is on the climber's left (-x), as asked."
+   "Single object, so no base is needed.",
+   "The steps climb away from the viewer (+y) and the left handrail is part of the staircase.",
+   "No total height was given, so the model works it out; the handrail adds height above the ten steps."
   ]
  },
  "built": {
-  "staircase": "4055ba9aa61ebb22d69e41b10c8cc6970fc84ad8",
-  "handrail": "4cf24bba4b2fcd354daf2577601c6414c29a08df"
+  "staircase": "43b35a04cfda5d60a01364b474016f8cbbac32f9"
  },
  "results": [
   {
@@ -83,7 +61,7 @@
    "limit": {
     "expected": [
      30,
-     80,
+     null,
      null
     ],
     "tolerance": "0.5 mm"
@@ -98,44 +76,12 @@
   },
   {
    "check": "closed_mesh",
-   "target": "handrail",
-   "passed": true,
-   "measured": {
-    "watertight": true,
-    "consistent": true,
-    "volume": 7111.163
-   },
-   "limit": "watertight, consistent, volume > 0"
-  },
-  {
-   "check": "printable_wall",
-   "target": "handrail",
-   "passed": true,
-   "measured": 2.25,
-   "limit": 1.2
-  },
-  {
-   "check": "contact",
-   "target": "handrail on staircase",
-   "passed": true,
-   "measured": 0.0,
-   "limit": 0.1
-  },
-  {
-   "check": "overlap",
-   "target": "staircase / handrail",
-   "passed": true,
-   "measured": 0.1,
-   "limit": 0.3
-  },
-  {
-   "check": "closed_mesh",
    "target": "scene",
    "passed": true,
    "measured": {
     "watertight": true,
     "consistent": true,
-    "volume": 73863.765
+    "volume": 66752.637
    },
    "limit": "watertight, consistent, volume > 0"
   },
@@ -153,7 +99,7 @@
    "measured": [
     30.0,
     80.0,
-    131.15
+    69.25
    ],
    "limit": 200.0
   },
@@ -177,152 +123,69 @@
  "checked": true,
  "seen": true,
  "audited": true,
- "looks": 2,
- "step": 17,
+ "looks": 1,
+ "weak": {},
+ "retries": {},
+ "checks_run": 1,
+ "setup": "full",
+ "step": 6,
  "errors_in_a_row": 0,
  "refused_in_a_row": 0,
- "rounds": 2,
+ "rounds": 0,
  "history": [
   {
    "step": 1,
    "agent": "planner",
-   "reason": "There is no plan yet and nothing has been done, so the run must start by creating one from the request.",
-   "instruction": "Write a complete plan for a straight staircase of ten steps, each 30 mm wide (tread width), 5 mm high (riser) and 8 mm deep (tread depth), stacked in a single line so each step sits behind and above the previous one, plus a handrail on the left side running along the stair's incline with supporting posts anchored to the steps. Keep every part as a separate named plan entry, use exact millimetre dimensions consistent across all steps, and note which side is 'left' when viewed looking up the stairs.",
-   "result": "Planned 1 objects: staircase. Layout is valid.",
-   "seconds": 4.44
+   "reason": "There is no plan yet and nothing has been done; a complete plan must exist before anything can be modelled or built.",
+   "instruction": "Write a plan for a straight staircase of ten steps, each 30 mm wide (across), 5 mm high (rise) and 8 mm deep (tread run), with steps stacked so total height is 50 mm and total run 80 mm, plus a handrail on the left side. Give each distinct custom object its own entry with concrete dimensions and position (steps as one entry per distinct step or a parameterized set, handrail as a separate entry), keep entries minimal and unambiguous, and note the left-hand side orientation so the checker and auditor can verify the handrail placement later.",
+   "result": "Planned objects: staircase. Layout is valid.",
+   "seconds": 3.37
   },
   {
    "step": 2,
    "agent": "builder",
-   "reason": "A plan exists with one object (staircase) waiting to be built and no custom shapes still to be written, so the modeller and planner are not needed; the builder is free and can turn the plan entry into a file now.",
-   "instruction": "Build the staircase exactly as specified: a straight run of 10 steps, each 30 mm wide (across the run direction depth 8 mm), 5 mm rise per step, 8 mm tread depth, all sharing one stringer/base so it is a single solid; include a handrail on the LEFT side (posts plus a rail following the step slope) as part of the same object. Keep dimensions in mm and report the finished file.",
+   "reason": "A plan exists, there are no custom shapes to write or repair, and 'stitchcase' ... correction: 'staircase' is the only object waiting to be built, and the builder is free. Building now unblocks checking, vision and audit later.",
+   "instruction": "Build the 'staircase' object exactly as specified in the plan: ten steps, each 30 mm wide (side to side, straight run), 5 mm high (rise) and 8 mm deep (tread), forming one straight flight, with the handrail attached on the left side when looking up the stairs. Keep it a single solid, watertight body with the steps joined to the risers/back and the handrail posts merged into the treads so nothing is left floating.",
    "result": "Built staircase; 0 object(s) left untouched.",
-   "seconds": 2.37
+   "seconds": 2.99
   },
   {
    "step": 3,
    "agent": "checker",
-   "reason": "The staircase has just been built and no custom shapes remain to write, but checks have not been run on the current files; the geometry must be measured and joined into scene.stl before anything else (vision, audit, fix) can be judged.",
-   "instruction": "Measure the built staircase files with code: confirm 10 steps, each 30 mm wide (X), 5 mm high (Z) and 8 mm deep (Y), total rise 50 mm and total run 80 mm, verify each step sits directly on the one below with no gaps or overlaps, confirm the handrail exists and is placed on the left side (-X when looking up the stairs) and is properly attached rather than floating, then join everything into scene.stl and report exact bounding box and any failed measurement.",
+   "reason": "The staircase was just built and no measurement has ever been run on these files, so geometry must be verified and joined into scene.stl before any plan audit or visual review can be meaningful.",
+   "instruction": "Measure the built staircase and join it into scene.stl. Verify: exactly 10 steps in a single straight run, each riser 5 mm high and tread 8 mm deep (total rise 50 mm, total run 80 mm), constant width 30 mm along the full run, correct overall bounding box, watertight/manifold solid with no gaps or zero-thickness walls. Report actual dimensions versus target, note whether any separate handrail body exists in the file set, and flag anything off-tolerance.",
    "result": "8 of 8 checks passed.",
-   "seconds": 3.24
+   "seconds": 2.86
   },
   {
    "step": 4,
-   "agent": "vision",
-   "reason": "The plan is built and all numeric checks pass, but nobody has looked at the rendered result yet (vision: not done for this version). Visual inspection is the cheapest way to confirm the scene actually reads as a straight staircase with ten steps and a handrail mounted on the left before an auditor pass or finish.",
-   "instruction": "Render the staircase and report only visible defects: count the steps (expect 10, uniform rise/tread), confirm it is straight (no turn or offset), check step proportions look like 30 wide x 5 high x 8 deep, and verify a handrail exists, is continuous along the flight, is clearly on the LEFT side, is supported/posts-connected and not floating or intersecting the steps. Note anything ambiguous about left/right orientation.",
-   "result": "Looked at vision_1.png. Saw {'staircase': 1, 'handrail': 1}. No issues.",
-   "seconds": 9.51
+   "agent": "auditor",
+   "reason": "Everything is built and geometrically clean, but nothing has verified coverage yet: the prompt asks for two distinct features (a 10-step straight flight and a left-side handrail) while the planner only listed one object named 'staircase'. Auditing plan-vs-prompt is the cheapest way to expose the likely missing handrail before spending steps elsewhere.",
+   "instruction": "Check every clause of the request against the plan entries: straight arrangement, exactly ten steps, each 30 mm wide x 5 mm high x 8 mm deep, and a handrail located on the LEFT side of the ascending run. Report explicitly whether a handrail exists as its own planned object and whether it runs continuously along the slope at a plausible height above the treads, plus any extra or unrequested items. Output concrete missing-item findings only, do not edit the plan.",
+   "result": "Everything in the prompt is in the plan.",
+   "seconds": 3.76
   },
   {
    "step": 5,
-   "agent": "auditor",
-   "reason": "Plan, build and checks are clean and vision found nothing wrong, but the plan has never been compared against the original prompt. The specifics (ten steps, 30x5x8 mm, handrail on the left side specifically) need verification before finishing.",
-   "instruction": "Check the 'staircase' plan against the request: exactly ten steps, each 30 mm wide, 5 mm high and 8 mm deep, straight (single run) layout, and a handrail present on the LEFT side of the staircase. Report any missing or mis-specified element as an open problem.",
-   "result": "the prompt asks for 1 x handrail but the plan has 0",
-   "seconds": 3.68
+   "agent": "vision",
+   "reason": "Everything is built and all geometry checks pass, but no visual review has been done for this version, and the request has an asymmetric feature (handrail on the left) that only a rendered look can confirm.",
+   "instruction": "Render the staircase from several angles (front elevation, side view looking at the left, and an isometric). Verify: exactly ten steps in a straight run, each step rising 5 mm with 8 mm tread depth and 30 mm width; steps are actually stacked/fused with no gaps or floating parts; and there is a handrail present on the LEFT side only (not right, not both), tall enough to be grasped, following the slope of the stairs, connected to the structure rather than floating, and not so close to the treads that it overlaps them. Report any missing, misplaced, or non-manifold-looking parts.",
+   "result": "Looked at vision_1.png. Saw {'step': 10, 'handrail': 1}. No issues.",
+   "seconds": 5.74
   },
   {
    "step": 6,
-   "agent": "fixer",
-   "reason": "An open problem exists and it is a plan-level omission (prompt asks for 1 handrail, plan has 0). Builder/checker cannot create something not in the plan, and auditor/vision are already done for this version; the fixer is the agent that edits only the offending plan entries.",
-   "instruction": "Add exactly one new plan entry named 'handrail' for the left side of the staircase, leaving the staircase entry untouched. It should be a single connected solid: a rail running parallel to the stair slope (following the line through the step nosings, 10 steps of 8 mm depth and 5 mm rise) at roughly 20-25 mm above the tread line, sitting just inboard of the left edge of the 30 mm wide steps, plus vertical posts down to the steps it touches (e.g., on the bottom and top steps) so it is attached, not floating. Use consistent units (mm) and a small overlap with the staircase geometry so the join is robust.",
-   "result": "Re-added the 'handrail' entry with 'describe' moved out of args to the object level (custom now has only width, depth, height) and nudged it to x = -13 so it overlaps the left edge of the steps. (changed: handrail; dismissed 0)",
-   "seconds": 21.01
-  },
-  {
-   "step": 7,
-   "agent": "modeller",
-   "reason": "The fixer changed the handrail entry (new size and x position, describe moved out of args), so its shape is flagged as needing to be written again; nothing else can be built or checked until that shape exists.",
-   "instruction": "Write the handrail shape using only its width, depth, height parameters. Make it a single long slender rail that runs along the LEFT side of the staircase: total length must cover all ten steps (roughly 10*depth in run plus the 10*height of rise measured diagonally), cross-section small relative to a step (a few mm wide/tall). Its underside should follow the slope of the stair nosings, sitting a constant stand-off above the treads, so it rises uniformly from the first step to the tenth and stays attached along the left edge rather than floating off the end of the stairs. Optionally add two short posts tying the rail down to the first and last steps. Keep it watertight, one solid body, no zero-thickness features.",
-   "result": "Wrote handrail (attempt 3, still has problems: one_piece: measured 4, needed 1; printable_wall: measured 0.148, needed 1.2)",
-   "seconds": 98.18
-  },
-  {
-   "step": 8,
-   "agent": "modeller",
-   "reason": "The only object blocking progress is handrail, whose code just failed its own self-checks (4 disconnected pieces and 0.148 mm walls). Nothing else can run until that shape is a valid, printable solid, so the modeller should rewrite it now with tighter geometric constraints instead of spending steps on builder/checker on bad geometry.",
-   "instruction": "Rewrite the handrail as ONE fused solid: a single continuous rail bar running from the bottom step to the top step, cross-section at least 3 mm wide x 3 mm tall, tilted to follow the stair slope, positioned at the left edge (x near -13) and slightly overlapping each step so it is guaranteed welded. Add short vertical posts (3 mm x 3 mm) from the rail down into the top surface of each step, every ~25 mm, each overlapping both the rail and the step material. Rules: no feature thinner than 1.5 mm, no floating/separate islands (every element must intersect a neighbour volumetrically, not just touch face-to-face), no zero-thickness shells, and keep the whole thing inside the build volume. Verify by bounding box and by asserting the result is a single connected component before finishing.",
-   "result": "REFUSED: no custom object needs its shape written",
-   "seconds": 4.82
-  },
-  {
-   "step": 9,
-   "agent": "builder",
-   "reason": "The handrail is the only unbuilt object and its shape code already exists (modeller refuses to rewrite it), so nothing else can move forward; checker, vision and any further fix would all need the built handrail file to evaluate. Open problems are none, so there is no justification for fixer or auditor yet, and the run is not finished because the handrail is unbuilt and no checks have run on the current files.",
-   "instruction": "Build the pending handrail only and leave the already-passing staircase untouched. Render/emit it so the checker can measure it, and if the geometry comes out as four disconnected pieces or a shell thinner than ~1.2 mm wall, say so explicitly in the build report - that is the information needed to decide whether a fixer pass on the handrail plan entry (e.g. a single solid bar with merged posts, >=1.2 mm thickness) is required.",
-   "result": "Built handrail; 1 object(s) left untouched.",
-   "seconds": 5.41
-  },
-  {
-   "step": 10,
-   "agent": "checker",
-   "reason": "The handrail was just built and nothing is waiting to be built, but no checks have been run on the current files; measurement is the only way to confirm whether the handrail's known issues (one_piece = 4, printable_wall = 0.148) are still present and to produce scene.stl.",
-   "instruction": "Measure every built object in the current scene (staircase and handrail): verify the handrail is one connected piece, its minimum wall/thickness is >= 1.2 mm, it sits on the left side of the steps, and that each step matches 30 x 8 x 5 mm with ten steps; then join all objects into scene.stl and report exactly which checks fail and on which object.",
-   "result": "9 of 12 checks passed. Failed: contact on handrail on staircase (38.4734); one_piece on scene (4); round_trip on runs\\p3\\scene.stl (loaded, closed: True, bodies: 4)",
-   "seconds": 4.18
-  },
-  {
-   "step": 11,
-   "agent": "fixer",
-   "reason": "The three failing checks are all placement/geometry problems on one entry: the handrail sits ~38.5 mm away from the staircase instead of intersecting it, which breaks contact and leaves 4 disjoint bodies (scene stays in 4 pieces through STL round-trip). Only plan-entry edits can change that, and only the fixer touches plan entries.",
-   "instruction": "Edit only the 'handrail' entry. (1) Move/scale it so it truly interpenetrates the staircase's left side: place it along the left edge with its body overlapping several step solids by a real margin (target well under 0.1 mm clearance, i.e. positive overlap), running up the full flight rather than floating 38 mm out. (2) Make sure the described shape is one connected solid - the rail and its supports/posts must share volume with each other and with the steps, no detached posts or rails - so the joined scene becomes a single body and passes one_piece and the closed_mesh round_trip. Leave the staircase entry alone.",
-   "result": "Rebuilt the left handrail as one solid wall that overlaps the staircase's left edge along the whole flight, removing the detached bar and posts so the scene is a single connected body. (changed: handrail; dismissed 0)",
-   "seconds": 25.08
-  },
-  {
-   "step": 12,
-   "agent": "modeller",
-   "reason": "The fixer just rewrote the handrail plan entry, so its shape code is stale and the state shows 'handrail' still listed under custom shapes to be written; nothing else can be built or checked until a valid single-body, print-thick handrail exists. Planner is unnecessary (plan exists), builder/checker would just rebuild the failing thin multi-piece version.",
-   "instruction": "Rewrite only the handrail so it satisfies the two open defects: (1) one_piece - produce ONE connected solid, not a bar plus posts (measured 4 bodies); the simplest fix is a single inclined/solid slab-like stringer wall hugging the left edge of all ten steps, fully merged with itself. (2) printable_wall - every part must be >= 1.2 mm thick; the previous shell was 0.148 mm, so do not use thin skins, rails-as-tubes or hollowed profiles; use solid dimensions (e.g. 2-3 mm thick wall). Keep it in the plan's position (x around -13, running the whole 80 mm flight length) so it overlaps the left face of each 30 mm step, guaranteeing the 'contact on handrail on staircase' check passes and the joined scene reads as one body. Emit the geometry with clean boolean unions, no coincident-face slivers, and self-measure thickness/body count before returning.",
-   "result": "Wrote handrail (attempt 2)",
-   "seconds": 64.78
-  },
-  {
-   "step": 13,
-   "agent": "builder",
-   "reason": "The plan was fixed and the handrail has fresh custom shape code but is still queued as 'waiting to be built'; checks have not been run on the current files, so the rebuilt object must exist before anything can be measured or reviewed.",
-   "instruction": "Build only the pending handrail entry using its latest written shape; leave the staircase and any other untouched objects alone.",
-   "result": "Built handrail; 1 object(s) left untouched.",
-   "seconds": 1.37
-  },
-  {
-   "step": 14,
-   "agent": "checker",
-   "reason": "The handrail was just rebuilt by the builder and no measurements exist for the current files, so the new geometry has to be measured and merged into scene.stl before the fixes in step 11 can be judged (previous failures were contact, one_piece and round_trip).",
-   "instruction": "Run the full check set on the current staircase and handrail files and join them into scene.stl. Report specifically: (a) one_piece for each part and for the merged scene (bodies count and closedness in the round trip), (b) contact between handrail and staircase - minimum overlap/contact area along the whole flight, not a single point, (c) printable_wall thickness of the handrail (needs >= 1.2 mm), and (d) staircase dimensions: 10 steps, each 30 mm wide, 5 mm high, 8 mm deep, handrail on the left side. Give measured numbers so the fixer or auditor can act on them.",
-   "result": "12 of 12 checks passed.",
-   "seconds": 2.75
-  },
-  {
-   "step": 15,
-   "agent": "vision",
-   "reason": "Geometry checks all pass and no objects are waiting, but this render version has never been looked at. Numeric checks cannot confirm the semantic details of the prompt (ten visible steps, straight run, handrail actually on the left as seen from the base ascending, sane proportions), so a visual pass is the right next step before finishing.",
-   "instruction": "Render the scene from several angles (front elevation, side view along the flight, top-down, and a 3/4 view). Verify: (1) exactly ten identical steps rising in a single straight flight with no gaps, steps or stray bodies; (2) the handrail runs along the LEFT side of the stairs when looking up the flight from the bottom, and spans the full length at a plausible rail height; (3) the handrail is fused to the staircase, not floating or intersecting oddly; (4) step proportions look like a wide, shallow tread (30 wide, 8 deep, 5 high). Report any mismatch as an open problem with a clear description; otherwise state that nothing looks wrong.",
-   "result": "Looked at vision_2.png. Saw {'staircase': 1, 'handrail': 1, 'steps': 10}. No issues.",
-   "seconds": 31.18
-  },
-  {
-   "step": 16,
-   "agent": "auditor",
-   "reason": "Geometry checks all pass and vision found nothing wrong, but the audit of this plan has never been run, so there is still no confirmation that the built scene covers every requirement in the prompt.",
-   "instruction": "Compare staircase and handrail against the prompt: ten steps, each 30 mm wide, 5 mm high, 8 mm deep, straight single flight, handrail on the left side only.",
-   "result": "Everything in the prompt is in the plan.",
-   "seconds": 14.44
-  },
-  {
-   "step": 17,
    "agent": "finish",
-   "reason": "Both plan objects are built, the last checker run passed 12 of 12 checks including contact and one_piece, vision found no issues on the latest render, the auditor confirmed full prompt coverage, and there are no open problems or unbuilt/waiting items.",
+   "reason": "The single planned object is built, all 8 checks passed, the auditor found nothing missing in the plan, and vision saw all 10 steps plus the handrail with no defects; there are no open problems left to route to any other agent.",
    "instruction": "",
    "result": "The run is complete.",
-   "seconds": 1.09
+   "seconds": 0.92
   }
  ],
  "best": {
   "failed": 0,
-  "step": 13,
+  "issues": [],
+  "step": 2,
   "plan": {
    "objects": [
     {
@@ -333,13 +196,11 @@
       "width": 30,
       "rise": 5,
       "run": 8,
-      "handrail": "left",
-      "rail": 2.5,
-      "rail_height": 18
+      "handrail": "left"
      },
      "size": [
       30,
-      80,
+      null,
       null
      ],
      "holes": null,
@@ -348,31 +209,12 @@
      "x": 0,
      "y": 0,
      "turn": 0
-    },
-    {
-     "name": "handrail",
-     "shape": "custom",
-     "args": {
-      "width": 3,
-      "depth": 80,
-      "height": 62
-     },
-     "describe": "One single connected solid, no detached parts: a handrail wall running the whole 80 mm length of the flight along the left (-x) edge, 3 mm thick in x (x -14.5 to -11.5, the outer 3 mm of the 30 mm step width) and solid from the base (z = 0) up to a top edge that rises parallel to the stair pitch - about 12 mm above the lowest tread at the front (y = -40) and about 12 mm above the top tread at the back (y = +40), with a 4 mm rounded rail fused along that top edge. The wall shares its full 3 mm thickness with the left edge of the step blocks over the entire flight, so handrail and staircase overlap by real volume and the joined scene is a single closed body.",
-     "organic": false,
-     "size": null,
-     "holes": null,
-     "rests_on": "staircase",
-     "inside": false,
-     "x": -13,
-     "y": 0,
-     "turn": 0,
-     "code": "# Define the handrail as a single solid structure\n\n# Handrail wall parameters\nwall_thickness = 3\nwall_length = 80\nwall_height_front = 12\nwall_height_back = 12 + 5 * 10  # 12 mm above the top tread; each tread is 5 mm high\nrail_diameter = 4\n\n# Create the main wall using a hull of boxes to ensure it's thick enough\n# Front bottom box\nfront_box = move(box(wall_thickness, 5, 1), -13, -40, 0)\n# Front top box\nfront_top_box = move(box(wall_thickness, 5, 1), -13, -40, wall_height_front)\n# Back bottom box\nback_box = move(box(wall_thickness, 5, 1), -13, 40, 0)\n# Back top box\nback_top_box = move(box(wall_thickness, 5, 1), -13, 40, wall_height_back)\n\n# Hull them together to create the sloped wall\nhandrail_wall = hull(front_box, front_top_box, back_box, back_top_box)\n\n# Now create the rounded rail along the top edge using cylinders and hulling\n# Front rail segment\nfront_rail = move(cylinder(rail_diameter, 1), -13, -40, wall_height_front - rail_diameter/2)\n# Back rail segment\nback_rail = move(cylinder(rail_diameter, 1), -13, 40, wall_height_back - rail_diameter/2)\n\n# Hull them together to create the continuous rail\nhandrail_rail = hull(front_rail, back_rail)\n\n# Union the wall and rail to form one solid piece\nresult = handrail_wall + handrail_rail"
     }
    ],
    "notes": [
-    "Single object, so no base is needed and this entry has rests_on = null.",
-    "Ten steps of 5 mm rise and 8 mm run give a 30 mm wide, 80 mm deep flight; the left handrail (2.5 mm thick, 18 mm high) makes the overall height greater than 50 mm, so the total height is left for the code to work out.",
-    "The staircase climbs away from the viewer (+y) and the handrail is on the climber's left (-x), as asked."
+    "Single object, so no base is needed.",
+    "The steps climb away from the viewer (+y) and the left handrail is part of the staircase.",
+    "No total height was given, so the model works it out; the handrail adds height above the ten steps."
    ]
   },
   "results": [
@@ -399,7 +241,7 @@
     "limit": {
      "expected": [
       30,
-      80,
+      null,
       null
      ],
      "tolerance": "0.5 mm"
@@ -414,44 +256,12 @@
    },
    {
     "check": "closed_mesh",
-    "target": "handrail",
-    "passed": true,
-    "measured": {
-     "watertight": true,
-     "consistent": true,
-     "volume": 7111.163
-    },
-    "limit": "watertight, consistent, volume > 0"
-   },
-   {
-    "check": "printable_wall",
-    "target": "handrail",
-    "passed": true,
-    "measured": 2.25,
-    "limit": 1.2
-   },
-   {
-    "check": "contact",
-    "target": "handrail on staircase",
-    "passed": true,
-    "measured": 0.0,
-    "limit": 0.1
-   },
-   {
-    "check": "overlap",
-    "target": "staircase / handrail",
-    "passed": true,
-    "measured": 0.1,
-    "limit": 0.3
-   },
-   {
-    "check": "closed_mesh",
     "target": "scene",
     "passed": true,
     "measured": {
      "watertight": true,
      "consistent": true,
-     "volume": 73863.765
+     "volume": 66752.637
     },
     "limit": "watertight, consistent, volume > 0"
    },
@@ -469,7 +279,7 @@
     "measured": [
      30.0,
      80.0,
-     131.15
+     69.25
     ],
     "limit": 200.0
    },

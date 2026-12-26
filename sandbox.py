@@ -36,9 +36,14 @@ ellipsoid(x, y, z)                full sizes, centred on the origin
 torus(d, thick)                   flat ring centred on the origin; d = to the middle of the tube
 prism(points, h)                  [[x, y], ...] outline pulled up by h
 lathe(points)                     [[radius, z], ...] outline turned round the z axis
+plate(points, thick)              [[x, z], ...] outline standing upright, facing the viewer,
+                                  centred on y = 0; good for sails, fins, wings, walls, signs
 limb(points, d)                   smooth rod through [[x, y, z], ...]
 hull(a, b, ...)                   smooth skin around solids
 move(s, x, y, z)  turn(s, x, y, z)  stretch(s, x, y, z)  flip_x(s)  flip_y(s)
+drop(part, onto)                  moves part straight down (or up) until it lands on `onto` and
+                                  sinks in 0.8 mm, so they join. Set its x and y first
+stack(a, b, c, ...)               puts each solid centred on top of the one before, joined
 a + b joins, a - b cuts, a & b keeps the shared part, union(list) joins a list
 Also: sin cos tan (degrees) sqrt pi abs min max round int float len range sum
 Python syntax: assignments, for, if, def/return, lists, list comprehensions, .append().
@@ -80,6 +85,35 @@ def _limb(points, d):
     return _union([Manifold.batch_hull([a, b]) for a, b in zip(balls, balls[1:])])
 
 
+def _drop(part, onto):
+    """Lower a part onto another until they meet, then sink it in a little."""
+    a, b = _solid(part).bounding_box(), _solid(onto).bounding_box()
+    if a[0] > b[3] or a[3] < b[0] or a[1] > b[4] or a[4] < b[1]:
+        raise SandboxError("the part is not above the other solid; change its x or y")
+    part = part.translate([0, 0, b[5] + 1 - a[2]])
+    for _ in range(400):  # the gap is always a safe distance to fall
+        gap = part.min_gap(onto, 1000)
+        if gap < 0.005:
+            return part.translate([0, 0, -0.8])
+        part = part.translate([0, 0, -gap])
+        if part.bounding_box()[5] < b[2]:
+            break
+    raise SandboxError("the part falls past the other solid; change its x or y")
+
+
+def _stack(*solids):
+    if len(solids) == 1 and isinstance(solids[0], list):
+        solids = solids[0]
+    out = _solid(solids[0])
+    under = out
+    for s in solids[1:]:
+        a, b = _solid(s).bounding_box(), under.bounding_box()
+        s = s.translate([(b[0] + b[3] - a[0] - a[3]) / 2, (b[1] + b[4] - a[1] - a[4]) / 2, 0])
+        under = _drop(s, under)
+        out = out + under
+    return out
+
+
 def _range(*a):
     if any(abs(v) > MAX_LIST for v in a):
         raise SandboxError(f"range is limited to {MAX_LIST}")
@@ -94,7 +128,8 @@ COMMANDS = {
     "torus": lambda d, thick: CrossSection.circle(thick / 2, 24).translate([d / 2, 0]).revolve(48),
     "prism": lambda points, h: _outline(points).extrude(h),
     "lathe": lambda points: _outline(points).revolve(48),
-    "limb": _limb,
+    "limb": _limb, "drop": _drop, "stack": _stack,
+    "plate": lambda points, thick: _outline(points).extrude(thick).rotate([90, 0, 0]).translate([0, thick / 2, 0]),
     "hull": lambda *s: Manifold.batch_hull([_solid(i) for i in s]),
     "union": lambda *s: _union(s[0] if len(s) == 1 and isinstance(s[0], list) else list(s)),
     "move": lambda s, x=0, y=0, z=0: _solid(s).translate([x, y, z]),
@@ -183,8 +218,7 @@ class Interpreter:
 
     def store(self, target, v, names):
         if isinstance(target, ast.Name):
-            if target.id in COMMANDS or target.id in self.functions:
-                self.refuse(target, f"'{target.id}' is a command; use another variable name")
+            # Variables and commands live apart, so a variable called "hull" is harmless.
             names[target.id] = v
         elif isinstance(target, (ast.Tuple, ast.List)):
             if not isinstance(v, list) or len(v) != len(target.elts):

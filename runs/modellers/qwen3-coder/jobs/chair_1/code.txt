@@ -1,0 +1,41 @@
+# Chair dimensions (in mm)
+# Width (x): 20
+# Depth (y): 20
+# Height (z): 38
+
+# Legs
+leg_width = 2.5
+leg_height = 18
+leg_depth = 2.5
+
+# Seat
+seat_thickness = 2
+seat_width = 18
+seat_depth = 16
+seat_height = leg_height
+
+# Backrest
+backrest_height = 16
+backrest_thickness = 2
+backrest_width = 18
+backrest_z_pos = seat_height + backrest_height / 2
+
+# Create one leg
+leg = box(leg_width, leg_depth, leg_height)
+
+# Position the four legs
+leg_fl = move(leg, -8, 7, 0)   # front-left
+leg_fr = move(leg, 8, 7, 0)    # front-right
+leg_bl = move(leg, -8, -7, 0)  # back-left
+leg_br = move(leg, 8, -7, 0)   # back-right
+
+legs = leg_fl + leg_fr + leg_bl + leg_br
+
+# Create the seat
+seat = move(box(seat_width, seat_depth, seat_thickness), 0, 0, seat_height)
+
+# Create the backrest
+backrest = move(box(backrest_width, backrest_thickness, backrest_height), 0, -8, backrest_z_pos)
+
+# Combine all parts
+result = legs + seat + backrest

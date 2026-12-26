@@ -1,0 +1,14 @@
+hull_shape = prism([[-16, -6], [8, -6], [16, 0], [8, 6], [-16, 6]], 5)
+
+rail_p = move(box(24, 2.6, 3.5), -4, -4.6, 4)
+rail_s = move(box(24, 2.6, 3.5), -4, 4.6, 4)
+rail_stern = move(box(2.6, 12, 3.5), -14.7, 0, 4)
+deck = move(box(10, 8.4, 4), -4, 0, 4)
+
+mast = move(cylinder(3.5, 53), -2, 0, 4.5)
+mainsail = plate([[-1, 6], [-1, 52], [-15, 11]], 2.6)
+jib = plate([[-3.5, 9], [-3.5, 33], [14, 9]], 2.4)
+
+boat = hull_shape + rail_p + rail_s + rail_stern
+boat = boat + deck + mast + mainsail + jib
+result = boat

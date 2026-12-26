@@ -1,0 +1,3 @@
+trunk = cylinder(8, 30)
+crown = move(sphere(20), 0, 0, 30)
+result = trunk + crown

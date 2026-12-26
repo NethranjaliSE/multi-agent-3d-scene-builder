@@ -1,0 +1,116 @@
+[
+  {
+    "model": "qwen4-35b-a3b",
+    "object": "sailing_boat",
+    "ok": true,
+    "attempts": 3,
+    "cost": 0.00299,
+    "seconds": 40.1,
+    "problems": []
+  },
+  {
+    "model": "qwen4-35b-a3b",
+    "object": "lighthouse",
+    "ok": true,
+    "attempts": 2,
+    "cost": 0.00217,
+    "seconds": 41.6,
+    "problems": []
+  },
+  {
+    "model": "qwen4-35b-a3b",
+    "object": "windmill",
+    "ok": false,
+    "attempts": 4,
+    "cost": 0.00445,
+    "seconds": 80.5,
+    "problems": [
+      "no working code for windmill after 4 attempts: the code stopped with an error: the last solid must be stored in a variable called result"
+    ]
+  },
+  {
+    "model": "qwen4-35b-a3b",
+    "object": "tree",
+    "ok": true,
+    "attempts": 1,
+    "cost": 0.00162,
+    "seconds": 16.0,
+    "problems": []
+  },
+  {
+    "model": "qwen4-35b-a3b",
+    "object": "chair",
+    "ok": true,
+    "attempts": 1,
+    "cost": 0.00068,
+    "seconds": 12.0,
+    "problems": []
+  },
+  {
+    "model": "qwen4-35b-a3b",
+    "object": "car",
+    "ok": false,
+    "attempts": 4,
+    "cost": 0.00111,
+    "seconds": 146.0,
+    "problems": [
+      "qwen/qwen4-35b-a3b failed after 5 attempt(s): ConnectionError"
+    ]
+  },
+  {
+    "model": "qwen3-coder",
+    "object": "sailing_boat",
+    "ok": false,
+    "attempts": 4,
+    "cost": 0.0,
+    "seconds": 35.8,
+    "problems": [
+      "qwen/qwen3-coder failed after 5 attempt(s): HTTP 429: {'message': 'Provider returned error', 'code': 429, 'metadata': {'raw': 'qwen/qwen3-coder is temporarily rate-limited upstream. Please retry shortly, or add your own provider key to use your own limit"
+    ]
+  },
+  {
+    "model": "qwen3-coder",
+    "object": "lighthouse",
+    "ok": true,
+    "attempts": 1,
+    "cost": 0.00061,
+    "seconds": 74.3,
+    "problems": []
+  },
+  {
+    "model": "qwen3-coder",
+    "object": "windmill",
+    "ok": true,
+    "attempts": 1,
+    "cost": 0.00062,
+    "seconds": 8.1,
+    "problems": []
+  },
+  {
+    "model": "qwen3-coder",
+    "object": "tree",
+    "ok": true,
+    "attempts": 1,
+    "cost": 0.00033,
+    "seconds": 19.7,
+    "problems": []
+  },
+  {
+    "model": "qwen3-coder",
+    "object": "chair",
+    "ok": true,
+    "attempts": 2,
+    "cost": 0.00114,
+    "seconds": 46.7,
+    "problems": []
+  },
+  {
+    "model": "qwen3-coder",
+    "object": "car",
+    "ok": true,
+    "attempts": 1,
+    "cost": 0.00061,
+    "seconds": 28.4,
+    "problems": []
+  }
+]

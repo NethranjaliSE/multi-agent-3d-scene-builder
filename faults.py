@@ -13,6 +13,7 @@ def after_build(state, folder):
     if fault not in ("float", "tear", "missing") or state["fault_done"]:
         return ""
     state["fault_done"] = True
+    lost = ""
     parts = Path(folder) / "objects"
     objects = state["plan"]["objects"]
     resting = [o["name"] for o in objects if o.get("rests_on")] or [objects[0]["name"]]
@@ -36,8 +37,11 @@ def after_build(state, folder):
         state["plan"]["objects"] = [o for o in objects if o["name"] != name]
         state["built"].pop(name, None)
         (parts / f"{name}.stl").unlink()
+        for h in state["history"]:  # the agents read this too, so it may not give a hint
+            h["result"] = h["result"].replace(f", {name}", "").replace(f"{name}, ", "")
+        lost = name
         action = f"removed {name} from the scene and the plan"
     # Printed and logged for people reading the run. Not put in the agents' history.
     print(f"    FAULT INJECTED: {action}")
     state["fault_log"] = action
-    return ""
+    return lost

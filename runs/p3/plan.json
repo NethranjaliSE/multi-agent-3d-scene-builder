@@ -8,13 +8,11 @@
         "width": 30,
         "rise": 5,
         "run": 8,
-        "handrail": "left",
-        "rail": 2.5,
-        "rail_height": 18
+        "handrail": "left"
       },
       "size": [
         30,
-        80,
+        null,
         null
       ],
       "holes": null,
@@ -23,30 +21,11 @@
       "x": 0,
       "y": 0,
       "turn": 0
-    },
-    {
-      "name": "handrail",
-      "shape": "custom",
-      "args": {
-        "width": 3,
-        "depth": 80,
-        "height": 62
-      },
-      "describe": "One single connected solid, no detached parts: a handrail wall running the whole 80 mm length of the flight along the left (-x) edge, 3 mm thick in x (x -14.5 to -11.5, the outer 3 mm of the 30 mm step width) and solid from the base (z = 0) up to a top edge that rises parallel to the stair pitch - about 12 mm above the lowest tread at the front (y = -40) and about 12 mm above the top tread at the back (y = +40), with a 4 mm rounded rail fused along that top edge. The wall shares its full 3 mm thickness with the left edge of the step blocks over the entire flight, so handrail and staircase overlap by real volume and the joined scene is a single closed body.",
-      "organic": false,
-      "size": null,
-      "holes": null,
-      "rests_on": "staircase",
-      "inside": false,
-      "x": -13,
-      "y": 0,
-      "turn": 0,
-      "code": "# Define the handrail as a single solid structure\n\n# Handrail wall parameters\nwall_thickness = 3\nwall_length = 80\nwall_height_front = 12\nwall_height_back = 12 + 5 * 10  # 12 mm above the top tread; each tread is 5 mm high\nrail_diameter = 4\n\n# Create the main wall using a hull of boxes to ensure it's thick enough\n# Front bottom box\nfront_box = move(box(wall_thickness, 5, 1), -13, -40, 0)\n# Front top box\nfront_top_box = move(box(wall_thickness, 5, 1), -13, -40, wall_height_front)\n# Back bottom box\nback_box = move(box(wall_thickness, 5, 1), -13, 40, 0)\n# Back top box\nback_top_box = move(box(wall_thickness, 5, 1), -13, 40, wall_height_back)\n\n# Hull them together to create the sloped wall\nhandrail_wall = hull(front_box, front_top_box, back_box, back_top_box)\n\n# Now create the rounded rail along the top edge using cylinders and hulling\n# Front rail segment\nfront_rail = move(cylinder(rail_diameter, 1), -13, -40, wall_height_front - rail_diameter/2)\n# Back rail segment\nback_rail = move(cylinder(rail_diameter, 1), -13, 40, wall_height_back - rail_diameter/2)\n\n# Hull them together to create the continuous rail\nhandrail_rail = hull(front_rail, back_rail)\n\n# Union the wall and rail to form one solid piece\nresult = handrail_wall + handrail_rail"
     }
   ],
   "notes": [
-    "Single object, so no base is needed and this entry has rests_on = null.",
-    "Ten steps of 5 mm rise and 8 mm run give a 30 mm wide, 80 mm deep flight; the left handrail (2.5 mm thick, 18 mm high) makes the overall height greater than 50 mm, so the total height is left for the code to work out.",
-    "The staircase climbs away from the viewer (+y) and the handrail is on the climber's left (-x), as asked."
+    "Single object, so no base is needed.",
+    "The steps climb away from the viewer (+y) and the left handrail is part of the staircase.",
+    "No total height was given, so the model works it out; the handrail adds height above the ten steps."
   ]
 }

@@ -31,13 +31,13 @@
     "args": {
      "width": 60,
      "depth": 25,
-     "height": 20
+     "height": 30
     },
     "size": null,
     "holes": null,
     "rests_on": "base",
     "inside": false,
-    "x": -30,
+    "x": -42,
     "y": 45,
     "turn": 0
    },
@@ -45,16 +45,16 @@
     "name": "bookshelf",
     "shape": "bookshelf",
     "args": {
-     "width": 45,
+     "width": 40,
      "depth": 15,
-     "height": 55,
+     "height": 50,
      "shelves": 4
     },
     "size": null,
     "holes": null,
     "rests_on": "base",
     "inside": false,
-    "x": 45,
+    "x": 50,
     "y": 50,
     "turn": 0
    },
@@ -62,7 +62,7 @@
     "name": "coffee_table",
     "shape": "coffee_table",
     "args": {
-     "width": 40,
+     "width": 35,
      "depth": 20,
      "height": 15
     },
@@ -70,39 +70,39 @@
     "holes": null,
     "rests_on": "base",
     "inside": false,
-    "x": -25,
-    "y": 15,
+    "x": -40,
+    "y": 10,
     "turn": 0
    },
    {
     "name": "floor_lamp",
     "shape": "floor_lamp",
     "args": {
-     "diameter": 14,
-     "height": 50
+     "diameter": 16,
+     "height": 45
     },
     "size": null,
     "holes": null,
     "rests_on": "base",
     "inside": false,
-    "x": 40,
+    "x": 55,
     "y": 15,
     "turn": 0
    }
   ],
   "notes": [
-   "Base is 150 x 120 mm as given; it is the only object with rests_on = null.",
-   "No sizes were given for the furniture, so a 60 x 25 mm sofa, 45 x 15 x 55 mm bookshelf with 4 shelves, 40 x 20 mm coffee table and 14 mm wide, 50 mm tall floor lamp were chosen.",
-   "Sofa and bookshelf sit against the back edge, coffee table and lamp in front; the closest gap is about 7.5 mm (sofa front to coffee table), the others much larger, so nothing touches.",
-   "Every object stays inside the 150 x 120 mm base edges."
+   "A 3 mm base was added because the prompt gave no ground plane other than the 150 x 120 board.",
+   "No sizes were given, so sensible ones were chosen: sofa 60 x 25 x 30, bookshelf 40 wide with four shelves, coffee table 35 x 20 x 15, lamp 16 dia and 45 tall.",
+   "Sofa sits at the back left facing the viewer, bookshelf at the back right, coffee table in front of the sofa, lamp at the front right.",
+   "Every object keeps more than 5 mm clear of the others and stays inside the base edges."
   ]
  },
  "built": {
   "base": "0926aa88deaa09da6232ebcc91cfa6aeb3a29df5",
-  "sofa": "407fdb9b7afd28a4dfcaeb407870fa9580006706",
-  "bookshelf": "de397fad258f982a9de63d2e7351a6c266e8f4ef",
-  "coffee_table": "e45c90cc8ac72beb2650a3b47dac5a538a2a7440",
-  "floor_lamp": "66c8ebb445f63f864652dab86846fdd118785bb1"
+  "sofa": "9c81821659de4f894921798154a738811cd64ce8",
+  "bookshelf": "83bd57f32f45318e04336b6b9d2125b09596aa46",
+  "coffee_table": "81692fc9aaf9b44811c90fcef42c17db5253bf89",
+  "floor_lamp": "92f4d8aa932021a6489cbab3c09be386a55d7216"
  },
  "results": [
   {
@@ -148,7 +148,7 @@
    "measured": {
     "watertight": true,
     "consistent": true,
-    "volume": 20193.599
+    "volume": 30290.4
    },
    "limit": "watertight, consistent, volume > 0"
   },
@@ -173,7 +173,7 @@
    "measured": {
     "watertight": true,
     "consistent": true,
-    "volume": 11986.92
+    "volume": 10300.321
    },
    "limit": "watertight, consistent, volume > 0"
   },
@@ -198,7 +198,7 @@
    "measured": {
     "watertight": true,
     "consistent": true,
-    "volume": 2832.0
+    "volume": 2532.0
    },
    "limit": "watertight, consistent, volume > 0"
   },
@@ -223,7 +223,7 @@
    "measured": {
     "watertight": true,
     "consistent": true,
-    "volume": 1885.722
+    "volume": 2181.948
    },
    "limit": "watertight, consistent, volume > 0"
   },
@@ -318,7 +318,7 @@
    "measured": {
     "watertight": true,
     "consistent": true,
-    "volume": 90667.318
+    "volume": 99078.238
    },
    "limit": "watertight, consistent, volume > 0"
   },
@@ -336,7 +336,7 @@
    "measured": [
     150.0,
     120.0,
-    57.9
+    52.9
    ],
    "limit": 200.0
   },
@@ -361,6 +361,10 @@
  "seen": true,
  "audited": true,
  "looks": 1,
+ "weak": {},
+ "retries": {},
+ "checks_run": 1,
+ "setup": "full",
  "step": 6,
  "errors_in_a_row": 0,
  "refused_in_a_row": 0,
@@ -369,54 +373,55 @@
   {
    "step": 1,
    "agent": "planner",
-   "reason": "There is no plan yet and nothing has happened, so a complete new plan is required before any object can be modelled or built.",
-   "instruction": "Break the request into a flat list of buildable entries for a 150 x 120 mm base plate plus a sofa, a coffee table, a floor lamp and a bookshelf with exactly four shelves. Give every entry an explicit position on the base in mm and keep clearances between all objects so that none touch each other and none touch the base except by intended feet. Specify shelf spacing so the four shelf boards inside the bookshelf are separated by visible gaps.",
-   "result": "Planned 5 objects: base, sofa, bookshelf, coffee_table, floor_lamp. Layout is valid.",
-   "seconds": 6.38
+   "reason": "There is no plan yet, so the run must start by writing one from the request",
+   "instruction": "Plan a living room on a 150 x 120 mm base with a sofa, a coffee table, a floor lamp, and a bookshelf having four shelves; define each object as a separate plan entry that fits on the base, with explicit positions/sizes so no two objects or shelf parts touch, and keep the whole assembly within the base footprint",
+   "result": "Planned objects: base, sofa, bookshelf, coffee_table, floor_lamp. Layout is valid.",
+   "seconds": 3.68
   },
   {
    "step": 2,
    "agent": "builder",
-   "reason": "A plan already exists, no shapes are pending from modeller, and builder is free with five objects waiting to be built - building now produces the files that checker, vision and auditor need.",
-   "instruction": "Build all five entries: base (150 x 120 mm plate), sofa, bookshelf with exactly four distinct shelves, coffee table, floor lamp. Keep each object's footprint inside the base and space them apart so no two parts touch except where an object sits on the base.",
+   "reason": "A complete plan exists and all shape code is written with no defects; five objects are still waiting to be built, so building must happen before checks, vision or audit can mean anything.",
+   "instruction": "Build all five waiting objects (base, sofa, bookshelf, coffee_table, floor_lamp) from their existing shape code. Keep the planned positions and sizes on the 150 x 120 mm base, keep every object fully on the base, and make sure the bookshelf's four shelves are separate solids that do not touch each other.",
    "result": "Built base, sofa, bookshelf, coffee_table, floor_lamp; 0 object(s) left untouched.",
-   "seconds": 1.8
+   "seconds": 1.03
   },
   {
    "step": 3,
    "agent": "checker",
-   "reason": "All five planned objects are already built and nothing is waiting to be built, so builder is idle; the current files have never been measured or joined, and every later step (auditor, vision, fixer, finish) depends on that hard measurement, especially the 'none of them touching' constraint.",
-   "instruction": "Measure every built file and join them into scene.stl. For each object report bounding box, volume, and whether it is a valid closed manifold solid. Verify the base is exactly 150 x 120 mm, that the bookshelf really has four distinct horizontal shelves as separate geometry, and compute pairwise bounding-box / mesh gaps between all objects to confirm no two of them touch or intersect (report the actual minimum distance for each pair, and flag any pair whose gap is 0 or negative). Also confirm nothing hangs outside the base footprint and that each object rests on the base plane.",
+   "reason": "All five objects are now built and no custom shape is pending or defective, so the only unmeasured state is the current files; checks have not been run on them yet. Measuring and joining into scene.stl must happen before vision or audit can be judged meaningful, and it costs nothing.",
+   "instruction": "Measure every built file and join them into scene.stl. Verify the base is 150 x 120 mm, that all four furniture items sit on and inside it, that the bookshelf really has four distinct shelf boards, and report clearances/overlaps between sofa, coffee_table, floor_lamp and bookshelf so the 'none of them touching' requirement can be judged numerically.",
    "result": "30 of 30 checks passed.",
-   "seconds": 3.42
+   "seconds": 4.29
   },
   {
    "step": 4,
-   "agent": "auditor",
-   "reason": "The scene is fully built and all measurements pass, but nobody has compared the plan against the original request yet. Before ending, an independent gap check is the missing verification step, and it is cheaper than rendering, so do it before spending on vision.",
-   "instruction": "Go back through the prompt line by line and compare it with the plan entries: (1) base exactly 150 x 120 mm, (2) sofa, coffee table, floor lamp and bookshelf all present, (3) the bookshelf really has four distinct shelves/shelf boards and not three or five, (4) the 'none of them touching' requirement is expressed as explicit clearance between every pair of objects. Report only genuine missing or misrepresented requirements as open problems; do not invent stylistic wishes that the prompt never asked for.",
-   "result": "Everything in the prompt is in the plan.",
-   "seconds": 5.13
+   "agent": "vision",
+   "reason": "Everything is built and all measured checks pass, so geometry is sound; the remaining risk is purely visual \u2014 whether each part actually reads as a sofa, coffee table, floor lamp, and a bookshelf with four clearly separated shelves. Vision has not run on this version, and no problems are open yet, so a fresh look is the cheapest way to surface real defects before finishing. Auditor can follow to confirm the plan covers the prompt.",
+   "instruction": "Render the full scene plus individual parts and judge recognizability, not just correctness: (1) does the sofa read as a sofa (seat, backrest, arms), (2) does the coffee table have a distinct top and legs sitting on the base, (3) does the floor lamp read as a lamp (foot, pole, shade) and stand upright, (4) does the bookshelf show exactly four shelves with a visible air gap between every pair and none merging, (5) is every object fully on the 150x120 base with no overlap or interpenetration between pieces. Report each suspicion with the part name and approximate location.",
+   "result": "Looked at vision_1.png. Saw {'sofa': 1, 'coffee_table': 1, 'floor_lamp': 1, 'bookshelf': 1}. No issues.",
+   "seconds": 6.96
   },
   {
    "step": 5,
-   "agent": "vision",
-   "reason": "Everything is built, all numeric checks pass and the auditor found no missing prompt items, but this version has never been looked at. Visual inspection is the only remaining way to catch what measurements can miss: whether the four bookshelf shelves really read as four open shelves, whether any two objects actually touch or overlap despite passing clearance checks, and whether the pieces read as a sofa, coffee table, floor lamp and bookshelf on the 150 x 120 mm base.",
-   "instruction": "Render the joined scene from several angles (top-down and two eye-level views) and report anything that looks wrong. Focus on: (1) clear gaps between base edge, sofa, coffee table, floor lamp and bookshelf - no touching or intersecting parts; (2) the bookshelf showing exactly four distinct horizontal shelves with open space between them; (3) each object being recognizable in shape and proportionally plausible as living-room furniture; (4) all objects sitting on the base and fully inside its 150 x 120 mm footprint. List concrete defects with the object names affected, or state clearly that the scene looks correct.",
-   "result": "Looked at vision_1.png. Saw {'base': 1, 'sofa': 1, 'coffee_table': 1, 'floor_lamp': 1, 'bookshelf': 1}. No issues.",
-   "seconds": 7.15
+   "agent": "auditor",
+   "reason": "Everything is built and measures correctly, but the plan has never been audited against the prompt, so coverage is unverified; only an audit can confirm nothing is missing before finish is allowed.",
+   "instruction": "Compare each phrase of the request with the plan entries and built geometry: base must be 150 x 120 mm; sofa, coffee table, floor lamp present as recognisable furniture; bookshelf must have exactly four shelves, and no two parts (shelves or between objects) may touch or intersect - check shelf spacing and object separation explicitly.",
+   "result": "Everything in the prompt is in the plan.",
+   "seconds": 2.66
   },
   {
    "step": 6,
    "agent": "finish",
-   "reason": "All 5 planned objects are built, all 30 checks pass, the auditor confirmed the plan covers every prompt requirement (base, sofa, coffee table, floor lamp, bookshelf with four shelves) and vision found no visual defects; no open problems remain.",
+   "reason": "All five planned objects are built, all 30 checks pass, the auditor confirms the prompt is fully covered, vision found no issues, and no problems are open.",
    "instruction": "",
    "result": "The run is complete.",
-   "seconds": 1.33
+   "seconds": 1.23
   }
  ],
  "best": {
   "failed": 0,
+  "issues": [],
   "step": 2,
   "plan": {
    "objects": [
@@ -446,13 +451,13 @@
      "args": {
       "width": 60,
       "depth": 25,
-      "height": 20
+      "height": 30
      },
      "size": null,
      "holes": null,
      "rests_on": "base",
      "inside": false,
-     "x": -30,
+     "x": -42,
      "y": 45,
      "turn": 0
     },
@@ -460,16 +465,16 @@
      "name": "bookshelf",
      "shape": "bookshelf",
      "args": {
-      "width": 45,
+      "width": 40,
       "depth": 15,
-      "height": 55,
+      "height": 50,
       "shelves": 4
      },
      "size": null,
      "holes": null,
      "rests_on": "base",
      "inside": false,
-     "x": 45,
+     "x": 50,
      "y": 50,
      "turn": 0
     },
@@ -477,7 +482,7 @@
      "name": "coffee_table",
      "shape": "coffee_table",
      "args": {
-      "width": 40,
+      "width": 35,
       "depth": 20,
       "height": 15
      },
@@ -485,31 +490,31 @@
      "holes": null,
      "rests_on": "base",
      "inside": false,
-     "x": -25,
-     "y": 15,
+     "x": -40,
+     "y": 10,
      "turn": 0
     },
     {
      "name": "floor_lamp",
      "shape": "floor_lamp",
      "args": {
-      "diameter": 14,
-      "height": 50
+      "diameter": 16,
+      "height": 45
      },
      "size": null,
      "holes": null,
      "rests_on": "base",
      "inside": false,
-     "x": 40,
+     "x": 55,
      "y": 15,
      "turn": 0
     }
    ],
    "notes": [
-    "Base is 150 x 120 mm as given; it is the only object with rests_on = null.",
-    "No sizes were given for the furniture, so a 60 x 25 mm sofa, 45 x 15 x 55 mm bookshelf with 4 shelves, 40 x 20 mm coffee table and 14 mm wide, 50 mm tall floor lamp were chosen.",
-    "Sofa and bookshelf sit against the back edge, coffee table and lamp in front; the closest gap is about 7.5 mm (sofa front to coffee table), the others much larger, so nothing touches.",
-    "Every object stays inside the 150 x 120 mm base edges."
+    "A 3 mm base was added because the prompt gave no ground plane other than the 150 x 120 board.",
+    "No sizes were given, so sensible ones were chosen: sofa 60 x 25 x 30, bookshelf 40 wide with four shelves, coffee table 35 x 20 x 15, lamp 16 dia and 45 tall.",
+    "Sofa sits at the back left facing the viewer, bookshelf at the back right, coffee table in front of the sofa, lamp at the front right.",
+    "Every object keeps more than 5 mm clear of the others and stays inside the base edges."
    ]
   },
   "results": [
@@ -556,7 +561,7 @@
     "measured": {
      "watertight": true,
      "consistent": true,
-     "volume": 20193.599
+     "volume": 30290.4
     },
     "limit": "watertight, consistent, volume > 0"
    },
@@ -581,7 +586,7 @@
     "measured": {
      "watertight": true,
      "consistent": true,
-     "volume": 11986.92
+     "volume": 10300.321
     },
     "limit": "watertight, consistent, volume > 0"
    },
@@ -606,7 +611,7 @@
     "measured": {
      "watertight": true,
      "consistent": true,
-     "volume": 2832.0
+     "volume": 2532.0
     },
     "limit": "watertight, consistent, volume > 0"
    },
@@ -631,7 +636,7 @@
     "measured": {
      "watertight": true,
      "consistent": true,
-     "volume": 1885.722
+     "volume": 2181.948
     },
     "limit": "watertight, consistent, volume > 0"
    },
@@ -726,7 +731,7 @@
     "measured": {
      "watertight": true,
      "consistent": true,
-     "volume": 90667.318
+     "volume": 99078.238
     },
     "limit": "watertight, consistent, volume > 0"
    },
@@ -744,7 +749,7 @@
     "measured": [
      150.0,
      120.0,
-     57.9
+     52.9
     ],
     "limit": 200.0
    },

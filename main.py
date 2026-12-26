@@ -12,6 +12,7 @@ from pathlib import Path
 
 import config
 import faults
+import single
 from llm import LLM, LLMError
 from supervisor import load_state, new_state, run, save_state
 
@@ -36,7 +37,8 @@ def main():
     parser.add_argument("--out", help="folder for the results (default: runs/<time>)")
     parser.add_argument("--resume", metavar="FOLDER", help="continue a run that was stopped")
     parser.add_argument("--edit", metavar="FOLDER", help="apply the prompt as a change to a finished run")
-    parser.add_argument("--no-vision", action="store_true", help="turn the vision model off")
+    parser.add_argument("--setup", choices=["full", "novision", "single"], default="full",
+                        help="novision: no vision model. single: one model with all the tools, no supervisor")
     parser.add_argument("--inject-fault", choices=faults.NAMES, help="break the run on purpose")
     args = parser.parse_args()
     if not args.resume and not args.prompt:
@@ -55,7 +57,9 @@ def main():
             sys.exit(f"{out} already holds a run. Use --resume {out}, or choose another --out.")
         out.mkdir(parents=True, exist_ok=True)
         state = (start_edit(args.edit, out, args.prompt) if args.edit
-                 else new_state(args.prompt, args.inject_fault, not args.no_vision))
+                 else new_state(args.prompt, args.inject_fault, args.setup == "full"))
+        if not args.edit:
+            state["setup"] = args.setup
         (out / "prompt.txt").write_text(state["prompt"], encoding="utf-8")
         save_state(state, out)
     try:
@@ -64,7 +68,7 @@ def main():
     except LLMError as exc:
         sys.exit(str(exc))
     try:
-        report = run(state, llm, out)
+        report = (single.run if state["setup"] == "single" else run)(state, llm, out)
     except KeyboardInterrupt:
         sys.exit(f"\nStopped. Continue with: python main.py --resume {out}")
 

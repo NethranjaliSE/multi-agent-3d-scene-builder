@@ -42,7 +42,7 @@
     "measured": {
       "watertight": true,
       "consistent": true,
-      "volume": 20193.599
+      "volume": 30290.4
     },
     "limit": "watertight, consistent, volume > 0"
   },
@@ -67,9 +67,27 @@
     "measured": {
       "watertight": true,
       "consistent": true,
-      "volume": 13272.12
+      "volume": 16276.319
     },
     "limit": "watertight, consistent, volume > 0"
+  },
+  {
+    "check": "size",
+    "target": "bookshelf",
+    "passed": true,
+    "measured": [
+      40.0,
+      15.0,
+      100.0
+    ],
+    "limit": {
+      "expected": [
+        null,
+        null,
+        100
+      ],
+      "tolerance": "0.5 mm"
+    }
   },
   {
     "check": "printable_wall",
@@ -92,7 +110,7 @@
     "measured": {
       "watertight": true,
       "consistent": true,
-      "volume": 2832.0
+      "volume": 2532.0
     },
     "limit": "watertight, consistent, volume > 0"
   },
@@ -117,7 +135,7 @@
     "measured": {
       "watertight": true,
       "consistent": true,
-      "volume": 1885.722
+      "volume": 2181.948
     },
     "limit": "watertight, consistent, volume > 0"
   },
@@ -212,7 +230,7 @@
     "measured": {
       "watertight": true,
       "consistent": true,
-      "volume": 91952.518
+      "volume": 105054.235
     },
     "limit": "watertight, consistent, volume > 0"
   },
@@ -230,7 +248,7 @@
     "measured": [
       150.0,
       120.0,
-      67.9
+      102.9
     ],
     "limit": 200.0
   },

@@ -1,0 +1,27 @@
+# Windmill base tower
+tower = box(44, 24, 40)
+
+# Windmill cap (conical roof)
+cap = move(cylinder(30, 20, top=0), 0, 0, 40)
+
+# Sail shape (flat plate in the shape of a wing/sail)
+sail_points = [[0, 0], [15, 0], [10, 20], [0, 25]]
+sail_plate = plate(sail_points, 2)
+
+# Create four sails rotated around the center
+sails = union([
+    move(turn(sail_plate, 0, 0, 0), 0, -12, 20),
+    move(turn(sail_plate, 0, 0, 90), 12, 0, 20),
+    move(turn(sail_plate, 0, 0, 180), 0, 12, 20),
+    move(turn(sail_plate, 0, 0, 270), -12, 0, 20)
+])
+
+# Central axis connecting sails
+axis = move(cylinder(4, 30), 0, 0, 15)
+
+# Combine all parts
+windmill = tower + cap + axis + sails
+
+# Ensure flat bottom
+base = move(box(46, 26, 2), 0, 0, -1)
+result = windmill + base

@@ -1,0 +1,13 @@
+plinth = cylinder(24, 6, 22)
+tower = move(cylinder(20, 35, 14), 0, 0, 5)
+gallery = move(cylinder(18, 4, 21), 0, 0, 38)
+rail = move(cylinder(16, 3.5, 15), 0, 0, 41)
+lamp = move(cylinder(13, 10.5, 12.5), 0, 0, 42.5)
+band = move(cylinder(15, 2, 15), 0, 0, 51.5)
+body = plinth + tower + gallery + rail + lamp + band
+for a in [0, 90, 180, 270]:
+    rib = limb([[6 * cos(a), 6 * sin(a), 43],
+                [6 * cos(a), 6 * sin(a), 53]], 2.6)
+    body = body + rib
+cap = move(cylinder(16, 9.8, 0), 0, 0, 52.2)
+result = body + cap

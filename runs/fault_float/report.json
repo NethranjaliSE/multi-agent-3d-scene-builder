@@ -2,19 +2,21 @@
   "prompt": "A round table 60 mm across and 40 mm high with a mug on it, and a cat sitting beside the table, on a 120 x 80 mm base",
   "status": "finished",
   "stop_reason": null,
-  "checks_passed": 25,
-  "checks_total": 25,
+  "checks_passed": 23,
+  "checks_total": 23,
   "still_failing": [],
   "open_issues": [],
   "changes_and_notes": [
-    "The prompt gives no base thickness, so a 3 mm base was added to hold the table and the cat.",
-    "The prompt gives no mug size, so a 14 mm diameter, 16 mm high mug was chosen and it stands on the table top.",
-    "The prompt gives no cat size, so a 25 x 20 x 26 mm sitting cat was chosen, placed to the right of the table with about 13 mm clear space.",
-    "All objects stay inside the 120 x 80 mm base."
+    "Several objects with no ground plane given, so a 3 mm 'base' of 120 x 80 mm was added to carry them all.",
+    "No mug size given, so a 14 mm diameter by 16 mm tall cup was chosen; it sits on the table top with its handle towards +x.",
+    "No cat size given, so 20 x 18 x 26 mm was chosen; it stands on the base about 10 mm clear of the table edge."
   ],
+  "setup": "full",
+  "seconds": 44.9,
+  "seconds_lost_to_api_errors": 0,
   "fault_injected": "lifted mug by 5 mm",
-  "steps": 9,
-  "revision_rounds": 0,
-  "tokens": 13553,
-  "cost": 0.002051
+  "steps": 8,
+  "revision_rounds": 1,
+  "tokens": 11506,
+  "cost": 0.001501
 }

@@ -2,19 +2,21 @@
   "prompt": "A rabbit beside a hollow log, with three mushrooms in front of them",
   "status": "finished",
   "stop_reason": null,
-  "checks_passed": 33,
-  "checks_total": 33,
+  "checks_passed": 34,
+  "checks_total": 34,
   "still_failing": [],
   "open_issues": [],
   "changes_and_notes": [
-    "The prompt names no base, so a 100 x 70 x 3 mm block named 'base' was added to carry everything.",
-    "No sizes were given: the rabbit is 30 x 16 x 26 mm, the hollow log 40 mm long and 18 mm thick with 3 mm walls, and the mushrooms 9-12 mm across and 12-17 mm tall.",
-    "The rabbit and log stand side by side at the back with about 12 mm of clear space between them; the three mushrooms sit in front at smaller y.",
-    "The hollow log is open at both ends, counted as 1 hole."
+    "The prompt names no base, so a 3 mm high base block was added large enough for every object.",
+    "No sizes were given, so a 30 x 15 x 28 mm rabbit, a 40 mm long hollow log of 16 mm diameter with 3 mm walls, and three 8 mm wide, 12 mm tall mushrooms were chosen.",
+    "The log lies along x beside the rabbit; the three mushrooms stand in front of them in a row with about 6 mm clear space each."
   ],
+  "setup": "full",
+  "seconds": 161.4,
+  "seconds_lost_to_api_errors": 0,
   "fault_injected": null,
-  "steps": 6,
-  "revision_rounds": 0,
-  "tokens": 11069,
-  "cost": 0.001426
+  "steps": 24,
+  "revision_rounds": 1,
+  "tokens": 69619,
+  "cost": 0.009604
 }

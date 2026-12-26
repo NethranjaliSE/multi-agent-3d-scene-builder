@@ -22,7 +22,7 @@
     "limit": {
       "expected": [
         30,
-        80,
+        null,
         null
       ],
       "tolerance": "0.5 mm"
@@ -37,44 +37,12 @@
   },
   {
     "check": "closed_mesh",
-    "target": "handrail",
-    "passed": true,
-    "measured": {
-      "watertight": true,
-      "consistent": true,
-      "volume": 7111.163
-    },
-    "limit": "watertight, consistent, volume > 0"
-  },
-  {
-    "check": "printable_wall",
-    "target": "handrail",
-    "passed": true,
-    "measured": 2.25,
-    "limit": 1.2
-  },
-  {
-    "check": "contact",
-    "target": "handrail on staircase",
-    "passed": true,
-    "measured": 0.0,
-    "limit": 0.1
-  },
-  {
-    "check": "overlap",
-    "target": "staircase / handrail",
-    "passed": true,
-    "measured": 0.1,
-    "limit": 0.3
-  },
-  {
-    "check": "closed_mesh",
     "target": "scene",
     "passed": true,
     "measured": {
       "watertight": true,
       "consistent": true,
-      "volume": 73863.765
+      "volume": 66752.637
     },
     "limit": "watertight, consistent, volume > 0"
   },
@@ -92,7 +60,7 @@
     "measured": [
       30.0,
       80.0,
-      131.15
+      69.25
     ],
     "limit": 200.0
   },

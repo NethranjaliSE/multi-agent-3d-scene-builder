@@ -67,8 +67,9 @@ def overlap_depth(a, b):
     return float("inf")
 
 
-def thinnest_wall(mesh, samples=1500):
-    """Shoot rays into the material and measure to the opposite wall."""
+def thinnest_wall(mesh, samples=1500, where=False):
+    """Shoot rays into the material and measure to the opposite wall.
+    With where=True, also return the point where the wall is thinnest."""
     points, face_ids = trimesh.sample.sample_surface(mesh, samples, seed=0)
     points = np.vstack([points, mesh.triangles_center])
     face_ids = np.concatenate([face_ids, np.arange(len(mesh.faces))])
@@ -76,7 +77,7 @@ def thinnest_wall(mesh, samples=1500):
     v0 = mesh.triangles[:, 0]
     e1 = mesh.triangles[:, 1] - v0
     e2 = mesh.triangles[:, 2] - v0
-    thinnest = np.inf
+    thinnest, spot = np.inf, None
     for p, d in zip(points, dirs):
         h = np.cross(d, e2)
         det = np.einsum("ij,ij->i", e1, h)
@@ -87,12 +88,13 @@ def thinnest_wall(mesh, samples=1500):
         q = np.cross(s, e1)
         v = inv * (q @ d)
         t = inv * np.einsum("ij,ij->i", e2, q)
-        # only walls facing each other count, so sharp edges are ignored
-        facing = mesh.face_normals @ d > 0.7
+        # A wall has two sides that are parallel to within 18 degrees. Sides that meet
+        # at a larger angle form a corner, which always tapers to zero.
+        facing = mesh.face_normals @ d > 0.95
         hit = ok & facing & (u >= 0) & (v >= 0) & (u + v <= 1) & (t > 1e-4)
-        if hit.any():
-            thinnest = min(thinnest, t[hit].min())
-    return float(thinnest)
+        if hit.any() and t[hit].min() < thinnest:
+            thinnest, spot = t[hit].min(), p
+    return (float(thinnest), spot) if where else float(thinnest)
 
 
 # ---------- the eight checks ----------

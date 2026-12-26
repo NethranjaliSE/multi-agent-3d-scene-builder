@@ -37,7 +37,7 @@
   },
   {
     "check": "closed_mesh",
-    "target": "round_table",
+    "target": "table",
     "passed": true,
     "measured": {
       "watertight": true,
@@ -48,7 +48,7 @@
   },
   {
     "check": "size",
-    "target": "round_table",
+    "target": "table",
     "passed": true,
     "measured": [
       60.0,
@@ -57,8 +57,8 @@
     ],
     "limit": {
       "expected": [
-        60,
-        60,
+        null,
+        null,
         40
       ],
       "tolerance": "0.5 mm"
@@ -66,57 +66,57 @@
   },
   {
     "check": "printable_wall",
-    "target": "round_table",
+    "target": "table",
     "passed": true,
     "measured": 4.0,
     "limit": 1.2
   },
   {
     "check": "contact",
-    "target": "round_table on base",
+    "target": "table on base",
     "passed": true,
     "measured": 0.0,
     "limit": 0.1
   },
   {
     "check": "closed_mesh",
-    "target": "mug_1",
+    "target": "mug",
     "passed": true,
     "measured": {
       "watertight": true,
       "consistent": true,
-      "volume": 1174.748
+      "volume": 1311.392
     },
     "limit": "watertight, consistent, volume > 0"
   },
   {
     "check": "size",
-    "target": "mug_1",
+    "target": "mug",
     "passed": true,
     "measured": [
-      19.22,
+      19.85,
       14.0,
-      16.0
+      18.0
     ],
     "limit": {
       "expected": [
         null,
         null,
-        16
+        18
       ],
       "tolerance": "0.5 mm"
     }
   },
   {
     "check": "printable_wall",
-    "target": "mug_1",
+    "target": "mug",
     "passed": true,
     "measured": 1.597,
     "limit": 1.2
   },
   {
     "check": "contact",
-    "target": "mug_1 on round_table",
+    "target": "mug on table",
     "passed": true,
     "measured": 0.0,
     "limit": 0.1
@@ -128,7 +128,7 @@
     "measured": {
       "watertight": true,
       "consistent": true,
-      "volume": 3592.411
+      "volume": 3512.58
     },
     "limit": "watertight, consistent, volume > 0"
   },
@@ -137,15 +137,15 @@
     "target": "cat",
     "passed": true,
     "measured": [
-      24.0,
       20.0,
-      30.0
+      22.0,
+      32.0
     ],
     "limit": {
       "expected": [
         null,
         null,
-        30
+        32
       ],
       "tolerance": "5%"
     }
@@ -159,14 +159,14 @@
   },
   {
     "check": "overlap",
-    "target": "base / round_table",
+    "target": "base / table",
     "passed": true,
     "measured": 0.1,
     "limit": 0.3
   },
   {
     "check": "overlap",
-    "target": "base / mug_1",
+    "target": "base / mug",
     "passed": true,
     "measured": 0.0,
     "limit": 0.3
@@ -180,21 +180,21 @@
   },
   {
     "check": "overlap",
-    "target": "round_table / mug_1",
+    "target": "table / mug",
     "passed": true,
     "measured": 0.1,
     "limit": 0.3
   },
   {
     "check": "overlap",
-    "target": "round_table / cat",
+    "target": "table / cat",
     "passed": true,
     "measured": 0.0,
     "limit": 0.3
   },
   {
     "check": "overlap",
-    "target": "mug_1 / cat",
+    "target": "mug / cat",
     "passed": true,
     "measured": 0.0,
     "limit": 0.3
@@ -206,7 +206,7 @@
     "measured": {
       "watertight": true,
       "consistent": true,
-      "volume": 47623.994
+      "volume": 47682.268
     },
     "limit": "watertight, consistent, volume > 0"
   },
@@ -224,7 +224,7 @@
     "measured": [
       120.0,
       80.0,
-      58.8
+      60.8
     ],
     "limit": 200.0
   },

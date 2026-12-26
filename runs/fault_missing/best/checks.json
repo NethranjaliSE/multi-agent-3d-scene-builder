@@ -6,7 +6,7 @@
     "measured": {
       "watertight": true,
       "consistent": true,
-      "volume": 21000.0
+      "volume": 17100.0
     },
     "limit": "watertight, consistent, volume > 0"
   },
@@ -37,25 +37,25 @@
   },
   {
     "check": "closed_mesh",
-    "target": "hollow_log",
+    "target": "log",
     "passed": true,
     "measured": {
       "watertight": true,
       "consistent": true,
-      "volume": 5566.664
+      "volume": 4033.501
     },
     "limit": "watertight, consistent, volume > 0"
   },
   {
     "check": "through_holes",
-    "target": "hollow_log",
+    "target": "log",
     "passed": true,
     "measured": 1,
     "limit": 1
   },
   {
     "check": "contact",
-    "target": "hollow_log on base",
+    "target": "log on base",
     "passed": true,
     "measured": 0.0,
     "limit": 0.1
@@ -67,7 +67,7 @@
     "measured": {
       "watertight": true,
       "consistent": true,
-      "volume": 495.389
+      "volume": 382.201
     },
     "limit": "watertight, consistent, volume > 0"
   },
@@ -85,7 +85,7 @@
     "measured": {
       "watertight": true,
       "consistent": true,
-      "volume": 265.5
+      "volume": 192.361
     },
     "limit": "watertight, consistent, volume > 0"
   },
@@ -103,7 +103,7 @@
     "measured": {
       "watertight": true,
       "consistent": true,
-      "volume": 354.99
+      "volume": 265.5
     },
     "limit": "watertight, consistent, volume > 0"
   },
@@ -123,7 +123,7 @@
   },
   {
     "check": "overlap",
-    "target": "base / hollow_log",
+    "target": "base / log",
     "passed": true,
     "measured": 0.1,
     "limit": 0.3
@@ -151,7 +151,7 @@
   },
   {
     "check": "overlap",
-    "target": "rabbit / hollow_log",
+    "target": "rabbit / log",
     "passed": true,
     "measured": 0.0,
     "limit": 0.3
@@ -179,21 +179,21 @@
   },
   {
     "check": "overlap",
-    "target": "hollow_log / mushroom_1",
+    "target": "log / mushroom_1",
     "passed": true,
     "measured": 0.0,
     "limit": 0.3
   },
   {
     "check": "overlap",
-    "target": "hollow_log / mushroom_2",
+    "target": "log / mushroom_2",
     "passed": true,
     "measured": 0.0,
     "limit": 0.3
   },
   {
     "check": "overlap",
-    "target": "hollow_log / mushroom_3",
+    "target": "log / mushroom_3",
     "passed": true,
     "measured": 0.0,
     "limit": 0.3
@@ -226,7 +226,7 @@
     "measured": {
       "watertight": true,
       "consistent": true,
-      "volume": 30702.259
+      "volume": 24997.718
     },
     "limit": "watertight, consistent, volume > 0"
   },
@@ -242,8 +242,8 @@
     "target": "scene",
     "passed": true,
     "measured": [
-      100.0,
-      70.0,
+      95.0,
+      60.0,
       30.9
     ],
     "limit": 200.0

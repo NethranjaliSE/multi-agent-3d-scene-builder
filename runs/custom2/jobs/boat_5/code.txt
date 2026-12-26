@@ -1,0 +1,13 @@
+plan = [[0, -23], [7, -16], [9, -5], [9, 9], [7, 19], [0, 23],
+        [-7, 19], [-9, 9], [-9, -5], [-7, -16]]
+
+keel = prism([[p[0] * 0.5, p[1] * 0.8] for p in plan], 7)
+hull = move(prism(plan, 8), 0, 0, 3)
+deck = move(prism([[p[0] * 0.8, p[1] * 0.9] for p in plan], 3), 0, 0, 9)
+cabin = move(box(9, 14, 6), 0, 7, 10.5)
+body = keel + hull + deck + cabin
+
+mast = move(cylinder(3.5, 48), 0, -4, 10)
+sail = move(turn(plate([[0, 0], [20, 0], [0, 36]], 3), 0, 0, 90), 0, -4, 17)
+
+result = body + mast + sail

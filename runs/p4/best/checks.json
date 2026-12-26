@@ -42,7 +42,7 @@
     "measured": {
       "watertight": true,
       "consistent": true,
-      "volume": 20193.599
+      "volume": 30290.4
     },
     "limit": "watertight, consistent, volume > 0"
   },
@@ -67,7 +67,7 @@
     "measured": {
       "watertight": true,
       "consistent": true,
-      "volume": 11986.92
+      "volume": 10300.321
     },
     "limit": "watertight, consistent, volume > 0"
   },
@@ -92,7 +92,7 @@
     "measured": {
       "watertight": true,
       "consistent": true,
-      "volume": 2832.0
+      "volume": 2532.0
     },
     "limit": "watertight, consistent, volume > 0"
   },
@@ -117,7 +117,7 @@
     "measured": {
       "watertight": true,
       "consistent": true,
-      "volume": 1885.722
+      "volume": 2181.948
     },
     "limit": "watertight, consistent, volume > 0"
   },
@@ -212,7 +212,7 @@
     "measured": {
       "watertight": true,
       "consistent": true,
-      "volume": 90667.318
+      "volume": 99078.238
     },
     "limit": "watertight, consistent, volume > 0"
   },
@@ -230,7 +230,7 @@
     "measured": [
       150.0,
       120.0,
-      57.9
+      52.9
     ],
     "limit": 200.0
   },

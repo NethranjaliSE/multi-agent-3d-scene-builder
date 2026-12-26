@@ -1,0 +1,7 @@
+base = cylinder(22, 7, 18)
+tower = move(cylinder(18, 34, 13), 0, 0, 6)
+gallery = move(cylinder(21, 4), 0, 0, 38)
+ring = move(torus(18, 4), 0, 0, 42.5)
+lamp = move(cylinder(13, 12), 0, 0, 41)
+roof = move(cylinder(15, 13, 0), 0, 0, 52)
+result = base + tower + gallery + ring + lamp + roof

@@ -1,0 +1,569 @@
+{
+ "prompt": "A sailing boat next to a lighthouse on a 120 x 80 mm base",
+ "fault": null,
+ "fault_done": false,
+ "use_vision": true,
+ "plan": {
+  "objects": [
+   {
+    "name": "base",
+    "shape": "block",
+    "args": {
+     "width": 120,
+     "depth": 80,
+     "height": 3
+    },
+    "size": [
+     120,
+     80,
+     null
+    ],
+    "holes": null,
+    "rests_on": null,
+    "inside": false,
+    "x": 0,
+    "y": 0,
+    "turn": 0
+   },
+   {
+    "name": "lighthouse",
+    "shape": "custom",
+    "args": {
+     "width": 24,
+     "depth": 24,
+     "height": 62
+    },
+    "size": null,
+    "holes": null,
+    "rests_on": "base",
+    "inside": false,
+    "x": 40,
+    "y": 10,
+    "turn": 0,
+    "describe": "A round tapered lighthouse tower standing straight up, with a wider plinth at the bottom, a small gallery ring near the top, a glazed lamp room and a conical cap above it.",
+    "code": "plinth = cylinder(24, 6, 22)\ntower = move(cylinder(20, 35, 14), 0, 0, 5)\ngallery = move(cylinder(18, 4, 21), 0, 0, 38)\nrail = move(cylinder(16, 3.5, 15), 0, 0, 41)\nlamp = move(cylinder(13, 10.5, 12.5), 0, 0, 42.5)\nband = move(cylinder(15, 2, 15), 0, 0, 51.5)\nbody = plinth + tower + gallery + rail + lamp + band\nfor a in [0, 90, 180, 270]:\n    rib = limb([[6 * cos(a), 6 * sin(a), 43],\n                [6 * cos(a), 6 * sin(a), 53]], 2.6)\n    body = body + rib\ncap = move(cylinder(16, 9.8, 0), 0, 0, 52.2)\nresult = body + cap"
+   },
+   {
+    "name": "boat",
+    "shape": "custom",
+    "args": {
+     "width": 32,
+     "depth": 12,
+     "height": 58
+    },
+    "size": null,
+    "holes": null,
+    "rests_on": "base",
+    "inside": false,
+    "x": -34,
+    "y": -24,
+    "turn": 0,
+    "describe": "A sailing boat lying lengthwise along x, seen broadside in the front view: a solid chunky hull about 32 mm long, 12 mm deep and 7 mm tall with a tapered pointed bow towards +x, a squared stern, a raised gunwale with visible freeboard and a small cabin deck; one thin mast only 3 mm thick standing near the middle of the deck, carrying a tall triangular mainsail behind it (broad face turned towards +/-x so it reads as a big triangle in the front view) and a smaller triangular jib stretched forward to the bow, the whole rig reaching about 58 mm high.",
+    "code": "hull_shape = prism([[-16, -6], [8, -6], [16, 0], [8, 6], [-16, 6]], 5)\n\nrail_p = move(box(24, 2.6, 3.5), -4, -4.6, 4)\nrail_s = move(box(24, 2.6, 3.5), -4, 4.6, 4)\nrail_stern = move(box(2.6, 12, 3.5), -14.7, 0, 4)\ndeck = move(box(10, 8.4, 4), -4, 0, 4)\n\nmast = move(cylinder(3.5, 53), -2, 0, 4.5)\nmainsail = plate([[-1, 6], [-1, 52], [-15, 11]], 2.6)\njib = plate([[-3.5, 9], [-3.5, 33], [14, 9]], 2.4)\n\nboat = hull_shape + rail_p + rail_s + rail_stern\nboat = boat + deck + mast + mainsail + jib\nresult = boat"
+   }
+  ],
+  "notes": [
+   "The prompt gives no sizes, so the lighthouse was made 24 mm wide and 62 mm tall and the boat 18 x 46 mm with a 58 mm overall height including mast and sail.",
+   "Both the boat and the lighthouse are custom shapes because the shape list has neither.",
+   "There is about 35 mm of clear space between the boat and the lighthouse, and both stay inside the 120 x 80 mm base."
+  ]
+ },
+ "built": {
+  "base": "0269bf9de45fb2bff8850128d9b868e346bda715",
+  "lighthouse": "398b1ae6c7821ca82a35131a6b13d69de8244ccd",
+  "boat": "fc5bf0a372a7b58256fc937087437c32223b4bbf"
+ },
+ "results": [
+  {
+   "check": "closed_mesh",
+   "target": "base",
+   "passed": true,
+   "measured": {
+    "watertight": true,
+    "consistent": true,
+    "volume": 28800.0
+   },
+   "limit": "watertight, consistent, volume > 0"
+  },
+  {
+   "check": "size",
+   "target": "base",
+   "passed": true,
+   "measured": [
+    120.0,
+    80.0,
+    3.0
+   ],
+   "limit": {
+    "expected": [
+     120,
+     80,
+     null
+    ],
+    "tolerance": "0.5 mm"
+   }
+  },
+  {
+   "check": "printable_wall",
+   "target": "base",
+   "passed": true,
+   "measured": 3.0,
+   "limit": 1.2
+  },
+  {
+   "check": "closed_mesh",
+   "target": "lighthouse",
+   "passed": true,
+   "measured": {
+    "watertight": true,
+    "consistent": true,
+    "volume": 13249.557
+   },
+   "limit": "watertight, consistent, volume > 0"
+  },
+  {
+   "check": "printable_wall",
+   "target": "lighthouse",
+   "passed": true,
+   "measured": 2.0,
+   "limit": 1.2
+  },
+  {
+   "check": "contact",
+   "target": "lighthouse on base",
+   "passed": true,
+   "measured": 0.0,
+   "limit": 0.1
+  },
+  {
+   "check": "closed_mesh",
+   "target": "boat",
+   "passed": true,
+   "measured": {
+    "watertight": true,
+    "consistent": true,
+    "volume": 3644.834
+   },
+   "limit": "watertight, consistent, volume > 0"
+  },
+  {
+   "check": "printable_wall",
+   "target": "boat",
+   "passed": true,
+   "measured": 2.4,
+   "limit": 1.2
+  },
+  {
+   "check": "contact",
+   "target": "boat on base",
+   "passed": true,
+   "measured": 0.0,
+   "limit": 0.1
+  },
+  {
+   "check": "overlap",
+   "target": "base / lighthouse",
+   "passed": true,
+   "measured": 0.1,
+   "limit": 0.3
+  },
+  {
+   "check": "overlap",
+   "target": "base / boat",
+   "passed": true,
+   "measured": 0.1,
+   "limit": 0.3
+  },
+  {
+   "check": "overlap",
+   "target": "lighthouse / boat",
+   "passed": true,
+   "measured": 0.0,
+   "limit": 0.3
+  },
+  {
+   "check": "closed_mesh",
+   "target": "scene",
+   "passed": true,
+   "measured": {
+    "watertight": true,
+    "consistent": true,
+    "volume": 45615.743
+   },
+   "limit": "watertight, consistent, volume > 0"
+  },
+  {
+   "check": "one_piece",
+   "target": "scene",
+   "passed": true,
+   "measured": 1,
+   "limit": 1
+  },
+  {
+   "check": "printable_fit",
+   "target": "scene",
+   "passed": true,
+   "measured": [
+    120.0,
+    80.0,
+    64.9
+   ],
+   "limit": 200.0
+  },
+  {
+   "check": "round_trip",
+   "target": "runs\\custom2\\scene.stl",
+   "passed": true,
+   "measured": "loaded, closed: True, bodies: 1",
+   "limit": "closed_mesh and one_piece"
+  },
+  {
+   "check": "layout",
+   "target": "scene",
+   "passed": true,
+   "measured": "ok",
+   "limit": "inside its parent, clear space between neighbours"
+  }
+ ],
+ "issues": [],
+ "dismissed": [],
+ "checked": true,
+ "seen": true,
+ "audited": true,
+ "looks": 2,
+ "weak": {},
+ "retries": {},
+ "step": 13,
+ "errors_in_a_row": 0,
+ "refused_in_a_row": 0,
+ "rounds": 1,
+ "history": [
+  {
+   "step": 1,
+   "agent": "planner",
+   "reason": "There is no plan yet and nothing has happened, so the only valid start is to write one from the prompt.",
+   "instruction": "Break 'a sailing boat next to a lighthouse on a 120 x 80 mm base' into buildable parts: a flat rectangular base exactly 120 x 80 mm (with a sensible thickness), a lighthouse with tapered body and gallery/light housing placed clear of the boat, and a sailing boat with hull, mast, boom and sails sized to fit beside the lighthouse inside the base footprint. Assign each part a distinct name, define placement coordinates in mm on the base top face, and require non-overlapping footprints with every object fully inside the base outline.",
+   "result": "Planned objects: base, lighthouse, boat. Layout is valid.",
+   "seconds": 14.11
+  },
+  {
+   "step": 2,
+   "agent": "modeller",
+   "reason": "There is no defect list and nothing to repair, but two of the three planned objects (lighthouse, boat) still have no shape code, so the builder has nothing valid to build yet; shapes must exist before building, checking or audit.",
+   "instruction": "Write the shape code for the two missing custom objects so they sit correctly on the 120 x 80 mm base. First the lighthouse: a tapered cylindrical tower standing fully inside the base footprint, with a stacked profile (plinth, tapering body, gallery ring, lantern dome) and enough wall thickness that it prints as one solid piece. Then the sailing boat: a pointed-bow, flat-bottomed hull plus mast and triangular sails, sized well clear of the lighthouse so the two do not overlap or interfere. Keep every feature within the base bounds and above the base top surface, use simple robust primitives/revolves rather than fragile thin walls, and return one object per call so I can stage the build.",
+   "result": "ERROR: qwen/qwen4-35b-a3b failed after 5 attempt(s): ConnectionError",
+   "seconds": 318.6
+  },
+  {
+   "step": 3,
+   "agent": "modeller",
+   "reason": "The boat is the only custom shape left and nothing can be built until it exists; the previous attempt failed on a transient connection error, not on a shape defect, so it should simply be retried (auditor/vision/checker all depend on files that do not exist yet).",
+   "instruction": "Write the boat shape only, keeping it simple and robust to avoid another failure: a shallow curved hull, a single vertical mast, and one or two triangular sails, all watertight and sized to sit on the 120 x 80 mm base next to the lighthouse. Do not modify the base or lighthouse entries.",
+   "result": "Wrote boat (3 attempt(s))",
+   "seconds": 173.56
+  },
+  {
+   "step": 4,
+   "agent": "builder",
+   "reason": "A valid plan exists and there are no custom shapes left to write or repair, so the modeller would only repeat the earlier failure. The three planned objects (base, lighthouse, boat) are still waiting to be built, and building them is the only step that advances the scene toward a measurable, checkable result.",
+   "instruction": "Build only the three waiting objects: base (120 x 80 mm plate), lighthouse (tapered tower with gallery/lantern and stripes), boat (hull, mast, sail). Leave nothing else alone and report any object it cannot build.",
+   "result": "Built base, lighthouse, boat; 0 object(s) left untouched.",
+   "seconds": 2.56
+  },
+  {
+   "step": 5,
+   "agent": "checker",
+   "reason": "All three planned objects (base, lighthouse, boat) were just built and there are no pending shapes or open problems; nothing can be judged until the actual geometry is measured and the parts are joined into scene.stl.",
+   "instruction": "Measure each built file with code and merge everything into scene.stl. Verify the base footprint really measures 120 x 80 mm and that the lighthouse and boat sit on its top surface (z >= base height, within the footprint bounds), report the exact bounding box, volume, wall thickness and any non-manifold/self-intersecting or floating pieces per object.",
+   "result": "17 of 17 checks passed.",
+   "seconds": 2.44
+  },
+  {
+   "step": 6,
+   "agent": "vision",
+   "reason": "Geometry is built and all 17 checks pass, but no one has looked at the rendered scene yet. The prompt is a visual/spatial one ('sailing boat next to a lighthouse'), so the remaining risk is semantic and layout quality, not numeric. Inspect before auditing or finishing.",
+   "instruction": "Render the assembled scene (whole scene plus close-ups) and report only what looks wrong: does the boat read clearly as a sailing boat (hull, mast, sail), does the lighthouse read as a lighthouse (tapered tower, distinct top), are both fully supported on and inside the 120 x 80 mm base, is the boat actually next to the lighthouse with sensible spacing, and are there floating, buried, overlapping or badly proportioned parts. Note positions in base coordinates so a fixer can act.",
+   "result": "Looked at vision_1.png. Saw {'sailing boat': 1, 'lighthouse': 1, 'base': 1}. 2 issue(s): In the front view, the boat appears as a thin vertical mast with no visible hull or sail, making it unrecognisable as a sailing boat.; In the side view, the boat is partially behind the lighthouse, contradicting the front and corner views which show it clearly beside the lighthouse with 35 mm space.",
+   "seconds": 20.13
+  },
+  {
+   "step": 7,
+   "agent": "fixer",
+   "reason": "Everything is built and all checks pass, but two concrete open problems remain from vision, both traceable to the boat plan entry (its hull/sail geometry and its placement relative to the lighthouse). The plan already exists so planner is unnecessary, no custom shape is pending so modeller/builder have nothing to do yet, and the fixer is the agent that edits only the offending plan entries so a corrected boat can be re-authored and rebuilt.",
+   "instruction": "Change only the boat plan entry; leave base and lighthouse untouched. (1) Geometry: make the hull a substantial solid body (roughly 30 mm long x 10-12 mm wide x 6-8 mm tall, with a visible freeboard and tapered bow) that reads clearly at render scale, and add a triangular mainsail plus a smaller jib on a mast whose thickness is small relative to the hull, so the boat is recognisable as a sailing boat from the front view and not just a thin mast. (2) Placement: move the boat to an offset that is clearly lateral in both the front and side views (e.g. near the front-left area of the 120 x 80 base) so no view can put it behind or in front of the lighthouse; keep at least 30-35 mm of clear space from the lighthouse, keep it fully inside the base, and sitting on top of the base (or clearly afloat at the waterline) rather than intersecting it. Keep the entry's name, material/colour hints and interface to base and lighthouse unchanged, and note in the entry the expected visible silhouette so the modeller and later verification can confirm hull, sail and separation.",
+   "result": "Reworked only the boat: wider hull-and-sail build so the boat reads as a sailing boat head-on, and moved to the front-left of the base (x -34, y -24) leaving about 47 mm clear of the lighthouse. (changed: boat; dismissed 0)",
+   "seconds": 7.58
+  },
+  {
+   "step": 8,
+   "agent": "modeller",
+   "reason": "The fixer changed only the boat plan entry, and boat is the sole custom shape flagged as needing to be written; nothing else in the pipeline (builder, checker) has anything valid to work on until the boat's shape code reflects the revised plan.",
+   "instruction": "Rewrite only the custom shape for 'boat'. Keep its footprint and placement from the revised plan (centre about x -34, y -24 on the 120 x 80 base, ~47 mm clear of the lighthouse) and the existing base/lighthouse shapes untouched. Make the hull a solid, clearly wide body that is recognisable from the front view (broad hull cross-section, not a thin mast), add a visible triangular sail plus a distinct mast, and keep the whole boat sitting on the base top surface with watertight, manifold geometry.",
+   "result": "Wrote boat (3 attempt(s))",
+   "seconds": 31.4
+  },
+  {
+   "step": 9,
+   "agent": "builder",
+   "reason": "The boat shape was just rewritten but is still waiting to be built; builder is free and no checks or renders exist for this version yet, so the new geometry must be produced before anything can be measured or inspected.",
+   "instruction": "Build only the 'boat' entry from its newly written shape; leave base and lighthouse untouched. Ensure the hull, mast and sail all come out as one solid watertight body at the reworked position (x -34, y -24), fully on the 120 x 80 mm base and clear of the lighthouse.",
+   "result": "Built boat; 2 object(s) left untouched.",
+   "seconds": 2.08
+  },
+  {
+   "step": 10,
+   "agent": "checker",
+   "reason": "Builder just rebuilt the boat after the plan change; nothing is waiting to be built and there are no defective shapes, so the only productive work is measuring the new files and joining them into scene.stl. Visual verification of the reworked boat can only follow once fresh measurements exist.",
+   "instruction": "Measure all three objects in the current version and join them into scene.stl. Pay special attention to the reworked boat: hull footprint width/length, mast height, presence and size of any sail, that the whole boat sits on and inside the 120 x 80 mm base, its new placement near x -34 / y -24, and the clearance between boat and lighthouse (about 47 mm). Report exact numbers so the vision pass afterwards can confirm the boat reads as a sailing boat and is clearly beside, not behind, the lighthouse.",
+   "result": "17 of 17 checks passed.",
+   "seconds": 3.1
+  },
+  {
+   "step": 11,
+   "agent": "vision",
+   "reason": "Checks pass and nothing is waiting to build, but the boat was just reworked and never seen; vision is still unrun for this version, and the two open complaints (boat unreadable head-on, boat not clearly beside the lighthouse) are only visual claims that need eyes on the new render.",
+   "instruction": "Render the updated scene and inspect front, side and corner views. Confirm the boat now reads unmistakably as a sailing boat from the front (visible hull plus sail, not just a mast), that it still sits on the base, and that it is clearly beside rather than behind the lighthouse with clear separation. Also confirm the base still reads as a 120 x 80 mm slab with both objects on it.",
+   "result": "Looked at vision_2.png. Saw {'sailing boat': 1, 'lighthouse': 1, 'base': 1}. No issues.",
+   "seconds": 11.36
+  },
+  {
+   "step": 12,
+   "agent": "auditor",
+   "reason": "The scene is built, all 17 checks pass and vision reports no visual issues, but the plan has never been audited against the original prompt. This is the last unverified gate: it confirms nothing in the request (120 x 80 mm base, boat recognisably a sailing boat, boat positioned next to rather than behind the lighthouse) was dropped during the rework of the boat.",
+   "instruction": "Compare every plan entry (base, lighthouse, boat) against the prompt. Verify the base really is 120 x 80 mm, that the boat is a sailing boat with visible hull and sail, and that the boat is genuinely beside the lighthouse and fully on the base. Report only concrete missing or contradicted requirements as open problems; do not restate items that are already satisfied.",
+   "result": "Everything in the prompt is in the plan.",
+   "seconds": 7.14
+  },
+  {
+   "step": 13,
+   "agent": "finish",
+   "reason": "All three plan entries are built, the checker reports 17 of 17 checks passing, the latest render (vision_2.png) shows the boat recognisably beside the lighthouse with no issues, the auditor confirms the prompt is fully covered, and no problems remain open - so there is nothing left to build, repair or inspect.",
+   "instruction": "",
+   "result": "The run is complete.",
+   "seconds": 1.33
+  }
+ ],
+ "best": {
+  "failed": 0,
+  "issues": [],
+  "step": 9,
+  "plan": {
+   "objects": [
+    {
+     "name": "base",
+     "shape": "block",
+     "args": {
+      "width": 120,
+      "depth": 80,
+      "height": 3
+     },
+     "size": [
+      120,
+      80,
+      null
+     ],
+     "holes": null,
+     "rests_on": null,
+     "inside": false,
+     "x": 0,
+     "y": 0,
+     "turn": 0
+    },
+    {
+     "name": "lighthouse",
+     "shape": "custom",
+     "args": {
+      "width": 24,
+      "depth": 24,
+      "height": 62
+     },
+     "size": null,
+     "holes": null,
+     "rests_on": "base",
+     "inside": false,
+     "x": 40,
+     "y": 10,
+     "turn": 0,
+     "describe": "A round tapered lighthouse tower standing straight up, with a wider plinth at the bottom, a small gallery ring near the top, a glazed lamp room and a conical cap above it.",
+     "code": "plinth = cylinder(24, 6, 22)\ntower = move(cylinder(20, 35, 14), 0, 0, 5)\ngallery = move(cylinder(18, 4, 21), 0, 0, 38)\nrail = move(cylinder(16, 3.5, 15), 0, 0, 41)\nlamp = move(cylinder(13, 10.5, 12.5), 0, 0, 42.5)\nband = move(cylinder(15, 2, 15), 0, 0, 51.5)\nbody = plinth + tower + gallery + rail + lamp + band\nfor a in [0, 90, 180, 270]:\n    rib = limb([[6 * cos(a), 6 * sin(a), 43],\n                [6 * cos(a), 6 * sin(a), 53]], 2.6)\n    body = body + rib\ncap = move(cylinder(16, 9.8, 0), 0, 0, 52.2)\nresult = body + cap"
+    },
+    {
+     "name": "boat",
+     "shape": "custom",
+     "args": {
+      "width": 32,
+      "depth": 12,
+      "height": 58
+     },
+     "size": null,
+     "holes": null,
+     "rests_on": "base",
+     "inside": false,
+     "x": -34,
+     "y": -24,
+     "turn": 0,
+     "describe": "A sailing boat lying lengthwise along x, seen broadside in the front view: a solid chunky hull about 32 mm long, 12 mm deep and 7 mm tall with a tapered pointed bow towards +x, a squared stern, a raised gunwale with visible freeboard and a small cabin deck; one thin mast only 3 mm thick standing near the middle of the deck, carrying a tall triangular mainsail behind it (broad face turned towards +/-x so it reads as a big triangle in the front view) and a smaller triangular jib stretched forward to the bow, the whole rig reaching about 58 mm high.",
+     "code": "hull_shape = prism([[-16, -6], [8, -6], [16, 0], [8, 6], [-16, 6]], 5)\n\nrail_p = move(box(24, 2.6, 3.5), -4, -4.6, 4)\nrail_s = move(box(24, 2.6, 3.5), -4, 4.6, 4)\nrail_stern = move(box(2.6, 12, 3.5), -14.7, 0, 4)\ndeck = move(box(10, 8.4, 4), -4, 0, 4)\n\nmast = move(cylinder(3.5, 53), -2, 0, 4.5)\nmainsail = plate([[-1, 6], [-1, 52], [-15, 11]], 2.6)\njib = plate([[-3.5, 9], [-3.5, 33], [14, 9]], 2.4)\n\nboat = hull_shape + rail_p + rail_s + rail_stern\nboat = boat + deck + mast + mainsail + jib\nresult = boat"
+    }
+   ],
+   "notes": [
+    "The prompt gives no sizes, so the lighthouse was made 24 mm wide and 62 mm tall and the boat 18 x 46 mm with a 58 mm overall height including mast and sail.",
+    "Both the boat and the lighthouse are custom shapes because the shape list has neither.",
+    "There is about 35 mm of clear space between the boat and the lighthouse, and both stay inside the 120 x 80 mm base."
+   ]
+  },
+  "results": [
+   {
+    "check": "closed_mesh",
+    "target": "base",
+    "passed": true,
+    "measured": {
+     "watertight": true,
+     "consistent": true,
+     "volume": 28800.0
+    },
+    "limit": "watertight, consistent, volume > 0"
+   },
+   {
+    "check": "size",
+    "target": "base",
+    "passed": true,
+    "measured": [
+     120.0,
+     80.0,
+     3.0
+    ],
+    "limit": {
+     "expected": [
+      120,
+      80,
+      null
+     ],
+     "tolerance": "0.5 mm"
+    }
+   },
+   {
+    "check": "printable_wall",
+    "target": "base",
+    "passed": true,
+    "measured": 3.0,
+    "limit": 1.2
+   },
+   {
+    "check": "closed_mesh",
+    "target": "lighthouse",
+    "passed": true,
+    "measured": {
+     "watertight": true,
+     "consistent": true,
+     "volume": 13249.557
+    },
+    "limit": "watertight, consistent, volume > 0"
+   },
+   {
+    "check": "printable_wall",
+    "target": "lighthouse",
+    "passed": true,
+    "measured": 2.0,
+    "limit": 1.2
+   },
+   {
+    "check": "contact",
+    "target": "lighthouse on base",
+    "passed": true,
+    "measured": 0.0,
+    "limit": 0.1
+   },
+   {
+    "check": "closed_mesh",
+    "target": "boat",
+    "passed": true,
+    "measured": {
+     "watertight": true,
+     "consistent": true,
+     "volume": 3644.834
+    },
+    "limit": "watertight, consistent, volume > 0"
+   },
+   {
+    "check": "printable_wall",
+    "target": "boat",
+    "passed": true,
+    "measured": 2.4,
+    "limit": 1.2
+   },
+   {
+    "check": "contact",
+    "target": "boat on base",
+    "passed": true,
+    "measured": 0.0,
+    "limit": 0.1
+   },
+   {
+    "check": "overlap",
+    "target": "base / lighthouse",
+    "passed": true,
+    "measured": 0.1,
+    "limit": 0.3
+   },
+   {
+    "check": "overlap",
+    "target": "base / boat",
+    "passed": true,
+    "measured": 0.1,
+    "limit": 0.3
+   },
+   {
+    "check": "overlap",
+    "target": "lighthouse / boat",
+    "passed": true,
+    "measured": 0.0,
+    "limit": 0.3
+   },
+   {
+    "check": "closed_mesh",
+    "target": "scene",
+    "passed": true,
+    "measured": {
+     "watertight": true,
+     "consistent": true,
+     "volume": 45615.743
+    },
+    "limit": "watertight, consistent, volume > 0"
+   },
+   {
+    "check": "one_piece",
+    "target": "scene",
+    "passed": true,
+    "measured": 1,
+    "limit": 1
+   },
+   {
+    "check": "printable_fit",
+    "target": "scene",
+    "passed": true,
+    "measured": [
+     120.0,
+     80.0,
+     64.9
+    ],
+    "limit": 200.0
+   },
+   {
+    "check": "round_trip",
+    "target": "runs\\custom2\\scene.stl",
+    "passed": true,
+    "measured": "loaded, closed: True, bodies: 1",
+    "limit": "closed_mesh and one_piece"
+   },
+   {
+    "check": "layout",
+    "target": "scene",
+    "passed": true,
+    "measured": "ok",
+    "limit": "inside its parent, clear space between neighbours"
+   }
+  ]
+ },
+ "status": "finished"
+}

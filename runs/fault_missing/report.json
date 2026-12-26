@@ -7,14 +7,16 @@
   "still_failing": [],
   "open_issues": [],
   "changes_and_notes": [
-    "The prompt names no base, so a 100 x 70 x 3 mm base block was added to carry everything.",
-    "No sizes were given, so a 30 x 15 x 28 mm rabbit and a 40 mm long, 18 mm diameter hollow log were chosen, with about 9 mm of clear space between them.",
-    "The three mushrooms (11, 9 and 13 mm across) sit at y = -18, i.e. in front of the rabbit and log, with more than 5 mm between them.",
-    "The hollow log is open at both ends, so it counts as 1 hole."
+    "The prompt gives no base size, so a 95 x 60 x 3 mm block named 'base' was added to carry everything.",
+    "No sizes were given, so the rabbit is 30 x 15 x 28 mm, the log is 40 mm long with a 14 mm diameter and 3 mm walls, and the mushrooms are 10, 8 and 9 mm across.",
+    "Rabbit sits on the left of the log with about 10 mm clear space between them; the three mushrooms stand in front of both (smaller y)."
   ],
+  "setup": "full",
+  "seconds": 57.4,
+  "seconds_lost_to_api_errors": 0,
   "fault_injected": "removed mushroom_3 from the scene and the plan",
   "steps": 10,
-  "revision_rounds": 1,
-  "tokens": 16590,
-  "cost": 0.002059
+  "revision_rounds": 0,
+  "tokens": 22473,
+  "cost": 0.003663
 }

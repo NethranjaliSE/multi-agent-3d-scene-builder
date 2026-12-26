@@ -1,0 +1,8 @@
+base = cylinder(24, 6, 19)
+trunk = move(cylinder(19, 32, 11), 0, 0, 4)
+crown = move(sphere(24), 0, 0, 33)
+for ang in [0, 90, 180, 270]:
+    crown = crown + move(sphere(13), 8.5 * cos(ang), 8.5 * sin(ang), 32)
+crown = crown + move(sphere(12), 3, 2, 39)
+tree = base + trunk + crown
+result = tree

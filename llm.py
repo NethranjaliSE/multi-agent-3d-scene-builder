@@ -24,7 +24,7 @@ class BudgetExceeded(RuntimeError):
 
 class LLM:
     def __init__(self, trace_path, max_cost=0.06, max_tokens_total=400_000,
-                 retries=5, inject_api_fault=False):
+                 retries=7, inject_api_fault=False):
         load_dotenv()
         self.key = os.getenv("OPENROUTER_API_KEY", "").strip()
         if not self.key:
@@ -49,6 +49,10 @@ class LLM:
             except ValueError:
                 pass  # the process was killed while writing this line
 
+    def seconds_lost(self):
+        """Time spent on calls that failed, and on waiting to try again."""
+        return sum((r.get("seconds") or 0) + (r.get("wait") or 0) for r in self._old_rows() if not r.get("ok"))
+
     def _trace(self, **row):
         with self.trace_path.open("a", encoding="utf-8") as f:
             f.write(json.dumps(row) + "\n")
@@ -58,7 +62,7 @@ class LLM:
         if self.faults_left > 0:
             self.faults_left -= 1
             return 429, {"error": {"message": "injected rate limit"}}, None
-        r = requests.post(URL, json=payload, timeout=(15, 120),
+        r = requests.post(URL, json=payload, timeout=(15, 240),
                           headers={"Authorization": f"Bearer {self.key}"})
         try:
             body = r.json()
@@ -94,15 +98,16 @@ class LLM:
             except (requests.ConnectionError, requests.Timeout,
                     requests.exceptions.ChunkedEncodingError) as exc:
                 error = type(exc).__name__
-            self._trace(agent=agent, model=model, reason=reason, attempt=attempt,
-                        ok=False, error=error, cost=0,
-                        seconds=round(time.time() - start, 2))
-            if not retryable:
-                break
-            if attempt < self.retries:
+            wait = 0
+            if retryable and attempt < self.retries:
                 try:
                     wait = min(float(retry_after), 60)
                 except (TypeError, ValueError):
-                    wait = 2 ** attempt  # 2, 4, 8, 16 seconds
-                time.sleep(wait)
+                    wait = min(2 ** attempt, 30)  # 2, 4, 8, 16, 30, 30 seconds
+            self._trace(agent=agent, model=model, reason=reason, attempt=attempt,
+                        ok=False, error=error, cost=0, wait=wait,
+                        seconds=round(time.time() - start, 2))
+            if not retryable:
+                break
+            time.sleep(wait)
         raise LLMError(f"{model} failed after {attempt} attempt(s): {error}")

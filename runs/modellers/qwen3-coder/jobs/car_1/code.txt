@@ -1,0 +1,31 @@
+# Car dimensions: 46 wide (x), 22 deep (y), 20 high (z)
+# Driving towards -x, front faces +y
+
+# Main chassis
+chassis = box(40, 16, 6)
+
+# Cabin (slightly raised)
+cabin = move(box(20, 16, 12), -10, 0, 0)
+car_body = chassis + drop(cabin, chassis)
+
+# Wheels: four of them
+wheel = turn(cylinder(8, 6), 90, 0, 0)  # Diameter 8, thickness 6 (>=2mm)
+
+# Positions: 
+# Front wheels: x = ±15, y = 7 (front is +y)
+# Rear wheels: x = ±15, y = -7 (rear is -y)
+wheel_positions = [
+    (15, 7, 3),
+    (-15, 7, 3),
+    (15, -7, 3),
+    (-15, -7, 3)
+]
+
+for x, y, z in wheel_positions:
+    car_body = car_body + move(wheel, x, y, z)
+
+# Add a small rear bumper to make the shape clearer
+bumper = move(box(44, 2, 4), 0, -9, 2)
+car_body = car_body + bumper
+
+result = car_body

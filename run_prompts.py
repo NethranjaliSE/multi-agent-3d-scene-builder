@@ -2,9 +2,11 @@
 
     python run_prompts.py          everything that is not finished yet
     python run_prompts.py p3 p5    only these
+    python run_prompts.py --fresh  delete the old results first, then run (also with names)
 Finished runs are skipped and interrupted runs are resumed.
 """
 import json
+import shutil
 import subprocess
 import sys
 from pathlib import Path
@@ -28,10 +30,14 @@ RUNS.update({"fault_float": ("p2", ["--inject-fault", "float"]), "fault_tear": (
 
 
 def main():
-    wanted = sys.argv[1:] or list(RUNS)
+    fresh = "--fresh" in sys.argv
+    wanted = [a for a in sys.argv[1:] if a != "--fresh"] or list(RUNS)
     unknown = [w for w in wanted if w not in RUNS]
     if unknown:
         sys.exit(f"Unknown: {unknown}. Choose from {list(RUNS)}")
+    if fresh:
+        for name in wanted:
+            shutil.rmtree(Path("runs") / name, ignore_errors=True)
     rows = []
     for name in wanted:
         folder = Path("runs") / name
@@ -47,6 +53,8 @@ def main():
             subprocess.run(command)
         if (folder / "report.json").exists():
             rows.append((name, json.loads((folder / "report.json").read_text(encoding="utf-8"))))
+        else:
+            print(f"{name} did NOT finish. Run the same command again to resume it.")
     print(f"\n{'run':<15}{'status':<10}{'checks':<9}{'issues':<8}{'steps':<7}{'fixes':<7}cost")
     for name, r in rows:
         print(f"{name:<15}{r['status']:<10}{str(r['checks_passed']) + '/' + str(r['checks_total']):<9}"

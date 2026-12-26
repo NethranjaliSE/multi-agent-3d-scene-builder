@@ -11,7 +11,7 @@
       "size": [
         120,
         80,
-        null
+        3
       ],
       "holes": null,
       "rests_on": null,
@@ -45,43 +45,38 @@
       "name": "mug",
       "shape": "mug",
       "args": {
-        "diameter": 14,
-        "height": 16,
+        "diameter": 12,
+        "height": 14,
         "wall": 1.6
       },
-      "size": [
-        null,
-        null,
-        16
-      ],
+      "size": null,
       "holes": null,
       "rests_on": "table",
       "inside": false,
-      "x": -25,
-      "y": 0,
+      "x": -28,
+      "y": -6,
       "turn": 0
     },
     {
       "name": "cat",
       "shape": "cat",
       "args": {
-        "width": 28,
-        "depth": 20,
-        "height": 24
+        "width": 18,
+        "depth": 16,
+        "height": 22
       },
       "size": null,
       "holes": null,
       "rests_on": "base",
       "inside": false,
-      "x": 35,
+      "x": 19,
       "y": 0,
       "turn": 0
     }
   ],
   "notes": [
-    "The prompt gives no mug size, so 14 mm diameter and 16 mm tall were chosen.",
-    "The prompt gives no cat size, so 28 x 20 x 24 mm was chosen.",
-    "The mug stands on the table top at the table's centre, handle pointing +x.",
-    "The cat sits to the right of the table with about 15 mm of clear space between them."
+    "A base was added because the prompt gives a base size with several objects.",
+    "The mug and the cat have no given sizes, so a 12 x 14 mm mug and an 18 x 16 x 22 mm cat were chosen.",
+    "The mug sits on the table top with its handle turned to +x, and the cat stands 5 mm clear of the table's edge."
   ]
 }

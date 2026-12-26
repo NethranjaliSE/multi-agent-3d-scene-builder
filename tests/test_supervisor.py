@@ -17,6 +17,9 @@ class Team:
     status text it is shown, so the order comes from the state."""
     cost, tokens = 0.0, 0
 
+    def seconds_lost(self):
+        return 0.0
+
     def __init__(self, key, fixes=(), looks=()):
         self.key, self.fixes, self.looks, self.asked = key, list(fixes), list(looks), []
 
@@ -206,3 +209,86 @@ def test_custom_shape_is_written_repaired_and_built(tmp_path):
     assert report["status"] == "finished" and report["still_failing"] == []
     assert team.asked.count("modeller") == 3
     assert (tmp_path / "jobs/boat_3/code.txt").exists()
+
+
+def test_supervisor_may_send_a_defective_shape_back(tmp_path, monkeypatch):
+    """The modeller runs out of attempts, is sent back, and repairs its own code."""
+    monkeypatch.setattr(config, "MODELLERS", ["m"])
+    broken = BOAT.replace("move(cylinder(2.5, 30), 0, 0, 5)", "move(cylinder(2.5, 30), 40, 0, 5)")
+
+    class Sailor(Team):
+        replies, prompts = [broken, BOAT], []
+
+        def chat(self, model, messages, agent, reason, **kw):
+            if agent != "modeller":
+                return super().chat(model, messages, agent, reason, **kw)
+            self.asked.append(agent)
+            self.prompts.append(messages[-1]["content"])
+            return self.replies.pop(0)
+
+        def supervisor(self, text):
+            status = text.split("State now:")[1]
+            if "modeller can repair it" in status:
+                return {"agent": "modeller", "reason": "repair it"}
+            return super().supervisor(text)
+
+        def planner(self, text):
+            return {"objects": [obj("boat", "custom", {"width": 40, "depth": 12, "height": 36, "describe": "a boat"},
+                                    on=None)], "notes": []}
+    team = Sailor("p1")
+    state, report = go(team, tmp_path)
+    assert report["status"] == "finished" and state["weak"] == {}
+    assert "falls apart into 3 separate pieces" in team.prompts[1] and "piece 2: x" in team.prompts[1]
+
+
+def test_best_scene_keeps_the_problems_vision_found(tmp_path, monkeypatch):
+    monkeypatch.setattr(config, "MAX_STEPS", 5)
+    issue = [{"object": "cat", "problem": "the cat floats"}]
+    state, report = go(Team("p2", looks=[issue]), tmp_path)
+    assert report["status"] == "stopped" and report["open_issues"][0]["problem"] == "the cat floats"
+
+
+def test_missing_fault_leaves_no_hint_for_the_agents(tmp_path, monkeypatch):
+    monkeypatch.setattr(config, "MAX_STEPS", 2)
+    state, _ = go(Team("p5"), tmp_path, fault="missing")
+    assert "mushroom_2" not in json.dumps([state["history"], state["plan"]])
+
+
+def test_vision_cannot_reopen_a_reported_contradiction(tmp_path):
+    """Seen in a real run: vision kept asking for the 50 mm ball in the 40 mm box."""
+    remark = [{"object": "ball", "problem": "The ball was reduced to 36.0 mm but the person asked for 50 mm"}]
+    state, report = go(Team("p7", looks=[remark]), tmp_path)
+    assert report["status"] == "finished" and report["steps"] == 6
+    assert any("Ignored 1 remark" in h["result"] for h in state["history"])
+
+
+def test_other_problems_with_a_contradictory_object_still_count():
+    from agents import about_settled_size
+    settled = ["CONTRADICTION: 'ball' measures 50 but must fit inside 'box'"]
+    assert not about_settled_size({"object": "ball", "problem": "the ball is not visible inside"}, settled)
+    assert not about_settled_size({"object": "cat", "problem": "too small"}, settled)
+
+
+def test_contradiction_is_noted_once(tmp_path):
+    bigger = {"change": [{"name": "ball", "set": {"args": {"diameter": 50}, "size": [50, 50, 50]}}]}
+    issue = [{"object": "ball", "problem": "the ball looks like an egg"}]
+    _, report = go(Team("p7", looks=[issue], fixes=[bigger]), tmp_path)
+    assert sum(n.startswith("CONTRADICTION") for n in report["changes_and_notes"]) == 1
+
+
+def test_unexpected_error_in_an_agent_does_not_crash_the_run(tmp_path):
+    class Odd(Exception):
+        pass
+
+    class Unlucky(Team):
+        def auditor(self, text):
+            if self.asked.count("auditor") == 1:
+                raise Odd("from a library")
+            return super().auditor(text)
+    assert go(Unlucky("p1"), tmp_path)[1]["status"] == "finished"
+
+
+def test_code_is_found_in_untidy_replies():
+    from agents import read_code
+    assert read_code("Plan:\n```\nnotes\n```\n```python\nresult = box(1, 1, 1)\n```\nDone") == "result = box(1, 1, 1)"
+    assert read_code("```python\nresult = 1") == "result = 1" and read_code("") == ""

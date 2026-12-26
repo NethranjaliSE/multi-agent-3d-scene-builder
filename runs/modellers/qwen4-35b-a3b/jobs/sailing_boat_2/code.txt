@@ -1,0 +1,18 @@
+p_hull = [[-21.5, 0], [-14, -7], [0, -7.5], [14, -7], [21.5, 0], [14, 7], [0, 7.5], [-14, 7]]
+p_rail = [[-22.5, 0], [-15, -8], [0, -8], [15, -8], [22.5, 0], [15, 8], [0, 8], [-15, 8]]
+
+hull = prism(p_hull, 9)
+rail = move(prism(p_rail, 3), 0, 0, 6)
+body = hull + rail
+
+cabin = move(box(9, 8, 4), 13, 0, 7.5)
+mast = move(cylinder(4, 45), -4, 0, 5)
+
+sail = plate([[-4, 8], [-4, 48], [17, 8]], 2.6)
+flag = move(plate([[0, 0], [9, -3.5], [0, -6.5]], 2), -4, 0, 50)
+
+shroud_l = limb([[-4, 0, 45], [-6, -3, 26], [-9, -6, 7]], 2.4)
+shroud_r = limb([[-4, 0, 45], [-6, 3, 26], [-9, 6, 7]], 2.4)
+
+boat = body + cabin + mast + sail + flag + shroud_l + shroud_r
+result = boat

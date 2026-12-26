@@ -2,20 +2,23 @@
   "prompt": "A living room on a 150 x 120 mm base: a sofa, a coffee table, a floor lamp and a bookshelf with four shelves, none of them touching\nThen the person asked for this change: Move the lamp to the other side of the sofa and make the bookshelf 10 mm taller",
   "status": "finished",
   "stop_reason": null,
-  "checks_passed": 30,
-  "checks_total": 30,
+  "checks_passed": 31,
+  "checks_total": 31,
   "still_failing": [],
   "open_issues": [],
   "changes_and_notes": [
-    "Base is 150 x 120 mm as given; it is the only object with rests_on = null.",
-    "No sizes were given for the furniture, so a 60 x 25 mm sofa, 45 x 15 x 55 mm bookshelf with 4 shelves, 40 x 20 mm coffee table and 14 mm wide, 50 mm tall floor lamp were chosen.",
-    "Sofa and bookshelf sit against the back edge, coffee table and lamp in front; the closest gap is about 7.5 mm (sofa front to coffee table), the others much larger, so nothing touches.",
-    "Every object stays inside the 150 x 120 mm base edges.",
-    "EDIT: Moved the floor lamp from the right of the sofa to the left (x -60, still on the base and clear of sofa, coffee table and bookshelf) and raised the bookshelf from 55 mm to 65 mm, keeping four shelves."
+    "A 3 mm base was added because the prompt gave no ground plane other than the 150 x 120 board.",
+    "No sizes were given, so sensible ones were chosen: sofa 60 x 25 x 30, bookshelf 40 wide with four shelves, coffee table 35 x 20 x 15, lamp 16 dia and 45 tall.",
+    "Sofa sits at the back left facing the viewer, bookshelf at the back right, coffee table in front of the sofa, lamp at the front right.",
+    "Every object keeps more than 5 mm clear of the others and stays inside the base edges.",
+    "EDIT: Moved the floor lamp to the opposite (left-front) side of the sofa at x -65, y -20, clear of the coffee table and base edges, and raised the bookshelf from 50 mm to 60 mm keeping four shelves."
   ],
+  "setup": "full",
+  "seconds": 166.0,
+  "seconds_lost_to_api_errors": 0,
   "fault_injected": null,
-  "steps": 6,
-  "revision_rounds": 1,
-  "tokens": 12181,
-  "cost": 0.001381
+  "steps": 24,
+  "revision_rounds": 4,
+  "tokens": 67041,
+  "cost": 0.010579
 }

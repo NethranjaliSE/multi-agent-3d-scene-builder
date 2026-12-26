@@ -3,6 +3,7 @@
 Code never sets the order. It refuses moves that are impossible or pointless, keeps
 the limits, and takes over a single step only if the supervisor cannot answer.
 """
+import copy
 import json
 import os
 import shutil
@@ -36,6 +37,7 @@ def new_state(prompt, fault=None, use_vision=True):
     return {"prompt": prompt, "fault": fault, "fault_done": False, "use_vision": use_vision,
             "plan": None, "built": {}, "results": [], "issues": [], "dismissed": [],
             "checked": False, "seen": False, "audited": False, "looks": 0,
+            "weak": {}, "retries": {}, "checks_run": 0, "setup": "full",
             "step": 0, "errors_in_a_row": 0, "refused_in_a_row": 0, "rounds": 0,
             "history": [], "best": None, "status": "running"}
 
@@ -53,13 +55,19 @@ def save_state(state, folder):
 
 
 def load_state(folder):
-    return json.loads((Path(folder) / "state.json").read_text(encoding="utf-8"))
+    state = json.loads((Path(folder) / "state.json").read_text(encoding="utf-8"))
+    return {**new_state(state["prompt"]), **state}  # runs saved by an older version lack some fields
 
 
 # ---------- what is allowed ----------
 
 def vision_possible(state):
     return state["use_vision"] and state["looks"] < config.MAX_LOOKS
+
+
+def can_retry(state):
+    """Custom shapes with known defects that the modeller may still repair."""
+    return [n for n in state["weak"] if state["retries"].get(n, 0) < config.MAX_RETRIES]
 
 
 def refusal(state, agent):
@@ -73,7 +81,10 @@ def refusal(state, agent):
     waiting = pending(state["plan"], state["built"])
     failed = [r for r in state["results"] if not r["passed"]]
     if agent == "modeller":
-        return None if unwritten(state["plan"]) else "no custom object needs its shape written"
+        if unwritten(state["plan"]) or can_retry(state):
+            return None
+        return ("the modeller has already retried this shape; use fixer to describe it more simply"
+                if state["weak"] else "no custom object needs its shape written or repaired")
     if agent in ("builder", "checker", "vision") and unwritten(state["plan"]):
         return f"the modeller must first write the shape of {', '.join(unwritten(state['plan']))}"
     if agent == "builder":
@@ -121,6 +132,9 @@ def describe(state):
         "not done for this version" if vision_possible(state) else "no looks left")
     lines = [f"- plan: {', '.join(o['name'] for o in state['plan']['objects'])}",
              f"- custom shapes to be written: {', '.join(unwritten(state['plan'])) or 'none'}",
+             f"- custom shapes with defects: " + ("; ".join(
+                 f"{n} ({'modeller can repair it' if n in can_retry(state) else 'modeller has retried enough, simplify it with fixer'})"
+                 for n in state["weak"]) or "none"),
              f"- waiting to be built: {', '.join(waiting) or 'nothing'}", f"- checks: {checks}",
              f"- auditor: {'done for this plan' if state['audited'] else 'not done for this plan'}",
              f"- vision: {vision}", "- open problems:"]
@@ -158,7 +172,16 @@ def keep_best(state, folder):
         for name in ("scene.stl", "plan.json", "checks.json"):
             shutil.copy(Path(folder) / name, best / name)
         shutil.copytree(Path(folder) / "objects", best / "objects", dirs_exist_ok=True)
-        state["best"] = {"failed": failed, "step": state["step"], "plan": state["plan"], "results": state["results"]}
+        state["best"] = {"failed": failed, "issues": [], "step": state["step"],
+                         "plan": copy.deepcopy(state["plan"]), "results": state["results"]}
+
+
+def rate_best(state):
+    """Vision or the auditor has judged the current scene. Keep that with it, so
+    a scene handed over at a limit is delivered with its known problems."""
+    best = state["best"]
+    if best and state["checked"] and best["plan"] == state["plan"]:
+        best["issues"] = list(state["issues"])
 
 
 def run(state, llm, folder, log=print):
@@ -187,12 +210,13 @@ def run(state, llm, folder, log=print):
                 try:
                     outcome = AGENTS[agent][0](state, llm, folder, instruction)
                     state["errors_in_a_row"] = 0
-                    state["rounds"] += agent == "fixer"
                     if agent == "checker":
                         keep_best(state, folder)
-                except (LLMError, ValueError, RuntimeError) as exc:
-                    if isinstance(exc, BudgetExceeded):
-                        raise
+                    elif agent in ("vision", "auditor"):
+                        rate_best(state)
+                except BudgetExceeded:
+                    raise
+                except Exception as exc:  # one broken step must not end the run
                     state["errors_in_a_row"] += 1
                     outcome = f"ERROR: {exc}"
         except BudgetExceeded as exc:
@@ -212,13 +236,17 @@ def run(state, llm, folder, log=print):
 
 def finish(state, llm, folder):
     """Make sure the best scene is what gets delivered, then write the report."""
-    if state["plan"] and not state["checked"]:
+    state["rounds"] = max(0, state["checks_run"] - 1)  # times the scene was changed and measured again
+    missing = unwritten(state["plan"]) if state["plan"] else []
+    if state["plan"] and not state["checked"] and not (missing and state["best"]):
         try:  # building and checking are free, so do not leave them undone
             AGENTS["builder"][0](state, llm, folder, "")
             AGENTS["checker"][0](state, llm, folder, "")
             keep_best(state, folder)
-        except (ValueError, RuntimeError, OSError) as exc:
+        except Exception as exc:
             state["issues"].append({"from": "code", "problem": f"last version could not be built: {exc}"})
+        state["issues"] += [{"from": "code", "problem": f"{n} is only a plain block, because its shape was never written"}
+                            for n in missing]
     failed = [r for r in state["results"] if not r["passed"]]
     best = state["best"]
     if best and (not state["checked"] or len(failed) > best["failed"]):
@@ -227,6 +255,7 @@ def finish(state, llm, folder):
         for name in ("scene.stl", "plan.json", "checks.json"):
             shutil.copy(folder / "best" / name, folder / name)
         state["plan"], state["results"], state["checked"] = best["plan"], best["results"], True
+        state["issues"] = best["issues"]
         failed = [r for r in state["results"] if not r["passed"]]
     if (folder / "scene.stl").exists():
         import trimesh
@@ -237,6 +266,8 @@ def finish(state, llm, folder):
               "checks_passed": len(state["results"]) - len(failed), "checks_total": len(state["results"]),
               "still_failing": failed, "open_issues": state["issues"],
               "changes_and_notes": state["plan"]["notes"] if state["plan"] else [],
+              "setup": state["setup"], "seconds": round(sum(h["seconds"] for h in state["history"]), 1),
+              "seconds_lost_to_api_errors": round(llm.seconds_lost(), 1),
               "fault_injected": state.get("fault_log") or state["fault"], "steps": state["step"],
               "revision_rounds": state["rounds"], "tokens": llm.tokens, "cost": round(llm.cost, 6)}
     (folder / "report.json").write_text(json.dumps(report, indent=2), encoding="utf-8")

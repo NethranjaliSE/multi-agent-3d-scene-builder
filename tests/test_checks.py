@@ -71,6 +71,8 @@ def test_wall_thickness():
     assert c.check_wall(mesh(box(20, 20, 1.2)), "plate")["passed"]
     assert not c.check_wall(mesh(box(20, 20, 0.8)), "plate")["passed"]
     assert not c.check_wall(mesh(box(20, 20, 20) - box(19, 19, 19)), "shell")["passed"]
+    wedge = Manifold.batch_hull([box(10, 10, 0.01), box(0.01, 10, 0.01, (0, 0, 9))])
+    assert c.check_wall(mesh(wedge), "a pointed roof is not a thin wall")["passed"]
 
 
 def test_fits_printer():

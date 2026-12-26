@@ -37,7 +37,7 @@
     "size": [
      20,
      20,
-     null
+     20
     ],
     "holes": 1,
     "rests_on": "base",
@@ -48,8 +48,7 @@
    }
   ],
   "notes": [
-   "The prompt gives no base height, so 3 mm was chosen.",
-   "The cube is centred on the base at x=0, y=0."
+   "A base was added because the scene has more than one object and the prompt gives no ground of its own; it is 3 mm high under the 40 x 40 mm footprint given."
   ]
  },
  "built": {
@@ -117,7 +116,7 @@
     "expected": [
      20,
      20,
-     null
+     20
     ],
     "tolerance": "0.5 mm"
    }
@@ -200,6 +199,10 @@
  "seen": true,
  "audited": true,
  "looks": 1,
+ "weak": {},
+ "retries": {},
+ "checks_run": 1,
+ "setup": "full",
  "step": 6,
  "errors_in_a_row": 0,
  "refused_in_a_row": 0,
@@ -208,54 +211,55 @@
   {
    "step": 1,
    "agent": "planner",
-   "reason": "No plan exists yet, and every other agent depends on one; this is the first step.",
-   "instruction": "Create a plan for a 20x20x20 mm cube with a 10 mm diameter hole through it along the Z axis (top to bottom), centered, sitting on a 40x40 mm base plate. Give each object explicit dimensions, orientation, and placement (base below the cube, hole as a cut), and include measurable checks (cube 20 mm sides, hole diameter 10 mm, base 40x40 mm, hole fully penetrating top to bottom).",
-   "result": "Planned 2 objects: base, cube. Layout is valid.",
-   "seconds": 12.73
+   "reason": "There is no plan yet and nothing has been done; a full plan must exist before any modelling or building can start.",
+   "instruction": "Write a plan covering all three parts of the request: (1) a 20 x 20 x 20 mm cube, (2) a 10 mm diameter cylindrical hole running fully through it from the top face to the bottom face (through-hole, cut along Z, axis centered on the cube), and (3) a 40 x 40 mm base plate that the cube sits on. Include correct positions so the cube rests on the base and the hole stays clear of the base material except where intended, and make sure units are mm.",
+   "result": "Planned objects: base, cube. Layout is valid.",
+   "seconds": 3.98
   },
   {
    "step": 2,
    "agent": "auditor",
-   "reason": "The plan exists but only lists 'base' and 'cube'; nothing has been audited yet and the prompt also demands a 10 mm through-hole, which may not be represented in the plan. Auditing now is cheap and prevents building/fixing the wrong geometry twice.",
-   "instruction": "Compare the original prompt against the plan entries (base, cube) item by item: confirm the base really is 40 x 40 mm, the cube 20 mm and placed on top of/centered on the base, and whether the 10 mm diameter cylindrical hole running fully through the cube top-to-bottom is captured in any plan entry or shape definition. List every requirement present in the prompt but absent or wrong in the plan as concrete open problems.",
+   "reason": "A plan exists but has never been compared against the prompt; the request calls for a 10 mm through-hole and no such feature appears in the plan, so gaps must be found before building and any wasted build work avoided.",
+   "instruction": "Compare each prompt requirement (20 mm cube, 10 mm round hole through it top-to-bottom, 40 x 40 mm base, hole actually cutting all the way through the cube, objects sitting together) against the current plan entries base and cube. Report missing or wrong elements as concrete open problems, e.g. the absent cylindrical cut feature and its exact diameter/depth/placement.",
    "result": "Everything in the prompt is in the plan.",
-   "seconds": 4.71
+   "seconds": 3.79
   },
   {
    "step": 3,
    "agent": "builder",
-   "reason": "Two objects (base, cube) are queued and nothing is waiting on modelling, checking or review first; the builder is free and this is the only step that advances the run.",
-   "instruction": "Build both base and cube from their current definitions; leave any other entries alone. Pay attention that the cube's 10 mm through-hole and the 40 x 40 mm base dimensions match the plan.",
+   "reason": "The plan is complete and audited, both objects (base, cube) are waiting to be built, and there are no custom shapes to write or repair, so nothing blocks building. The checker cannot run until files exist.",
+   "instruction": "Build the two pending objects only: the 40 x 40 mm base and the 20 mm cube with a 10 mm diameter cylindrical hole running fully through it from top to bottom (through-cut, no leftover membrane). Place the cube centred on the base so they sit together as one printable scene, and leave any other plan entries untouched.",
    "result": "Built base, cube; 0 object(s) left untouched.",
-   "seconds": 4.63
+   "seconds": 2.97
   },
   {
    "step": 4,
    "agent": "checker",
-   "reason": "Both planned objects (base, cube) are now built, and checks have not been run on the current files. Nothing is waiting to be built and no plan changes are pending, so the geometry must be measured and joined into scene.stl before any review can proceed.",
-   "instruction": "Measure base and cube with code, verify the 20 mm cube dimensions, the 10 mm through-hole (open top to bottom, full depth) and the 40 x 40 mm base, confirm the cube sits on the base without floating or intersecting incorrectly, then join everything into scene.stl.",
+   "reason": "The built files are available and checks have not been run yet, so measurements and scene joining should happen before any visual review or fixes.",
+   "instruction": "Measure base, cube, hole size and through-hole depth against the request, then join the built objects into scene.stl.",
    "result": "14 of 14 checks passed.",
-   "seconds": 17.14
+   "seconds": 2.45
   },
   {
    "step": 5,
    "agent": "vision",
-   "reason": "Everything is built and all checks pass, but nothing has looked at the actual rendering yet for this version, so visual verification comes before finishing.",
-   "instruction": "Inspect the render of the assembled scene and report anything that looks wrong: confirm the cube shows a round 10 mm hole passing fully through from top face to bottom face (not a blind pocket or filled center), confirm the cube sits centered and flat on the 40 x 40 mm base, and flag any misalignment, floating/intersecting parts, or unexpected geometry.",
+   "reason": "Everything is built, all measurements pass and there are no open problems, so measurement-based work is exhausted; the one unrun verification for this version is visual review, which can catch things code checks miss (missing hole, wrong orientation, overlapping parts).",
+   "instruction": "Inspect renders of base and cube together and confirm visually: a 40x40 mm flat base, a 20 mm cube sitting on it, and a single 10 mm diameter hole running fully through the cube top-to-bottom (open at both ends, centered), with nothing floating, intersecting incorrectly or hidden.",
    "result": "Looked at vision_1.png. Saw {'base': 1, 'cube': 1, 'hole': 1}. No issues.",
-   "seconds": 18.27
+   "seconds": 5.21
   },
   {
    "step": 6,
    "agent": "finish",
-   "reason": "Everything is complete: the plan covers the base, the 20 mm cube and its 10 mm through-hole; nothing is queued to build or write, all 14 measurements/checks pass, vision confirms the rendered scene shows base + cube + hole with no defects, and no problems are open.",
+   "reason": "Both plan objects (base, cube) are built and joined into scene.stl, all 14 measured checks pass, the auditor found nothing missing versus the prompt, vision confirmed base, cube and the through-hole render correctly, and there are no open problems, no unbuilt objects and no shape defects. Nothing is left to fix, so the run should end.",
    "instruction": "",
    "result": "The run is complete.",
-   "seconds": 2.54
+   "seconds": 3.28
   }
  ],
  "best": {
   "failed": 0,
+  "issues": [],
   "step": 3,
   "plan": {
    "objects": [
@@ -291,7 +295,7 @@
      "size": [
       20,
       20,
-      null
+      20
      ],
      "holes": 1,
      "rests_on": "base",
@@ -302,8 +306,7 @@
     }
    ],
    "notes": [
-    "The prompt gives no base height, so 3 mm was chosen.",
-    "The cube is centred on the base at x=0, y=0."
+    "A base was added because the scene has more than one object and the prompt gives no ground of its own; it is 3 mm high under the 40 x 40 mm footprint given."
    ]
   },
   "results": [
@@ -367,7 +370,7 @@
      "expected": [
       20,
       20,
-      null
+      20
      ],
      "tolerance": "0.5 mm"
     }

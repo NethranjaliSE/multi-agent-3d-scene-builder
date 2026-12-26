@@ -1,0 +1,18 @@
+p_shell = [[-21.5, 0], [-14, -7], [0, -7.5], [14, -7], [21.5, 0], [14, 7], [0, 7.5], [-14, 7]]
+p_deck  = [[-22.5, 0], [-15, -8], [0, -8], [15, -8], [22.5, 0], [15, 8], [0, 8], [-15, 8]]
+
+shell = prism(p_shell, 9)
+deck = move(prism(p_deck, 3), 0, 0, 6)
+boat_body = shell + deck
+
+cabin = move(box(9, 8, 4), 13, 0, 7.5)
+mast = move(cylinder(4, 45), -4, 0, 5)
+
+sail = plate([[-4, 9], [-4, 48], [17, 9]], 2.6)
+flag = move(plate([[0, 0], [9, -3.5], [0, -6.5]], 2.4), -4, 0, 50)
+
+shroud_l = limb([[-4, 0, 45], [-6, -3, 26], [-9, -6, 7]], 2.4)
+shroud_r = limb([[-4, 0, 45], [-6, 3, 26], [-9, 6, 7]], 2.4)
+
+sailing_boat = boat_body + cabin + mast + sail + flag + shroud_l + shroud_r
+result = sailing_boat

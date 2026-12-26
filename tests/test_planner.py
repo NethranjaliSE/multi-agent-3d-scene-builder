@@ -106,3 +106,10 @@ def test_same_plan_gives_identical_object_files(tmp_path):
 
 def test_read_json_ignores_text_around_it():
     assert read_json('Sure! {"a": 1} Done.') == {"a": 1}
+
+
+def test_impossible_gatehouse_is_explained_instead_of_crashing():
+    p = plan("p6")
+    p["objects"][0]["args"] = {"width": 60, "depth": 30, "height": 50}
+    errors, solids, _ = review(p)
+    assert solids is None and "at least 78 wide" in errors[0]

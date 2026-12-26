@@ -1,0 +1,24 @@
+# Boat dimensions: 18 wide (x), 46 deep (y), 58 high (z) mm
+
+# Hull: curved pointed shape, lying along y-axis
+hull_points = [[0, -23], [9, -15], [12, 0], [9, 15], [0, 23]]
+hull_solid = lathe([[0, -23], [9, -15], [12, 0], [9, 15], [0, 23]])
+
+# Deck: a box sitting on top of the hull
+deck = move(box(18, 46, 2), 0, 0, 12)
+
+# Cabin: a small box on the deck towards the back
+cabin = move(box(10, 8, 8), 0, 8, 18)
+
+# Mast: a tall thin cylinder rising from the middle of the deck
+mast = move(cylinder(2, 40), 0, 0, 16)
+
+# Sail: a flat triangular plate facing +x direction
+sail_points = [[0, 0], [0, 30], [20, 15]]
+sail = move(plate(sail_points, 1), 0, 0, 16)
+
+# Combine all parts into a single solid
+boat = hull_solid + deck + cabin + mast + sail
+
+# Ensure it has a flat bottom to stand on (already achieved by lathe hull)
+result = boat
