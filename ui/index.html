@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Scene builder</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<aside>
+  <header>
+    <h1>Scene builder</h1>
+    <label class="past">Saved scenes <select id="runs"></select></label>
+  </header>
+
+  <form id="form">
+    <label for="prompt" id="prompt-label">Describe the scene</label>
+    <textarea id="prompt" rows="4" maxlength="1000" placeholder="A cat beside a round table with a mug on it"></textarea>
+    <div class="examples" id="examples"></div>
+    <details id="options">
+      <summary>Options</summary>
+      <label>Setup
+        <select id="setup">
+          <option value="full">Full system</option>
+          <option value="novision">Without vision</option>
+          <option value="single">One model, no supervisor</option>
+        </select>
+      </label>
+      <label>Break it on purpose
+        <select id="fault">
+          <option value="">No fault</option>
+          <option value="float">Lift an object by 5 mm</option>
+          <option value="tear">Tear a hole in an object</option>
+          <option value="missing">Remove an object</option>
+          <option value="api">Fail the first two model calls</option>
+        </select>
+      </label>
+    </details>
+    <div class="buttons">
+      <button type="submit" id="build">Build scene</button>
+      <button type="button" id="change" class="quiet" hidden>Change this scene</button>
+      <button type="button" id="cancel" class="quiet" hidden>Cancel</button>
+      <button type="button" id="stop" class="quiet" hidden>Stop</button>
+      <button type="button" id="resume" class="quiet" hidden>Continue</button>
+    </div>
+    <p id="error" role="alert"></p>
+  </form>
+
+  <section class="work" aria-label="Agent steps">
+    <p id="request"></p>
+    <ol id="steps" aria-live="polite"></ol>
+  </section>
+</aside>
+
+<main>
+  <section id="mat" aria-label="3D view">
+    <canvas id="canvas" tabindex="0" aria-label="Finished scene. Drag to turn, scroll to zoom, or use the arrow keys."></canvas>
+    <div id="numbers" aria-hidden="true"></div>
+    <p id="empty">Describe a scene and it will be built here.</p>
+    <div class="tools">
+      <label><input type="checkbox" id="colours"> Colour each object</label>
+      <button type="button" id="reset">Reset view</button>
+      <a id="download" download="scene.stl" hidden>Download STL</a>
+    </div>
+    <p id="size"></p>
+  </section>
+  <section id="tray">
+    <div role="tablist" id="tabs">
+      <button role="tab" id="tab-checks" aria-controls="panel" aria-selected="true">Checks</button>
+      <button role="tab" id="tab-vision" aria-controls="panel" aria-selected="false">What vision saw</button>
+      <button role="tab" id="tab-trace" aria-controls="panel" aria-selected="false">Model calls</button>
+      <button role="tab" id="tab-notes" aria-controls="panel" aria-selected="false">Notes</button>
+    </div>
+    <div id="panel" role="tabpanel" tabindex="0"></div>
+  </section>
+</main>
+<script src="viewer.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

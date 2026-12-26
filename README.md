@@ -52,11 +52,21 @@ python main.py "A cat beside a round table with a mug on it" --out runs/first
 
 The scene is in `runs/first/scene.stl`. Open it in any STL viewer, or look at `runs/first/corner.png`.
 
+## In the browser
+
+```
+python app.py
+```
+
+This opens a page on your own computer where you can describe a scene, watch the agents work, turn the finished
+model, see every check and model call, change a scene, and stop and continue a run. It needs nothing extra to install.
+
 ## Commands
 
 | Command | What it does |
 |---|---|
 | `python main.py "PROMPT" --out FOLDER` | Builds a scene |
+| `python app.py` | Opens the same builder in the browser |
 | `python main.py --resume FOLDER` | Continues a run that was stopped or killed |
 | `python main.py "CHANGE" --edit FOLDER --out NEW` | Changes a finished scene. Files of objects that do not change stay identical |
 | `python main.py "PROMPT" --inject-fault NAME` | Breaks the run on purpose: `float`, `tear`, `missing` or `api` |

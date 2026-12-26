@@ -9,3 +9,6 @@ __pycache__/
 runs/compare/
 runs/compare_hard/*
 !runs/compare_hard/blind/
+
+# Scenes made in the browser while trying things out
+runs/web_*/

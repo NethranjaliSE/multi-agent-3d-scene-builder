@@ -29,7 +29,7 @@ No other models are used.
 | [python-dotenv](https://github.com/theskumar/python-dotenv) | Reading the API key from `.env` | BSD 3-Clause |
 | [pytest](https://pytest.org) | Offline tests | MIT |
 
-The renderer, the shape library and the sandbox are written for this project.
+The renderer, the shape library, the sandbox and the web page with its 3D viewer are written for this project.
 
 ## Images
 
