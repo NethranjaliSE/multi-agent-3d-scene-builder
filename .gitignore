@@ -3,3 +3,7 @@
 __pycache__/
 *.pyc
 .pytest_cache/
+
+# compare.py raw output (summary is in comparison.md / comparison.csv)
+runs/compare/
+runs/compare_hard/
