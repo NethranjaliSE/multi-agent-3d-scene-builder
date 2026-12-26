@@ -12,14 +12,14 @@
     "No sizes were given, so sensible ones were chosen: sofa 60 x 25 x 30, bookshelf 40 wide with four shelves, coffee table 35 x 20 x 15, lamp 16 dia and 45 tall.",
     "Sofa sits at the back left facing the viewer, bookshelf at the back right, coffee table in front of the sofa, lamp at the front right.",
     "Every object keeps more than 5 mm clear of the others and stays inside the base edges.",
-    "EDIT: The floor lamp now stands on the left (-x) side of the sofa, pulled forward to stay clear of the sofa and coffee table and fully on the base, and the bookshelf was made 10 mm taller (50 -> 60) with its four shelves unchanged."
+    "EDIT: Moved the floor lamp from the sofa's right side (x=55) to the opposite, left-front side at x=-63, y=-14 (clear of the sofa, coffee table by 6 mm and inside the base), and raised the bookshelf from 50 mm to 60 mm with its four shelves still separate."
   ],
   "setup": "full",
-  "seconds": 61.5,
+  "seconds": 138.2,
   "seconds_lost_to_api_errors": 0,
   "fault_injected": null,
-  "steps": 7,
-  "revision_rounds": 0,
-  "tokens": 17916,
-  "cost": 0.002719
+  "steps": 15,
+  "revision_rounds": 2,
+  "tokens": 51849,
+  "cost": 0.008533
 }

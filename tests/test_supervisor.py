@@ -58,8 +58,8 @@ class Team:
                 {"part": "bookshelf 10 mm taller", "object": "bookshelf", "done": "(change +10.0)" in facts,
                  "measured": facts, "fix": ""},
                 {"part": "lamp on the other side", "object": "lamp", "measured": facts, "fix": "",
-                 "done": "was left of and in front of sofa, now right of" in facts or
-                         "was left of and behind sofa, now right of" in facts}]}
+                 "done": "left" in facts.split("sofa, now")[0].split("was")[-1] and
+                         "right" in facts.split("sofa, now")[1].split("sofa")[0]}]}
         have = text.split("Objects: ")[1]
         return {"needed": [{"thing": n, "count": 1, "matched": [n] if f'"{n}"' in have else []}
                            for n in NEEDS.get(self.key, [])]}
@@ -369,3 +369,35 @@ def test_positions_are_given_in_words_from_the_viewers_side():
     assert "mushroom_0 is in front of rabbit" in words and "behind mushroom_0" in words.split("rabbit is")[1].split(";")[0]
     assert "log is" in words and "to the right of rabbit" in words and "base" not in words
     assert "mug is on top of table" in places({n: to_trimesh(s) for n, s in review(plan("p2"))[1].items()})
+
+
+def moved_lamp(**change):
+    from agents import apply_fix
+    old = plan("p4")
+    return {"original": old, "plan": apply_fix(old, {"change": [{"name": "lamp", "set": change}]})}
+
+
+def test_moving_something_onto_a_table_is_visible_in_the_facts():
+    """Seen in a real run: the auditor was never told that the lamp now stood on the table."""
+    from agents import edit_facts
+    facts = edit_facts(moved_lamp(x=0, y=-10, rests_on="coffee_table"))
+    assert "NOW STANDS ON TOP OF coffee_table" in facts and "now on top of coffee_table" in facts
+    assert "height of its foot above the ground 2.9 -> 16.8 mm" in facts
+    assert "right of coffee_table" not in facts and "unchanged: base, sofa, coffee_table, bookshelf" in facts
+
+
+def test_a_lamp_beside_the_table_is_not_called_on_it():
+    from agents import edit_facts
+    facts = edit_facts(moved_lamp(x=40, y=-10))
+    assert "TOP OF" not in facts and "now to the right of coffee_table" in facts
+
+
+def test_invented_fields_are_not_a_change():
+    state = moved_lamp(z=40.5, centre_z=18)
+    assert state["plan"]["objects"] == state["original"]["objects"]
+
+
+def test_side_is_kept_when_something_stands_in_front():
+    """In the real prompt 8 the lamp stands in front of the left end of the sofa."""
+    from agents import edit_facts
+    assert "now in front of and towards the left end of sofa" in edit_facts(moved_lamp(x=-28, y=5))

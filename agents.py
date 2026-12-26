@@ -244,36 +244,79 @@ First count what you see. Then reply with one JSON object only:
 Use an empty issues list if the scene is right."""
 
 
+def relation(a, b):
+    """How box a stands to box b, in words, or "" if they share the same spot.
+    A box is [[x0, y0, z0], [x1, y1, z1]]. The viewer looks along +y."""
+    words = []
+    if a[1][1] <= b[0][1]:
+        words.append("in front of")
+    elif a[0][1] >= b[1][1]:
+        words.append("behind")
+    if a[1][0] <= b[0][0]:
+        words.append("to the left of")
+    elif a[0][0] >= b[1][0]:
+        words.append("to the right of")
+    if not words and abs(a[0][2] - b[1][2]) < 0.5:
+        words.append("on top of")
+    return " and ".join(words)
+
+
 def edit_facts(state):
     """Compare every object before and after an edit, measured by code.
     A model cannot see the earlier scene, so without this it would guess."""
     old, new = state["original"], state["plan"]
-    before, now = build_solids(old), build_solids(new)
 
-    def box(solids, n):
-        b = solids[n].bounding_box()
-        return [b[3] - b[0], b[4] - b[1], b[5] - b[2]], [(b[0] + b[3]) / 2, (b[1] + b[4]) / 2]
+    def boxes(plan):
+        found = {}
+        for n, solid in build_solids(plan).items():
+            b = solid.bounding_box()
+            found[n] = [list(b[:3]), list(b[3:])]
+        return found
 
-    def side(solids, a, b):
-        (ax, ay), (bx, by) = box(solids, a)[1], box(solids, b)[1]
-        return f"{'left' if ax < bx else 'right'} of and {'in front of' if ay < by else 'behind'} {b}"
-    grounds = {o["name"] for p in (old, new) for o in p["objects"] if o.get("rests_on") is None}
+    def numbers(b):
+        return [b[1][k] - b[0][k] for k in range(3)] + [(b[0][k] + b[1][k]) / 2 for k in range(2)] + [b[0][2]]
+    before, now = boxes(old), boxes(new)
+    stands = [{o["name"]: o.get("rests_on") for o in p["objects"]} for p in (old, new)]
+    grounds = {n for s in stands for n, on in s.items() if on is None}
+    labels = ("width", "depth", "height", "centre x", "centre y", "height of its foot above the ground")
     lines, same = [], []
     for n in list(before) + [n for n in now if n not in before]:
-        if n not in now or n not in before:
-            lines.append(f"- {n}: {'removed' if n not in now else 'added'}")
+        if n not in before:
+            lines.append(f"- {n}: added, stands on {stands[1][n] or 'the ground'}")
             continue
-        (s0, c0), (s1, c1) = box(before, n), box(now, n)
-        if max(abs(a - b) for a, b in zip(s0 + c0, s1 + c1)) < 0.05:
+        if n not in now:
+            lines.append(f"- {n}: removed")
+            continue
+        v0, v1 = numbers(before[n]), numbers(now[n])
+        text = [f"{label} {x:.1f} -> {y:.1f} mm (change {y - x:+.1f})"
+                for label, x, y in zip(labels, v0, v1) if abs(x - y) >= 0.05]
+        if stands[0][n] != stands[1][n]:
+            text.append(f"stood on {stands[0][n] or 'the ground'}, NOW STANDS ON TOP OF {stands[1][n] or 'the ground'}")
+        if any(abs(x - y) >= 0.05 for x, y in zip(v0[3:], v1[3:])):
+            for other in before:
+                if other == n or other not in now or other in grounds:
+                    continue
+                # A lamp in front of the left end of a sofa is on its left side, so say that as well.
+                was, is_ = (full_relation(x[n], x[other]) for x in (before, now))
+                text.append(f"was {was} {other}, now {is_} {other}")
+        if text:
+            lines.append(f"- {n}: " + "; ".join(text))
+        else:
             same.append(n)
-            continue
-        text = [f"{label} {a:.1f} -> {b:.1f} mm (change {b - a:+.1f})" for label, a, b in
-                zip(("width", "depth", "height", "centre x", "centre y"), s0 + c0, s1 + c1) if abs(a - b) >= 0.05]
-        for other in before:
-            if other != n and other in now and other not in grounds and max(abs(a - b) for a, b in zip(c0, c1)) >= 0.05:
-                text.append(f"was {side(before, n, other)}, now {side(now, n, other)}")
-        lines.append(f"- {n}: " + "; ".join(text))
     return "\n".join(lines or ["- nothing has changed yet"]) + f"\n- unchanged: {', '.join(same) or 'nothing'}"
+
+
+def full_relation(a, b):
+    """Like relation, but always says something about left and right too."""
+    words = relation(a, b)
+    if "left" in words or "right" in words or "on top" in words:
+        return words
+    return f"{words} and {centre_side(a, b)}" if words else centre_side(a, b)
+
+
+def centre_side(a, b):
+    dx = (a[0][0] + a[1][0] - b[0][0] - b[1][0]) / 2
+    return "level with" if abs(dx) < 1 else "towards the left end of" if dx < 0 else "towards the right end of"
 
 
 def about_the_edit(issue):
@@ -289,25 +332,13 @@ def places(meshes):
     whole = max(names, key=lambda n: np.prod(meshes[n].extents[:2]))  # the base touches everything
     out = []
     for a in names:
-        (ax0, ay0, az0), (ax1, ay1, _) = meshes[a].bounds
         text = []
         for b in names:
             if a == b or whole in (a, b):
                 continue
-            (bx0, by0, _), (bx1, by1, bz1) = meshes[b].bounds
-            words = []
-            if ay1 <= by0:
-                words.append("in front of")
-            elif ay0 >= by1:
-                words.append("behind")
-            if ax1 <= bx0:
-                words.append("to the left of")
-            elif ax0 >= bx1:
-                words.append("to the right of")
-            if not words and abs(az0 - bz1) < 0.5:
-                words.append("on top of")
+            words = relation(meshes[a].bounds, meshes[b].bounds)
             if words:
-                text.append(f"{' and '.join(words)} {b}")
+                text.append(f"{words} {b}")
         if text:
             out.append(f"{a} is " + ", ".join(text))
     return "; ".join(out) or "nothing stands side by side here"
@@ -372,6 +403,8 @@ Measured by code, before -> now:
 Split the request into its parts and judge each one with these numbers only.
 - "10 mm taller" means: the change in height is +10 mm. More or less than that is wrong.
 - "to the other side of the sofa" means: it was left of the sofa and is now right of it, or the reverse.
+  "Towards the left end" counts as left, and "towards the right end" as right.
+- "on the table" means: it NOW STANDS ON TOP OF the table. That line is always true, so then this part is done.
 - Objects the request does not mention must be unchanged.
 Reply with one JSON object only:
 {{"parts": [{{"part": "bookshelf 10 mm taller", "object": "bookshelf", "measured": "what the numbers say",
@@ -455,6 +488,9 @@ def open_problems(state):
     return out + state["issues"]
 
 
+PLAN_KEYS = {"shape", "args", "size", "holes", "rests_on", "inside", "x", "y", "turn", "describe", "organic"}
+
+
 def apply_fix(plan, fix, weak=None):
     plan = copy.deepcopy(plan)
     by_name = {o["name"]: o for o in plan["objects"]}
@@ -466,6 +502,8 @@ def apply_fix(plan, fix, weak=None):
         if isinstance(new.get("args"), dict) and new.get("shape", o["shape"]) == o["shape"]:
             new["args"] = {**o["args"], **new["args"]}
         new.pop("name", None)
+        # Anything else, such as a made-up "z", would look like a change without being one.
+        new = {k: v for k, v in new.items() if k in PLAN_KEYS}
         if "describe" in new or new.get("shape", o["shape"]) != o["shape"]:
             code = o.pop("code", None)  # the shape must be written again
             if code and new.get("shape", "custom") == "custom":

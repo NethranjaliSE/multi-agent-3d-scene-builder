@@ -85,8 +85,8 @@
     "holes": null,
     "rests_on": "base",
     "inside": false,
-    "x": -62,
-    "y": -25,
+    "x": -63,
+    "y": -14,
     "turn": 0
    }
   ],
@@ -95,7 +95,7 @@
    "No sizes were given, so sensible ones were chosen: sofa 60 x 25 x 30, bookshelf 40 wide with four shelves, coffee table 35 x 20 x 15, lamp 16 dia and 45 tall.",
    "Sofa sits at the back left facing the viewer, bookshelf at the back right, coffee table in front of the sofa, lamp at the front right.",
    "Every object keeps more than 5 mm clear of the others and stays inside the base edges.",
-   "EDIT: The floor lamp now stands on the left (-x) side of the sofa, pulled forward to stay clear of the sofa and coffee table and fully on the base, and the bookshelf was made 10 mm taller (50 -> 60) with its four shelves unchanged."
+   "EDIT: Moved the floor lamp from the sofa's right side (x=55) to the opposite, left-front side at x=-63, y=-14 (clear of the sofa, coffee table by 6 mm and inside the base), and raised the bookshelf from 50 mm to 60 mm with its four shelves still separate."
   ]
  },
  "built": {
@@ -103,7 +103,7 @@
   "sofa": "9c81821659de4f894921798154a738811cd64ce8",
   "bookshelf": "1b3ff8f5feb9cc04cd5c5ec77f478da766e9ed0b",
   "coffee_table": "81692fc9aaf9b44811c90fcef42c17db5253bf89",
-  "floor_lamp": "9b51056998c0323b75a09be1c89f1f166ebcd5dc"
+  "floor_lamp": "d16346477f267b5d97ca0043fa8556c5c444221c"
  },
  "results": [
   {
@@ -361,10 +361,10 @@
  "checked": true,
  "seen": true,
  "audited": true,
- "looks": 1,
+ "looks": 3,
  "weak": {},
  "retries": {},
- "checks_run": 1,
+ "checks_run": 3,
  "edit": "Move the lamp to the other side of the sofa and make the bookshelf 10 mm taller",
  "original": {
   "objects": [
@@ -463,72 +463,136 @@
  "second_opinions": 0,
  "not_rechecked": [],
  "setup": "full",
- "step": 7,
+ "step": 15,
  "errors_in_a_row": 0,
  "refused_in_a_row": 0,
- "rounds": 0,
+ "rounds": 2,
  "history": [
   {
    "step": 1,
    "agent": "fixer",
-   "reason": "The only open item is the user change request, and nothing is waiting to be built, has defects, or is un-audited/un-measured yet; the plan itself still holds the old lamp position and bookshelf height, so the plan must be edited before any shape can be rebuilt or checked.",
-   "instruction": "Touch only the two entries involved in the open change: (1) floor_lamp - relocate it to the mirror-image side of the sofa (flip its X offset across the sofa centre, same Y and base Z), keeping it clear of the sofa, coffee table and bookshelf and fully inside the 150 x 120 mm base; (2) bookshelf - raise overall height by exactly 10 mm while keeping four non-touching shelves, unchanged width/depth, and even shelf gaps after the added height. Do not alter base, sofa or coffee_table.",
-   "result": "The floor lamp now stands on the left (-x) side of the sofa, pulled forward to stay clear of the sofa and coffee table and fully on the base, and the bookshelf was made 10 mm taller (50 -> 60) with its four shelves unchanged. (changed: bookshelf, floor_lamp; dismissed 0)",
-   "seconds": 12.45
+   "reason": "A complete plan already exists, so no need for planner; the single open problem is the user's edit, and the fixer is the agent that edits only the plan entries responsible for that problem. Building or checking before the plan reflects the edit would just measure the wrong geometry.",
+   "instruction": "Edit only the floor_lamp and bookshelf plan entries: (1) move the lamp to the opposite side of the sofa by mirroring its x/y offset about the sofa's center axis, keeping the same clearance from the sofa, inside the 150 x 120 base and not overlapping any other object; (2) increase the bookshelf's overall height by exactly 10 mm, adjusting shelf spacing or panel heights so it still has four distinct shelves that do not touch each other and stay within the base. Leave base, sofa and coffee_table entries untouched.",
+   "result": "Moved the floor lamp from the sofa's right side (x=55) to the opposite, left-front side at x=-63, y=-14 (clear of the sofa, coffee table by 6 mm and inside the base), and raised the bookshelf from 50 mm to 60 mm with its four shelves still separate. (changed: bookshelf, floor_lamp; dismissed 0)",
+   "seconds": 27.87
   },
   {
    "step": 2,
    "agent": "builder",
-   "reason": "The fixer already updated the plan for the lamp move and the taller bookshelf, and those two entries are now queued but unbuilt; nothing else is pending and the builder is free.",
-   "instruction": "Build only bookshelf and floor_lamp with the updated parameters (bookshelf 60 mm tall with four non-touching shelves, floor lamp relocated to the opposite side of the sofa, fully on the 150 x 120 base and clear of sofa/coffee table). Leave base, sofa and coffee_table files untouched.",
+   "reason": "The plan already exists and the fixer has just rewritten exactly the two entries that carry the requested change; those objects (bookshelf, floor_lamp) are queued as waiting-to-be-built, and the builder is free, so it must generate their files before anything can be measured or reviewed.",
+   "instruction": "Build only bookshelf and floor_lamp from their updated plan entries: bookshelf at 60 mm total height with four shelves as separate, non-touching slabs on its side panels; floor lamp relocated to the opposite side of the sofa at x=-63, y=-14, keeping base, footprint and post/ shade proportions unchanged. Leave base, sofa and coffee_table files untouched.",
    "result": "Built bookshelf, floor_lamp; 3 object(s) left untouched.",
-   "seconds": 1.55
+   "seconds": 1.23
   },
   {
    "step": 3,
    "agent": "checker",
-   "reason": "The plan edit and rebuild are done (bookshelf and floor_lamp rebuilt), but no measurements exist for the current files and nothing has been joined yet. Geometry checks are the cheapest way to confirm the two requested changes actually landed and that no new overlap was introduced before spending vision/auditor effort.",
-   "instruction": "Measure the rebuilt files and join everything into scene.stl. Report: (1) bookshelf total height is now 60 mm (was 50) and each of its four shelves has positive vertical clearance from every other shelf, floor and top; (2) floor_lamp bounding box lies on the opposite (-x) side of the sofa, with a positive gap to the sofa, coffee table and bookshelf, and its footprint fully inside the 150 x 120 mm base with its bottom at z=0; (3) no pair of objects (including sofa, coffee_table) overlaps or touches; (4) every part is valid, manifold and non-degenerate. Flag anything failing as an open problem.",
+   "reason": "The fixer's edits are applied and the changed objects are built, but no measurement or join has been done on the current files. Geometry must be verified and scene.stl regenerated before any visual audit can be meaningful.",
+   "instruction": "Measure the freshly built bookshelf and floor_lamp (and re-verify sofa, coffee_table, base): confirm the bookshelf top is now 60 mm tall with its four shelves still separated (no touching shelves, no overlap with sofa/lamp/table), confirm the lamp sits on the opposite side of the sofa from before and stays inside the 150 x 120 mm base, check for any unintended intersections between the five objects, then join everything into scene.stl and report a clear pass/fail per object with the numbers used.",
    "result": "30 of 30 checks passed.",
-   "seconds": 5.73
+   "seconds": 5.74
   },
   {
    "step": 4,
    "agent": "vision",
-   "reason": "The plan was already fixed, the two changed objects were rebuilt and all 30 numeric checks pass, but nothing has visually verified this version; the change request is about placement and proportions, which only a rendered view can confirm.",
-   "instruction": "Render the assembled scene and report: (1) is the floor lamp clearly on the opposite side of the sofa from its original left/-x side, still clear of the sofa, coffee table and base edges; (2) does the bookshelf read as taller than the other furniture with four distinct shelves that do not touch each other, the sofa or the floor; (3) any objects floating, intersecting, overhanging the 150 x 120 base, or missing. Flag anything that looks wrong as a problem.",
-   "result": "Looked at vision_1.png. Saw {'base': 1, 'sofa': 1, 'bookshelf': 1, 'coffee_table': 1, 'floor_lamp': 1}. No issues. Ignored 2 remark(s) about things that code has already settled.",
-   "seconds": 30.49
+   "reason": "All 30 numeric checks pass and nothing is waiting to build, but this version has never been looked at: the lamp was relocated across the room and the bookshelf grew taller, changes that can read wrong even when measurements are valid (lamp tucked against or behind the sofa, near-collision with the coffee table, bookshelf proportions/shelf spacing off). Visual confirmation is needed before ending the run.",
+   "instruction": "Render and inspect the edited scene. Confirm: (1) the floor lamp is clearly on the side of the sofa opposite its original position and stands freely beside it, not intersecting or crowding the sofa or the 6 mm gap to the coffee table; (2) all five objects sit fully on the 150 x 120 base and remain separated - sofa, coffee table, lamp, bookshelf none touching; (3) the bookshelf now reads visibly taller than before with exactly four distinct, evenly spaced shelves rather than merged or clipped slabs. Report any object that looks misplaced, floating, sunken into the base, or colliding as a concrete open problem.",
+   "result": "Looked at vision_1.png. Saw {'sofa': 1, 'coffee_table': 1, 'floor_lamp': 1, 'bookshelf': 1}. 1 issue(s): lamp is on the left side of the sofa, but should be on the right side after the requested change Ignored 1 remark(s) about things that code has already settled.",
+   "seconds": 12.57
   },
   {
    "step": 5,
-   "agent": "finish",
-   "reason": "The requested edits (lamp moved to the other side of the sofa, bookshelf 10 mm taller) are already applied in the plan, both changed objects were rebuilt, all 30 checks pass, vision sees every expected object with no reported issues, nothing is waiting to be built and no problems are open. There is nothing left to do.",
-   "instruction": "",
-   "result": "REFUSED: the auditor has not compared the plan",
-   "seconds": 1.26
+   "agent": "fixer",
+   "reason": "There is exactly one open problem and it is a placement fault in the plan's floor_lamp entry, not a build or defect issue; the previous edit put the lamp on the left while the change request calls for the opposite side, so the plan entry must be flipped before anything is rebuilt. Nothing is waiting to be built and all checks pass, so builder/checker/vision would be wasted turns until the plan is corrected.",
+   "instruction": "Change only the floor_lamp entry: mirror its position to the opposite side of the sofa from where it now stands (currently left at x=-63, so move it to the right-hand side of the sofa, mirroring the current offset about the sofa's centre line). Keep it fully inside the 150 x 120 mm base, standing on the base, and keep clear gaps to the sofa and coffee_table so no two objects touch. Do not touch base, sofa, coffee_table, and do not change the bookshelf again - it is already 60 mm tall with four separate shelves. Make the side change unambiguous by recording the intended side explicitly in the entry's notes so the next vision pass can confirm it.",
+   "result": "Mirrored the floor_lamp about the sofa's centre line (x = -42), moving it from x = -63 to x = -21 so it now stands on the RIGHT-hand side of the sofa (offset +21 from the sofa centre, y kept at -14, 6 mm clear of the coffee_table and well inside the 150 x 120 base); base, sofa, coffee_table and the already-60 mm-tall bookshelf were left untouched. (changed: floor_lamp; dismissed 0)",
+   "seconds": 11.96
   },
   {
    "step": 6,
-   "agent": "auditor",
-   "reason": "finish was refused solely because the plan has not been compared with the original prompt in this version; the plan is built and all checks pass, so the only blocking step left is the audit.",
-   "instruction": "Compare each plan entry (base 150x120 mm, sofa, coffee_table, floor_lamp, bookshelf with four non-touching shelves) against the original request plus the new change: confirm the lamp sits on the opposite side of the sofa from its previous position, that the bookshelf height reflects the +10 mm increase, that nothing overlaps or touches where it shouldn't, and list any requirement still missing.",
-   "result": "Everything in the prompt is in the plan.",
-   "seconds": 8.13
+   "agent": "builder",
+   "reason": "The fixer just rewrote the floor_lamp plan entry (mirrored to x=-21), so the previously built lamp file is stale and 'waiting to be built: floor_lamp' still applies; nothing else can be verified until the new lamp exists.",
+   "instruction": "Build only the floor_lamp from its current plan entry (base-stand beside the sofa at x=-21, y=-14, standing on the 150 x 120 base and not intersecting sofa, coffee_table or bookshelf). Leave base, sofa, coffee_table and the already-rebuilt 60 mm bookshelf untouched.",
+   "result": "Built floor_lamp; 4 object(s) left untouched.",
+   "seconds": 1.49
   },
   {
    "step": 7,
+   "agent": "checker",
+   "reason": "The floor_lamp was just rebuilt after the fixer moved it, so the current files have no verification yet; the checker must measure them (shelf count/spacing, bookshelf height, lamp position relative to the sofa, base containment) and join everything into scene.stl before anything else can be judged.",
+   "instruction": "Measure all five objects on the current files: confirm base is 150 x 120, bookshelf is 60 mm tall with four shelves that do not touch each other or any other object, floor_lamp stands on the opposite side of the sofa from its original position with no overlap with sofa or coffee_table and fully inside the base; then join every object into scene.stl.",
+   "result": "30 of 30 checks passed.",
+   "seconds": 7.73
+  },
+  {
+   "step": 8,
+   "agent": "vision",
+   "reason": "The plan was edited twice, the lamp rebuilt and all code checks pass, but no one has looked at a rendering of this version yet - the earlier vision pass still saw the lamp on the old side, so the visual result of the mirror move and the taller bookshelf is unverified.",
+   "instruction": "Inspect the current render (and any views that show the sofa area clearly) and confirm two things: (1) the floor lamp now stands on the opposite side of the sofa from where it originally was (right-hand side of the sofa in the current view), fully clear of the sofa and coffee table and inside the 150 x 120 base; (2) the bookshelf reads as visibly taller than its original 50 mm height while still showing four separate, non-touching shelves. Also note any obvious overlap, floating part, or missing furniture.",
+   "result": "Looked at vision_2.png. Saw {'sofa': 1, 'coffee_table': 1, 'floor_lamp': 1, 'bookshelf': 1}. No issues. Ignored 2 remark(s) about things that code has already settled.",
+   "seconds": 17.06
+  },
+  {
+   "step": 9,
+   "agent": "auditor",
+   "reason": "The requested edits are built, all 30 checks pass and the last render shows no issues, but the auditor has never run for this plan; before finishing I must confirm the scene still satisfies every line of the original prompt (150 x 120 base, sofa, coffee table, floor lamp, bookshelf with four non-touching shelves) plus the two changes.",
+   "instruction": "Re-read the full prompt and the current plan, and check each required element and constraint against the built files: base size 150 x 120 mm with everything inside it; a sofa, a coffee table and a floor lamp present as separate objects; bookshelf exactly 60 mm tall (original +10 mm) with four shelves that neither touch each other nor anything else; no overlaps with the sofa or coffee table after the lamp was mirrored to its right-hand side; nothing dropped or duplicated by the edit.",
+   "result": "the edit is not right yet: Move the lamp to the other side of the sofa (Lamp centre x 55.0 -> -21.0 (\u0394-76), y 15.0 -> -14.0 (\u0394-29). Before it was in front of and to the right of the sofa; now it is in front of and towards the right end of the sofa \u2014 i.e. still on the right side, so the side never flipped.)",
+   "seconds": 6.63
+  },
+  {
+   "step": 10,
+   "agent": "fixer",
+   "reason": "Checks and vision are clean, but the auditor has an open problem on the plan entry for floor_lamp: the mirror was applied to the wrong baseline (it moved from the wrong side / never flipped), so the plan text, not the geometry pipeline, needs correcting before a rebuild.",
+   "instruction": "Correct only the floor_lamp entry. Read the actual sofa centreline and the lamp's CURRENT built position, then place the lamp at the mirrored x so it lies on the side of the sofa opposite the one it originally occupied (left of the sofa centre if it started right, and vice versa) \u2014 state the numeric target x/y explicitly, e.g. x = 2*sofa_centre_x - lamp_current_x, keeping the y offset from the sofa face the same as now. Keep it inside the 150 x 120 base, keep clearances so it touches neither sofa, coffee_table nor bookshelf, and leave base, sofa, coffee_table and the already-tallened bookshelf entries untouched.",
+   "result": "Moved only the floor_lamp to the mirrored x of its pre-edit side of the sofa (x = 2*(-42) - (-21) = -63, y kept at -14), leaving base, sofa, coffee_table and the 60 mm-tall bookshelf untouched. (changed: floor_lamp; dismissed 0)",
+   "seconds": 11.6
+  },
+  {
+   "step": 11,
+   "agent": "builder",
+   "reason": "The fixer just rewrote the floor_lamp entry, so that object is queued for a rebuild and its file no longer matches the plan; nothing else is pending or defective.",
+   "instruction": "Build only floor_lamp from its updated plan entry: place it at the mirrored position on the opposite side of the sofa (x = -63, y = -14) at the same height/shade dimensions, standing on the base, clear of the sofa, coffee_table and bookshelf, and inside the 150 x 120 mm base. Leave base, sofa, coffee_table and bookshelf untouched.",
+   "result": "Built floor_lamp; 4 object(s) left untouched.",
+   "seconds": 5.33
+  },
+  {
+   "step": 12,
+   "agent": "checker",
+   "reason": "The builder has just rebuilt the moved floor_lamp, and no checks have been run on the current files yet; measurements must confirm the lamp is now on the opposite side of the sofa, the bookshelf height, and that the shelves are still non-touching, plus join the objects into scene.stl.",
+   "instruction": "Measure the current files: verify floor_lamp is mirrored to the opposite side of the sofa (its x should be the reflection of its original side about the sofa centre, inside the 150 x 120 base with clearance from sofa/coffee_table), confirm bookshelf total height reflects the +10 mm change from the plan, confirm the four shelves are separate (no touching parts), then join everything into scene.stl and report pass/fail per check.",
+   "result": "30 of 30 checks passed.",
+   "seconds": 8.21
+  },
+  {
+   "step": 13,
+   "agent": "auditor",
+   "reason": "The lamp was moved again after the auditor flagged the first attempt, the checker passes all 30 checks, and nothing is waiting to be built \u2014 but the auditor has not reviewed this version, and the last audit found a real semantic miss (the side never flipped). We must confirm both halves of the request (lamp on the opposite side of the sofa AND bookshelf +10 mm taller) are actually reflected before any vision pass or finish.",
+   "instruction": "Re-audit the current plan against the original prompt plus the change request. Two things to settle explicitly: (1) the floor_lamp must now sit on the opposite side of the sofa from where it started (report the pre-edit lamp x, current lamp x, and the sofa centre so the flip is unambiguous), and (2) the bookshelf must be 10 mm taller than its pre-edit height \u2014 note the fixer entries kept calling it 'the already-60 mm-tall bookshelf', so state its pre-edit height, current height, and whether the +10 mm was ever applied. List any part of the request still unmet as a concrete problem; if both are satisfied, report the change as fully addressed.",
+   "result": "Everything in the prompt is in the plan.",
+   "seconds": 7.51
+  },
+  {
+   "step": 14,
+   "agent": "vision",
+   "reason": "The requested edits are built, checks pass, the auditor finds nothing missing and there are no open problems, but vision has not looked at this version yet - the change (lamp side flipped, bookshelf taller) must be confirmed visually before finishing.",
+   "instruction": "Render the current scene and confirm two things: (1) the floor lamp now stands on the side of the sofa opposite to its original right-hand position, clear of the sofa and coffee table; (2) the bookshelf reads as visibly taller than before while still having four distinct shelves, each not touching another or the base/other objects. Also flag anything else that looks misplaced, floating, sunk into the base, or overhanging the 150 x 120 mm plate.",
+   "result": "Looked at vision_3.png. Saw {'sofa': 1, 'coffee_table': 1, 'floor_lamp': 1, 'bookshelf': 1}. No issues. Ignored 2 remark(s) about things that code has already settled.",
+   "seconds": 7.48
+  },
+  {
+   "step": 15,
    "agent": "finish",
-   "reason": "The requested edit is fully applied and verified: the fixer moved the floor lamp to the other side of the sofa and raised the bookshelf 10 mm (50 -> 60), the builder rebuilt exactly those two objects, the checker reports 30 of 30 checks passing (so the shelves are still four and none touch), vision saw all five expected objects with no issues, and the auditor has now confirmed the plan still matches the prompt. There are no custom shapes pending, nothing waiting to be built, and no open problems, so the run is complete.",
+   "reason": "The scene is complete and consistent: all objects are built, all 30 checks pass, the auditor confirms the plan matches the prompt (lamp now mirrored to the opposite side of the sofa, bookshelf at its new taller height), and vision found no visual problems. No open problems remain, so the run is done.",
    "instruction": "",
    "result": "The run is complete.",
-   "seconds": 1.87
+   "seconds": 5.84
   }
  ],
  "best": {
   "failed": 0,
   "issues": [],
-  "step": 2,
+  "step": 11,
   "plan": {
    "objects": [
     {
@@ -611,8 +675,8 @@
      "holes": null,
      "rests_on": "base",
      "inside": false,
-     "x": -62,
-     "y": -25,
+     "x": -63,
+     "y": -14,
      "turn": 0
     }
    ],
@@ -621,7 +685,7 @@
     "No sizes were given, so sensible ones were chosen: sofa 60 x 25 x 30, bookshelf 40 wide with four shelves, coffee table 35 x 20 x 15, lamp 16 dia and 45 tall.",
     "Sofa sits at the back left facing the viewer, bookshelf at the back right, coffee table in front of the sofa, lamp at the front right.",
     "Every object keeps more than 5 mm clear of the others and stays inside the base edges.",
-    "EDIT: The floor lamp now stands on the left (-x) side of the sofa, pulled forward to stay clear of the sofa and coffee table and fully on the base, and the bookshelf was made 10 mm taller (50 -> 60) with its four shelves unchanged."
+    "EDIT: Moved the floor lamp from the sofa's right side (x=55) to the opposite, left-front side at x=-63, y=-14 (clear of the sofa, coffee table by 6 mm and inside the base), and raised the bookshelf from 50 mm to 60 mm with its four shelves still separate."
    ]
   },
   "results": [
