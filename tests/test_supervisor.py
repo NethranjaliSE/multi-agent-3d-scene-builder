@@ -358,3 +358,14 @@ def test_repairs_after_the_last_look_are_reported(tmp_path, monkeypatch):
     issue = [{"object": "cat", "problem": "the cat faces the wall"}]
     _, report = go(Team("p2", looks=[issue], fixes=[{"change": [{"name": "cat", "set": {"x": 25}}]}]), tmp_path)
     assert report["repaired_but_not_seen_again"][0]["problem"] == "the cat faces the wall"
+
+
+def test_positions_are_given_in_words_from_the_viewers_side():
+    """Smaller y is nearer to the viewer, so it must read as "in front of"."""
+    from agents import places
+    from checks import to_trimesh
+    from planner import review
+    words = places({n: to_trimesh(s) for n, s in review(plan("p5"))[1].items()})
+    assert "mushroom_0 is in front of rabbit" in words and "behind mushroom_0" in words.split("rabbit is")[1].split(";")[0]
+    assert "log is" in words and "to the right of rabbit" in words and "base" not in words
+    assert "mug is on top of table" in places({n: to_trimesh(s) for n, s in review(plan("p2"))[1].items()})

@@ -9,6 +9,8 @@ import json
 import re
 from pathlib import Path
 
+import numpy as np
+
 import config
 import faults
 import sandbox
@@ -229,8 +231,8 @@ of the scene, and objects "in front" are nearer to you. Colours only tell object
 Where things stand, measured by code: {places}
 {settled}
 Code has already checked sizes, gaps, overlaps and wall thickness, so do not judge those.
-In views from an angle, things can hide each other. Judge left, right, beside and in front only
-from the top view and the measured positions.
+In views from an angle, things can hide each other. The measured positions are always right: never
+report a left, right, behind or in front that contradicts them. "Beside" allows a gap.
 Shapes are simple and stylised on purpose. Report only clear mistakes a person would notice:
 - something the person asked for is missing, or the count is wrong
 - an object cannot be recognised as what it should be
@@ -281,9 +283,34 @@ def about_the_edit(issue):
 
 
 def places(meshes):
-    """Footprints in words, so the model need not guess positions from a picture."""
-    return "; ".join(f"{n} covers x {m.bounds[0][0]:.0f} to {m.bounds[1][0]:.0f} (left to right) and "
-                     f"y {m.bounds[0][1]:.0f} to {m.bounds[1][1]:.0f} (front to back)" for n, m in meshes.items())
+    """Where things stand, in words. Bare coordinates do not work: in a real run the vision
+    model took a smaller y for "behind" and asked to move correct mushrooms again and again."""
+    names = [n for n in meshes]
+    whole = max(names, key=lambda n: np.prod(meshes[n].extents[:2]))  # the base touches everything
+    out = []
+    for a in names:
+        (ax0, ay0, az0), (ax1, ay1, _) = meshes[a].bounds
+        text = []
+        for b in names:
+            if a == b or whole in (a, b):
+                continue
+            (bx0, by0, _), (bx1, by1, bz1) = meshes[b].bounds
+            words = []
+            if ay1 <= by0:
+                words.append("in front of")
+            elif ay0 >= by1:
+                words.append("behind")
+            if ax1 <= bx0:
+                words.append("to the left of")
+            elif ax0 >= bx1:
+                words.append("to the right of")
+            if not words and abs(az0 - bz1) < 0.5:
+                words.append("on top of")
+            if words:
+                text.append(f"{' and '.join(words)} {b}")
+        if text:
+            out.append(f"{a} is " + ", ".join(text))
+    return "; ".join(out) or "nothing stands side by side here"
 
 
 def about_settled_size(issue, settled):

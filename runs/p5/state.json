@@ -10,31 +10,19 @@
     "shape": "block",
     "args": {
      "width": 90,
-     "depth": 60,
+     "depth": 50,
      "height": 3
     },
-    "size": null,
+    "size": [
+     90,
+     50,
+     null
+    ],
     "holes": null,
     "rests_on": null,
     "inside": false,
     "x": 0,
-    "y": 0,
-    "turn": 0
-   },
-   {
-    "name": "log",
-    "shape": "hollow_log",
-    "args": {
-     "length": 40,
-     "diameter": 16,
-     "wall": 3
-    },
-    "size": null,
-    "holes": 1,
-    "rests_on": "base",
-    "inside": false,
-    "x": -20,
-    "y": 12,
+    "y": 1,
     "turn": 0
    },
    {
@@ -43,13 +31,29 @@
     "args": {
      "width": 30,
      "depth": 15,
-     "height": 28
+     "height": 26
     },
     "size": null,
     "holes": null,
     "rests_on": "base",
     "inside": false,
-    "x": 16.5,
+    "x": -27,
+    "y": 12,
+    "turn": 0
+   },
+   {
+    "name": "log",
+    "shape": "hollow_log",
+    "args": {
+     "length": 45,
+     "diameter": 12,
+     "wall": 3
+    },
+    "size": null,
+    "holes": 1,
+    "rests_on": "base",
+    "inside": false,
+    "x": 17,
     "y": 12,
     "turn": 0
    },
@@ -64,8 +68,8 @@
     "holes": null,
     "rests_on": "base",
     "inside": false,
-    "x": 8.5,
-    "y": 0.5,
+    "x": -20,
+    "y": -12,
     "turn": 0
    },
    {
@@ -73,45 +77,47 @@
     "shape": "mushroom",
     "args": {
      "diameter": 7,
-     "height": 11
+     "height": 9
     },
     "size": null,
     "holes": null,
     "rests_on": "base",
     "inside": false,
-    "x": 17,
-    "y": 0.5,
+    "x": 0,
+    "y": -13,
     "turn": 0
    },
    {
     "name": "mushroom_3",
     "shape": "mushroom",
     "args": {
-     "diameter": 7,
-     "height": 10
+     "diameter": 9,
+     "height": 15
     },
     "size": null,
     "holes": null,
     "rests_on": "base",
     "inside": false,
-    "x": 25.5,
-    "y": 0.5,
+    "x": 20,
+    "y": -11,
     "turn": 0
    }
   ],
   "notes": [
-   "The prompt gives no sizes or a base, so a 90 x 60 x 3 mm base was added and sensible sizes chosen: log 40 long and 16 diameter with 3 mm wall, rabbit 30 x 15 x 28, mushrooms 12/16, 10/13 and 8/11 mm.",
-   "The log lies along x at the back, the rabbit stands beside it with about 7 mm of clear space, and the three mushrooms stand in a row in front.",
-   "The hollow log is open at both ends, so it counts as one hole."
+   "The prompt names no base, so a 90 x 50 x 3 mm base was added to carry every object.",
+   "No sizes were given, so the rabbit is 30 x 15 x 26 mm and the log is 45 mm long with a 12 mm diameter and 3 mm walls.",
+   "The log lies along x, open at both ends, which counts as 1 through-hole.",
+   "Rabbit sits at the left of the log with about 6 mm of clear space between them.",
+   "The three mushrooms stand in front of the pair (smaller y) at differing heights, each over 12 mm apart."
   ]
  },
  "built": {
-  "base": "8cd7e62ce2b293e12d65c7aea05305f70aeb86e2",
-  "log": "c73788b6ec1cbf7ce4c4231c7bb8966f636d7659",
-  "rabbit": "05a278db05204a85e40bea4498d6d9122b71a2ab",
-  "mushroom_1": "a48b96f5ce606912d848f694a21e1bd6c5e80606",
-  "mushroom_2": "2ac049f368d9ca8faeddea7efd907d0a004c96e1",
-  "mushroom_3": "1a038941706e5d8421531d4196d199588aaf7f1c"
+  "base": "b02c5aeb34c7bd2513ea08a8ae2062269747b2ba",
+  "rabbit": "42d3c221abf016ae1316b944202e2177efb5a24b",
+  "log": "f5807f0094a852c351c5f7e7df96ca1c39db943d",
+  "mushroom_1": "ce6c586eca4f4046f6d19ac541c3b994ce8e5e76",
+  "mushroom_2": "4187ed24e050d3dfba29b0c683d43e4d9f1843d6",
+  "mushroom_3": "7a489d440549bd75e8dd9c48077fc5ce9f36d7c9"
  },
  "results": [
   {
@@ -121,9 +127,27 @@
    "measured": {
     "watertight": true,
     "consistent": true,
-    "volume": 16200.0
+    "volume": 13500.0
    },
    "limit": "watertight, consistent, volume > 0"
+  },
+  {
+   "check": "size",
+   "target": "base",
+   "passed": true,
+   "measured": [
+    90.0,
+    50.0,
+    3.0
+   ],
+   "limit": {
+    "expected": [
+     90,
+     50,
+     null
+    ],
+    "tolerance": "0.5 mm"
+   }
   },
   {
    "check": "printable_wall",
@@ -134,12 +158,30 @@
   },
   {
    "check": "closed_mesh",
+   "target": "rabbit",
+   "passed": true,
+   "measured": {
+    "watertight": true,
+    "consistent": true,
+    "volume": 2843.254
+   },
+   "limit": "watertight, consistent, volume > 0"
+  },
+  {
+   "check": "contact",
+   "target": "rabbit on base",
+   "passed": true,
+   "measured": 0.0,
+   "limit": 0.1
+  },
+  {
+   "check": "closed_mesh",
    "target": "log",
    "passed": true,
    "measured": {
     "watertight": true,
     "consistent": true,
-    "volume": 4796.452
+    "volume": 3683.89
    },
    "limit": "watertight, consistent, volume > 0"
   },
@@ -153,24 +195,6 @@
   {
    "check": "contact",
    "target": "log on base",
-   "passed": true,
-   "measured": 0.0,
-   "limit": 0.1
-  },
-  {
-   "check": "closed_mesh",
-   "target": "rabbit",
-   "passed": true,
-   "measured": {
-    "watertight": true,
-    "consistent": true,
-    "volume": 3061.965
-   },
-   "limit": "watertight, consistent, volume > 0"
-  },
-  {
-   "check": "contact",
-   "target": "rabbit on base",
    "passed": true,
    "measured": 0.0,
    "limit": 0.1
@@ -200,7 +224,7 @@
    "measured": {
     "watertight": true,
     "consistent": true,
-    "volume": 147.276
+    "volume": 120.605
    },
    "limit": "watertight, consistent, volume > 0"
   },
@@ -218,7 +242,7 @@
    "measured": {
     "watertight": true,
     "consistent": true,
-    "volume": 133.941
+    "volume": 331.624
    },
    "limit": "watertight, consistent, volume > 0"
   },
@@ -231,14 +255,14 @@
   },
   {
    "check": "overlap",
-   "target": "base / log",
+   "target": "base / rabbit",
    "passed": true,
    "measured": 0.1,
    "limit": 0.3
   },
   {
    "check": "overlap",
-   "target": "base / rabbit",
+   "target": "base / log",
    "passed": true,
    "measured": 0.1,
    "limit": 0.3
@@ -266,28 +290,7 @@
   },
   {
    "check": "overlap",
-   "target": "log / rabbit",
-   "passed": true,
-   "measured": 0.0,
-   "limit": 0.3
-  },
-  {
-   "check": "overlap",
-   "target": "log / mushroom_1",
-   "passed": true,
-   "measured": 0.0,
-   "limit": 0.3
-  },
-  {
-   "check": "overlap",
-   "target": "log / mushroom_2",
-   "passed": true,
-   "measured": 0.0,
-   "limit": 0.3
-  },
-  {
-   "check": "overlap",
-   "target": "log / mushroom_3",
+   "target": "rabbit / log",
    "passed": true,
    "measured": 0.0,
    "limit": 0.3
@@ -309,6 +312,27 @@
   {
    "check": "overlap",
    "target": "rabbit / mushroom_3",
+   "passed": true,
+   "measured": 0.0,
+   "limit": 0.3
+  },
+  {
+   "check": "overlap",
+   "target": "log / mushroom_1",
+   "passed": true,
+   "measured": 0.0,
+   "limit": 0.3
+  },
+  {
+   "check": "overlap",
+   "target": "log / mushroom_2",
+   "passed": true,
+   "measured": 0.0,
+   "limit": 0.3
+  },
+  {
+   "check": "overlap",
+   "target": "log / mushroom_3",
    "passed": true,
    "measured": 0.0,
    "limit": 0.3
@@ -341,7 +365,7 @@
    "measured": {
     "watertight": true,
     "consistent": true,
-    "volume": 24510.921
+    "volume": 20650.952
    },
    "limit": "watertight, consistent, volume > 0"
   },
@@ -358,8 +382,8 @@
    "passed": true,
    "measured": [
     90.0,
-    60.0,
-    30.9
+    50.0,
+    28.9
    ],
    "limit": 200.0
   },
@@ -383,169 +407,73 @@
  "checked": true,
  "seen": true,
  "audited": true,
- "looks": 4,
+ "looks": 1,
  "weak": {},
  "retries": {},
- "checks_run": 4,
+ "checks_run": 1,
  "edit": null,
  "original": null,
  "second_opinions": 0,
  "not_rechecked": [],
  "setup": "full",
- "step": 18,
+ "step": 6,
  "errors_in_a_row": 0,
  "refused_in_a_row": 0,
- "rounds": 3,
+ "rounds": 0,
  "history": [
   {
    "step": 1,
    "agent": "planner",
-   "reason": "There is no plan yet, so the run must start with one; nothing else can be built or checked until entries exist.",
-   "instruction": "Break the prompt into discrete objects: a rabbit body/head/ears/legs/tail beside a hollow log (with an actual open cavity, not just a surface dent), and three separate mushrooms in front of them. Specify approximate sizes and clear spatial relations (rabbit beside log, mushrooms in front of both, all resting on a common ground plane) so downstream agents can place them consistently.",
-   "result": "Planned objects: base, log, rabbit, mushroom_1, mushroom_2, mushroom_3. Layout is valid.",
-   "seconds": 10.21
+   "reason": "There is no plan yet and nothing has happened; every later agent depends on a plan existing, so a complete new plan must be written from the prompt before anything can be modelled or built.",
+   "instruction": "Turn the prompt into a full plan covering: (1) a rabbit mesh with recognizable body parts (torso, head, ears, legs, tail), (2) a hollow log defined as a cylindrical shell that is genuinely open/empty at both ends rather than a solid cylinder, (3) three separate mushroom meshes (cap + stem) positioned in front of the rabbit and log, and (4) layout/placement entries so the rabbit sits beside the log and all mushrooms are clearly in front of them. Include scale relations so the mushrooms read as small relative to the rabbit and log.",
+   "result": "Planned objects: base, rabbit, log, mushroom_1, mushroom_2, mushroom_3. Layout is valid.",
+   "seconds": 6.16
   },
   {
    "step": 2,
    "agent": "builder",
-   "reason": "A complete plan exists and all six planned objects are waiting to be built, so the scene cannot be checked or reviewed until geometry is produced.",
-   "instruction": "Build the planned base, hollow log, rabbit, and three mushrooms as specified by the plan.",
-   "result": "Built base, log, rabbit, mushroom_1, mushroom_2, mushroom_3; 0 object(s) left untouched.",
-   "seconds": 2.53
+   "reason": "A valid plan exists with six objects pending, no custom shapes need writing or repair, and the builder is free - building is the only step that advances the scene.",
+   "instruction": "Build all six waiting objects (base, rabbit, log, mushroom_1..3) exactly as the plan specifies: keep the rabbit proportions readable (long ears, rounded body), make the log clearly hollow (open bore along its axis, hollow ends visible), and place the three mushrooms clustered in front of both rabbit and log at mushroom scale, all resting on the base.",
+   "result": "Built base, rabbit, log, mushroom_1, mushroom_2, mushroom_3; 0 object(s) left untouched.",
+   "seconds": 2.42
   },
   {
    "step": 3,
    "agent": "checker",
-   "reason": "All six planned objects are built and nothing is waiting, but no measurements exist for the current files; measuring and joining into scene.stl is the prerequisite for any vision review or audit to act on.",
-   "instruction": "Measure each built object (base, log, rabbit, mushroom_1/2/3) for validity and correct proportions: confirm the log is genuinely hollow (inner cavity with real wall thickness and open ends), the rabbit has ears/legs/tail with sensible body proportions and is not intersecting the log, the three mushrooms are similar-sized and distinct, and the base is flat and large enough to support all of them. Then verify the layout relationships from the prompt - rabbit beside the log (not on top, not overlapping), and all three mushrooms in front of the pair - and export the combined scene to scene.stl. Report any degenerate, non-manifold or misplaced geometry as problems.",
-   "result": "33 of 33 checks passed.",
-   "seconds": 3.4
+   "reason": "All planned shapes are already written and every object has been built, so nothing is waiting for the builder or modeller; the current files have never been measured or joined, so the pipeline must quantify geometry before any visual audit can be judged against real numbers.",
+   "instruction": "Measure each built file and join them into scene.stl. Report per-object bounding box, volume and center, plus: (1) that base is a single flat slab sitting at z=0 and that rabbit, log and all three mushrooms rest on it without intersecting it; (2) that the log is genuinely hollow - open ends, measurable wall thickness, interior cavity volume greater than zero; (3) that there are exactly three mushroom solids, distinct from each other and from the log/rabbit; (4) that all mushrooms lie in front of both the rabbit and the log along the viewing axis, not behind or overlapping them; (5) that no two objects interpenetrate except where intentional contact with the base occurs. Flag any dimension that looks degenerate, zero-thickness, inverted or out of scale relative to the rabbit.",
+   "result": "34 of 34 checks passed.",
+   "seconds": 4.68
   },
   {
    "step": 4,
    "agent": "vision",
-   "reason": "All parts are built and every automated check passes, but nobody has looked at the scene yet. The plan already names every object the prompt asks for, so the real risk is visual/geometric: is the log actually hollow, is the rabbit beside it, are the three mushrooms in front. Renders are the only way to see that, and no open problems exist yet for the fixer to act on.",
-   "instruction": "Render the full scene plus close-ups and inspect: (1) the log must read as hollow - visible open cavity/through-hole, not just a solid cylinder; (2) the rabbit must sit beside the log, upright and recognisable as a rabbit (ears, body, legs), touching or clearly adjacent to it and not intersecting it badly; (3) exactly three mushrooms must exist and be positioned in front of the rabbit and log, not behind, not overlapping each other; (4) all objects rest on the base with no floating or sunken parts and no stray geometry. Report each issue as a concrete, per-object problem naming the object id from the plan.",
-   "result": "Looked at vision_1.png. Saw {'rabbit': 1, 'hollow log': 1, 'mushroom': 3}. 3 issue(s): is not in front of the rabbit and log; it is positioned behind them in y (y -20 to -8 vs rabbit/log y 4 to 20), which contradicts 'in front of them'; is not in front of the rabbit and log; it is positioned behind them in y (y -19 to -9 vs rabbit/log y 4 to 20), which contradicts 'in front of them'; is not in front of the rabbit and log; it is positioned behind them in y (y -18 to -10 vs rabbit/log y 4 to 20), which contradicts 'in front of them'",
-   "seconds": 29.23
+   "reason": "Everything is built and geometry checks pass, but nothing has visually inspected this version yet; only vision can catch appearance problems the numeric checks miss (rabbit not reading as a rabbit, log hollow not visible, mushrooms not actually in front).",
+   "instruction": "Render the scene and judge it against the request: (1) is the rabbit clearly recognisable as a rabbit (body, head, ears, legs, tail) and sitting upright on the base; (2) does the log look like a log lying on its side with a visible hollow/opening; (3) is the rabbit beside the log rather than inside or on top of it; (4) are exactly three separate mushrooms present, in front of the rabbit and log from the viewpoint, and noticeably smaller than both; (5) any interpenetration, floating parts, or parts hanging off the base. Report each defect as a concrete, plan-entry-level problem (e.g. 'log hollow not visible from front'), or state clearly that no problems are open.",
+   "result": "Looked at vision_1.png. Saw {'rabbit': 1, 'log': 1, 'mushroom': 3}. No issues.",
+   "seconds": 15.11
   },
   {
    "step": 5,
-   "agent": "fixer",
-   "reason": "All shapes are built and every check passes, but three vision problems are open: the mushrooms sit at y -20..-8 while the rabbit and log sit at y 4..20, so they are behind instead of in front. This is a placement error in the plan entries, so only the plan entries for the three mushrooms need changing before a rebuild; no new plan, no new geometry code, and the auditor can run after this is corrected.",
-   "instruction": "Edit only the mushroom_1, mushroom_2, mushroom_3 entries: place all three clearly in front of the rabbit and log along the viewing/front axis, i.e. their y range must be entirely greater than the rabbit/log y range (start around y 22-24 and stay in front), keep them fully on top of the base, keep them close together in a small cluster spread across x so they read as three distinct mushrooms beside each other, and keep their size small relative to the log. Do not touch the base, log or rabbit entries.",
-   "result": "All three mushrooms were pushed a little further forward to y=25.5 (y ranges 21.5-29.5, 22-29, 22-29), which clears the log and rabbit by at least 1.5 mm while staying inside the base, and mushroom_1 and mushroom_2 were slightly shrunk so the cluster fits with clear gaps between them. (changed: mushroom_1, mushroom_2, mushroom_3; dismissed 0)",
-   "seconds": 13.77
+   "agent": "auditor",
+   "reason": "Everything is built, all 34 checks pass, vision found no visual defects and no problems are open - but the plan has never been audited against the original prompt. This is the last unverified dimension (coverage/completeness), and it must be settled before finish can be used.",
+   "instruction": "Compare plan entries (base, rabbit, log, mushroom_1..3) against the request 'A rabbit beside a hollow log, with three mushrooms in front of them'. Confirm each named item exists exactly once with the right count (one rabbit, one log, three mushrooms). Then verify the two relational/detail claims the geometry checks and render cannot prove by themselves: (a) the log is actually HOLLOW - an open cavity/tunnel through or into the log body, not merely a solid cylinder or a shallow surface groove; (b) the rabbits sits BESIDE the log (adjacent, same ground level, not inside or far away) and the three mushrooms are IN FRONT of the pair (toward the viewer, on the base, not behind or floating). Report any missing, extra, misplaced or non-hollow element as an open problem tied to the specific plan entry; if everything is genuinely satisfied, report nothing missing.",
+   "result": "Everything in the prompt is in the plan.",
+   "seconds": 3.53
   },
   {
    "step": 6,
-   "agent": "builder",
-   "reason": "The fixer changed mushroom_1..3 in the plan, so those entries are stale and are listed as waiting to be built; nothing else needs attention and there are no shape defects or open problems blocking a rebuild.",
-   "instruction": "Rebuild only mushroom_1, mushroom_2 and mushroom_3 from their updated plan entries (moved forward to y=25.5 with slightly reduced sizes), leaving base, log and rabbit untouched.",
-   "result": "Built mushroom_1, mushroom_2, mushroom_3; 3 object(s) left untouched.",
-   "seconds": 1.51
-  },
-  {
-   "step": 7,
-   "agent": "checker",
-   "reason": "The fixer changed the three mushroom placements and the builder just rebuilt them, so the files on disk are newer than the last check. Measurements and the scene.stl join must be re-run before vision can judge the new layout.",
-   "instruction": "Measure all six objects and join them into scene.stl. Confirm the mushroom y-ranges are now fully forward of the rabbit and log (no overlap in y), that all objects still sit on the base and stay within its footprint, that gaps between mushroom_1/2/3 are positive, and that the hollow log actually has a through/cavity opening. Report any failed check with the numbers involved.",
-   "result": "33 of 33 checks passed.",
-   "seconds": 2.88
-  },
-  {
-   "step": 8,
-   "agent": "vision",
-   "reason": "The three mushrooms were rebuilt by the fixer, but vision has not been run on this new version, so it is unverified whether the 'in front of them' issue is actually resolved; vision is free and its render report is needed before any close-out.",
-   "instruction": "Render and inspect the current scene: confirm all three mushrooms now sit in front of (larger y than) the rabbit and the hollow log, that they are clearly separate and not overlapping the log or rabbit, that the log still reads as hollow, and that everything stays within the base with no floating or intersecting parts.",
-   "result": "Looked at vision_2.png. Saw {'rabbit': 1, 'hollow log': 1, 'mushroom': 3}. 4 issue(s): is not in front of the rabbit and log; it is behind them in the top view (y 22-30 vs rabbit/log y 4-20), which contradicts 'in front of them'; is not in front of the rabbit and log; it is behind them in the top view (y 22-29 vs rabbit/log y 4-20), which contradicts 'in front of them'; is not in front of the rabbit and log; it is behind them in the top view (y 22-29 vs rabbit/log y 4-20), which contradicts 'in front of them'; is not beside the log; in the top view, the log ends at x=0 and the rabbit starts at x=7, leaving a gap, and they do not overlap in x or y ranges, so they are not adjacent as 'beside' implies",
-   "seconds": 14.96
-  },
-  {
-   "step": 9,
-   "agent": "fixer",
-   "reason": "All objects are built and geometric checks pass; the only open problems are semantic layout defects in existing plan entries (mushroom cluster placed behind rather than in front, and a gap between log and rabbit so they read as not 'beside'). Two blind pushes have failed, so the plan positions must be corrected deliberately, not re-planned or rebuilt from scratch.",
-   "instruction": "Edit only log, rabbit, mushroom_1..3 positions (no new objects). 1) Decide the front axis explicitly: the front is the side of the base the renders view from, and both previous placements (very low y and very high y) were read as 'behind', so the mushrooms must sit near the FRONT EDGE region of the base with a clear band between them and the rabbit/log, not pinned at an extreme. Put the whole mushroom cluster on one side, with its full y-range in front of BOTH the rabbit and the log, and with its x-span overlapping the combined x-span of rabbit+log so it reads as being in front of them together rather than off to one side. 2) Make the rabbit truly beside the log: close the current x gap (log ends ~x=0, rabbit starts ~x=7) so the two shapes touch or come within about 1 mm, while still staying fully inside the base and keeping their hollow/bell features intact. 3) Keep each mushroom separate from the others and from the rabbit/log by at least 1 mm, all three standing on the base, sizes unchanged from the last revision. 4) Report the final bounding boxes you wrote into the plan so the next vision pass can confirm the ordering.",
-   "result": "Set the rabbit to x=16.5 (x 1.0..31.5, y 4.5..19.5) leaving a 1 mm gap from the log that ends at x=0, and kept the three mushrooms at y=-11 in front of both (mushroom_1 x -21..-13, y -15..-7; mushroom_2 x -8.5..-1.5, y -14.5..-7.5; mushroom_3 x 3.5..10.5, y -14.5..-7.5), leaving an 11.5 mm clear band up to y=4.5. (changed: mushroom_1, mushroom_2, mushroom_3, rabbit; dismissed 0)",
-   "seconds": 11.46
-  },
-  {
-   "step": 10,
-   "agent": "builder",
-   "reason": "The fixer changed mushroom_1, mushroom_2, mushroom_3 and rabbit, so those four are queued and must be rebuilt before anything can be measured or viewed; planner/modeller/auditor work is not needed and finish is blocked by unbuilt entries and unverified fixes.",
-   "instruction": "Rebuild only the four queued objects (rabbit, mushroom_1, mushroom_2, mushroom_3) from their updated plan entries, leaving base and log untouched. Keep the mushrooms at y=-11 with their new x spans and the rabbit at x=16.5 so the 1 mm gap to the log and the clear band to the mushroom cluster are preserved; do not alter any other geometry.",
-   "result": "Built rabbit, mushroom_1, mushroom_2, mushroom_3; 2 object(s) left untouched.",
-   "seconds": 2.53
-  },
-  {
-   "step": 11,
-   "agent": "checker",
-   "reason": "The builder just produced new files for rabbit, mushroom_1, mushroom_2 and mushroom_3, and checks have not been run on the current files; the checker must measure them and join the scene into scene.stl before any visual or audit review can judge the fix.",
-   "instruction": "Measure all six objects on the current files (base, log, rabbit, mushroom_1, mushroom_2, mushroom_3) and join them into scene.stl. Verify the layout numerically: exactly three mushrooms present, all three sitting in front of both the rabbit and the log (clearly separated in y from the rabbit/log y range), no overlaps or unintended intersections between parts, all mushrooms fully resting on/attached to the base, and every object inside the base footprint. Report exact bounding boxes so the front/behind ordering can be confirmed.",
-   "result": "33 of 33 checks passed.",
-   "seconds": 3.06
-  },
-  {
-   "step": 12,
-   "agent": "vision",
-   "reason": "The layout was just rebuilt (steps 10-11) and vision has not inspected this new version; the 'in front' complaint has cycled twice with contradictory reports, so an independent look at the current render is needed before anything can be finished.",
-   "instruction": "Render the full scene top-down and perspective. First state your assumed viewing direction and what 'in front' means for those images, then apply that single convention consistently. Report only whether the three mushrooms visibly sit closer to the camera/viewer than the rabbit and the log, whether they are clear of each other and inside the base, whether the log reads as hollow, and whether the rabbit is recognizable. If the mushrooms are in the foreground by your stated convention, mark the placement resolved rather than flipping the sign.",
-   "result": "Looked at vision_3.png. Saw {'rabbit': 1, 'hollow log': 1, 'mushroom': 3}. 3 issue(s): placed too far left and too far forward; should be in front of log and rabbit, not sticking out left of log; placed too far forward and slightly left; should be centered in front of log and rabbit; placed too far forward and too far right; should be in front of log and rabbit, not sticking out right of rabbit",
-   "seconds": 16.65
-  },
-  {
-   "step": 13,
-   "agent": "fixer",
-   "reason": "Open problems are three vision complaints about mushroom placement only; the plan exists and the fixer is the agent that edits just those offending entries. The last two mushroom edits overshot in opposite directions (y=22-30 read as behind, y=-15..-7 read as far too forward), so a targeted re-position of mushroom_1..3 is needed before any rebuild.",
-   "instruction": "Only touch mushroom_1, mushroom_2, mushroom_3. Do not change rabbit, log or base again. Put the three mushrooms in one tight row that sits just in front of the log and rabbit: the front edge of the rabbit/log group is at y~4.5, so the mushrooms should occupy roughly y = -2..+4 (overlapping only slightly in front of that front edge), never y below -7 and never y above 8. Horizontally, keep the whole cluster inside the footprint of the log+rabbit (x about 1..31.5, centre ~16): place mushroom_1 near x 8-13, mushroom_2 near x 14-19, mushroom_3 near x 20-25, none wider than x=1 or x=31 and with small gaps between them. Keep the existing mushroom sizes/hollows and keep them resting on the base top; state the exact x/y ranges you set so the builder and next vision pass can confirm nothing sticks out left of the log or right of the rabbit.",
-   "result": "Moved the three mushrooms into one tight row at y = 0.5 so each spans y -3.5..4.5 (just in front of the log/rabbit front edge at y~4.5, never below -7 or above 8), with mushroom_1 at x 4.5..12.5, mushroom_2 at x 13.5..20.5 and mushroom_3 at x 22..29, keeping the whole cluster inside the log+rabbit footprint x 4.5..29 (left of nothing past the log, nothing right past the rabbit's 31.5 edge). (changed: mushroom_1, mushroom_2, mushroom_3; dismissed 0)",
-   "seconds": 15.34
-  },
-  {
-   "step": 14,
-   "agent": "builder",
-   "reason": "The fixer just repositioned mushroom_1..3 in the plan, so their built files are stale; builder is free and those three are queued to be rebuilt (checker/vision cannot meaningfully run until the new geometry exists).",
-   "instruction": "Rebuild only mushroom_1, mushroom_2, mushroom_3 from their current plan entries at y=0.5 with x spans 4.5..12.5, 13.5..20.5 and 22..29; keep cap/stem proportions and sizes unchanged, leave base and log untouched, and make sure no mushroom volume intersects the log or rabbit footprint.",
-   "result": "Built mushroom_1, mushroom_2, mushroom_3; 3 object(s) left untouched.",
-   "seconds": 1.51
-  },
-  {
-   "step": 15,
-   "agent": "checker",
-   "reason": "The fixer's new mushroom positions were just rebuilt, so the files are newer than any check; measurements and scene.stl must be regenerated before another visual pass can judge them.",
-   "instruction": "Re-measure all six objects on the current files and join them into scene.stl. Confirm the three mushrooms now sit entirely in front of the log and rabbit (their y-max <= the log/rabbit front edge y~4.5, all above about -7), that their x extents stay within the combined log+rabbit footprint (x ~4.5..29) with no mushroom sticking out left of the log or right past the rabbit, and that no object interpenetrates another or floats off the base.",
-   "result": "33 of 33 checks passed.",
-   "seconds": 2.9
-  },
-  {
-   "step": 16,
-   "agent": "vision",
-   "reason": "The mushrooms were just moved and rebuilt and all measurements pass, but no visual inspection has been done on this version yet; the previous open complaints were about mushroom placement, which only a render can confirm is now acceptable.",
-   "instruction": "Render the current scene.stl and judge whether the three mushrooms now sit clearly in front of both the rabbit and the hollow log, inside their combined footprint (not sticking out to the left of the log or right of the rabbit), spaced apart without overlapping each other, and whether the rabbit still reads as a rabbit beside a genuinely hollow log. Report only remaining placement/proportion defects with top-view coordinates.",
-   "result": "Looked at vision_4.png. Saw {'rabbit': 1, 'hollow log': 1, 'mushroom': 3}. No issues.",
-   "seconds": 9.12
-  },
-  {
-   "step": 17,
-   "agent": "auditor",
-   "reason": "Geometry is built, all checks pass and vision reports no issues, but the plan has never been audited against the original prompt; only an audit can confirm nothing is missing (e.g. the log being genuinely hollow, the rabbit being beside rather than in front, exactly three mushrooms in front of both).",
-   "instruction": "Compare the current plan (base, log, rabbit, mushroom_1..3) with the request 'A rabbit beside a hollow log, with three mushrooms in front of them'. Check element by element: a rabbit exists and reads as a rabbit, a log exists and is actually hollow (visible/open cavity, not a solid cylinder), the rabbit is beside the log rather than in front or overlapping, and exactly three mushrooms sit in front of both log and rabbit. Also verify nothing extra or unrequested is required. Report each discrepancy as a problem naming the plan entry responsible; if everything is covered, report none.",
-   "result": "Everything in the prompt is in the plan.",
-   "seconds": 4.98
-  },
-  {
-   "step": 18,
    "agent": "finish",
-   "reason": "Everything is built (nothing waiting, no custom shapes pending or defective), all 33 checks pass, the auditor confirms the plan covers every element of the prompt (rabbit, hollow log, three mushrooms), and the latest vision review of the rebuilt mushroom row reported no issues with zero open problems.",
+   "reason": "All six plan objects are built, 34/34 checks passed, auditor confirmed every prompt element is present (rabbit, hollow log, three mushrooms), and vision found nothing wrong; there are no open problems and nothing waiting to be built.",
    "instruction": "",
    "result": "The run is complete.",
-   "seconds": 1.2
+   "seconds": 1.7
   }
  ],
  "best": {
   "failed": 0,
   "issues": [],
-  "step": 14,
+  "step": 2,
   "plan": {
    "objects": [
     {
@@ -553,31 +481,19 @@
      "shape": "block",
      "args": {
       "width": 90,
-      "depth": 60,
+      "depth": 50,
       "height": 3
      },
-     "size": null,
+     "size": [
+      90,
+      50,
+      null
+     ],
      "holes": null,
      "rests_on": null,
      "inside": false,
      "x": 0,
-     "y": 0,
-     "turn": 0
-    },
-    {
-     "name": "log",
-     "shape": "hollow_log",
-     "args": {
-      "length": 40,
-      "diameter": 16,
-      "wall": 3
-     },
-     "size": null,
-     "holes": 1,
-     "rests_on": "base",
-     "inside": false,
-     "x": -20,
-     "y": 12,
+     "y": 1,
      "turn": 0
     },
     {
@@ -586,13 +502,29 @@
      "args": {
       "width": 30,
       "depth": 15,
-      "height": 28
+      "height": 26
      },
      "size": null,
      "holes": null,
      "rests_on": "base",
      "inside": false,
-     "x": 16.5,
+     "x": -27,
+     "y": 12,
+     "turn": 0
+    },
+    {
+     "name": "log",
+     "shape": "hollow_log",
+     "args": {
+      "length": 45,
+      "diameter": 12,
+      "wall": 3
+     },
+     "size": null,
+     "holes": 1,
+     "rests_on": "base",
+     "inside": false,
+     "x": 17,
      "y": 12,
      "turn": 0
     },
@@ -607,8 +539,8 @@
      "holes": null,
      "rests_on": "base",
      "inside": false,
-     "x": 8.5,
-     "y": 0.5,
+     "x": -20,
+     "y": -12,
      "turn": 0
     },
     {
@@ -616,36 +548,38 @@
      "shape": "mushroom",
      "args": {
       "diameter": 7,
-      "height": 11
+      "height": 9
      },
      "size": null,
      "holes": null,
      "rests_on": "base",
      "inside": false,
-     "x": 17,
-     "y": 0.5,
+     "x": 0,
+     "y": -13,
      "turn": 0
     },
     {
      "name": "mushroom_3",
      "shape": "mushroom",
      "args": {
-      "diameter": 7,
-      "height": 10
+      "diameter": 9,
+      "height": 15
      },
      "size": null,
      "holes": null,
      "rests_on": "base",
      "inside": false,
-     "x": 25.5,
-     "y": 0.5,
+     "x": 20,
+     "y": -11,
      "turn": 0
     }
    ],
    "notes": [
-    "The prompt gives no sizes or a base, so a 90 x 60 x 3 mm base was added and sensible sizes chosen: log 40 long and 16 diameter with 3 mm wall, rabbit 30 x 15 x 28, mushrooms 12/16, 10/13 and 8/11 mm.",
-    "The log lies along x at the back, the rabbit stands beside it with about 7 mm of clear space, and the three mushrooms stand in a row in front.",
-    "The hollow log is open at both ends, so it counts as one hole."
+    "The prompt names no base, so a 90 x 50 x 3 mm base was added to carry every object.",
+    "No sizes were given, so the rabbit is 30 x 15 x 26 mm and the log is 45 mm long with a 12 mm diameter and 3 mm walls.",
+    "The log lies along x, open at both ends, which counts as 1 through-hole.",
+    "Rabbit sits at the left of the log with about 6 mm of clear space between them.",
+    "The three mushrooms stand in front of the pair (smaller y) at differing heights, each over 12 mm apart."
    ]
   },
   "results": [
@@ -656,9 +590,27 @@
     "measured": {
      "watertight": true,
      "consistent": true,
-     "volume": 16200.0
+     "volume": 13500.0
     },
     "limit": "watertight, consistent, volume > 0"
+   },
+   {
+    "check": "size",
+    "target": "base",
+    "passed": true,
+    "measured": [
+     90.0,
+     50.0,
+     3.0
+    ],
+    "limit": {
+     "expected": [
+      90,
+      50,
+      null
+     ],
+     "tolerance": "0.5 mm"
+    }
    },
    {
     "check": "printable_wall",
@@ -669,12 +621,30 @@
    },
    {
     "check": "closed_mesh",
+    "target": "rabbit",
+    "passed": true,
+    "measured": {
+     "watertight": true,
+     "consistent": true,
+     "volume": 2843.254
+    },
+    "limit": "watertight, consistent, volume > 0"
+   },
+   {
+    "check": "contact",
+    "target": "rabbit on base",
+    "passed": true,
+    "measured": 0.0,
+    "limit": 0.1
+   },
+   {
+    "check": "closed_mesh",
     "target": "log",
     "passed": true,
     "measured": {
      "watertight": true,
      "consistent": true,
-     "volume": 4796.452
+     "volume": 3683.89
     },
     "limit": "watertight, consistent, volume > 0"
    },
@@ -688,24 +658,6 @@
    {
     "check": "contact",
     "target": "log on base",
-    "passed": true,
-    "measured": 0.0,
-    "limit": 0.1
-   },
-   {
-    "check": "closed_mesh",
-    "target": "rabbit",
-    "passed": true,
-    "measured": {
-     "watertight": true,
-     "consistent": true,
-     "volume": 3061.965
-    },
-    "limit": "watertight, consistent, volume > 0"
-   },
-   {
-    "check": "contact",
-    "target": "rabbit on base",
     "passed": true,
     "measured": 0.0,
     "limit": 0.1
@@ -735,7 +687,7 @@
     "measured": {
      "watertight": true,
      "consistent": true,
-     "volume": 147.276
+     "volume": 120.605
     },
     "limit": "watertight, consistent, volume > 0"
    },
@@ -753,7 +705,7 @@
     "measured": {
      "watertight": true,
      "consistent": true,
-     "volume": 133.941
+     "volume": 331.624
     },
     "limit": "watertight, consistent, volume > 0"
    },
@@ -766,14 +718,14 @@
    },
    {
     "check": "overlap",
-    "target": "base / log",
+    "target": "base / rabbit",
     "passed": true,
     "measured": 0.1,
     "limit": 0.3
    },
    {
     "check": "overlap",
-    "target": "base / rabbit",
+    "target": "base / log",
     "passed": true,
     "measured": 0.1,
     "limit": 0.3
@@ -801,28 +753,7 @@
    },
    {
     "check": "overlap",
-    "target": "log / rabbit",
-    "passed": true,
-    "measured": 0.0,
-    "limit": 0.3
-   },
-   {
-    "check": "overlap",
-    "target": "log / mushroom_1",
-    "passed": true,
-    "measured": 0.0,
-    "limit": 0.3
-   },
-   {
-    "check": "overlap",
-    "target": "log / mushroom_2",
-    "passed": true,
-    "measured": 0.0,
-    "limit": 0.3
-   },
-   {
-    "check": "overlap",
-    "target": "log / mushroom_3",
+    "target": "rabbit / log",
     "passed": true,
     "measured": 0.0,
     "limit": 0.3
@@ -844,6 +775,27 @@
    {
     "check": "overlap",
     "target": "rabbit / mushroom_3",
+    "passed": true,
+    "measured": 0.0,
+    "limit": 0.3
+   },
+   {
+    "check": "overlap",
+    "target": "log / mushroom_1",
+    "passed": true,
+    "measured": 0.0,
+    "limit": 0.3
+   },
+   {
+    "check": "overlap",
+    "target": "log / mushroom_2",
+    "passed": true,
+    "measured": 0.0,
+    "limit": 0.3
+   },
+   {
+    "check": "overlap",
+    "target": "log / mushroom_3",
     "passed": true,
     "measured": 0.0,
     "limit": 0.3
@@ -876,7 +828,7 @@
     "measured": {
      "watertight": true,
      "consistent": true,
-     "volume": 24510.921
+     "volume": 20650.952
     },
     "limit": "watertight, consistent, volume > 0"
    },
@@ -893,8 +845,8 @@
     "passed": true,
     "measured": [
      90.0,
-     60.0,
-     30.9
+     50.0,
+     28.9
     ],
     "limit": 200.0
    },

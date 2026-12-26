@@ -5,31 +5,19 @@
       "shape": "block",
       "args": {
         "width": 90,
-        "depth": 60,
+        "depth": 50,
         "height": 3
       },
-      "size": null,
+      "size": [
+        90,
+        50,
+        null
+      ],
       "holes": null,
       "rests_on": null,
       "inside": false,
       "x": 0,
-      "y": 0,
-      "turn": 0
-    },
-    {
-      "name": "log",
-      "shape": "hollow_log",
-      "args": {
-        "length": 40,
-        "diameter": 16,
-        "wall": 3
-      },
-      "size": null,
-      "holes": 1,
-      "rests_on": "base",
-      "inside": false,
-      "x": -20,
-      "y": 12,
+      "y": 1,
       "turn": 0
     },
     {
@@ -38,13 +26,29 @@
       "args": {
         "width": 30,
         "depth": 15,
-        "height": 28
+        "height": 26
       },
       "size": null,
       "holes": null,
       "rests_on": "base",
       "inside": false,
-      "x": 16.5,
+      "x": -27,
+      "y": 12,
+      "turn": 0
+    },
+    {
+      "name": "log",
+      "shape": "hollow_log",
+      "args": {
+        "length": 45,
+        "diameter": 12,
+        "wall": 3
+      },
+      "size": null,
+      "holes": 1,
+      "rests_on": "base",
+      "inside": false,
+      "x": 17,
       "y": 12,
       "turn": 0
     },
@@ -59,8 +63,8 @@
       "holes": null,
       "rests_on": "base",
       "inside": false,
-      "x": 8.5,
-      "y": 0.5,
+      "x": -20,
+      "y": -12,
       "turn": 0
     },
     {
@@ -68,35 +72,37 @@
       "shape": "mushroom",
       "args": {
         "diameter": 7,
-        "height": 11
+        "height": 9
       },
       "size": null,
       "holes": null,
       "rests_on": "base",
       "inside": false,
-      "x": 17,
-      "y": 0.5,
+      "x": 0,
+      "y": -13,
       "turn": 0
     },
     {
       "name": "mushroom_3",
       "shape": "mushroom",
       "args": {
-        "diameter": 7,
-        "height": 10
+        "diameter": 9,
+        "height": 15
       },
       "size": null,
       "holes": null,
       "rests_on": "base",
       "inside": false,
-      "x": 25.5,
-      "y": 0.5,
+      "x": 20,
+      "y": -11,
       "turn": 0
     }
   ],
   "notes": [
-    "The prompt gives no sizes or a base, so a 90 x 60 x 3 mm base was added and sensible sizes chosen: log 40 long and 16 diameter with 3 mm wall, rabbit 30 x 15 x 28, mushrooms 12/16, 10/13 and 8/11 mm.",
-    "The log lies along x at the back, the rabbit stands beside it with about 7 mm of clear space, and the three mushrooms stand in a row in front.",
-    "The hollow log is open at both ends, so it counts as one hole."
+    "The prompt names no base, so a 90 x 50 x 3 mm base was added to carry every object.",
+    "No sizes were given, so the rabbit is 30 x 15 x 26 mm and the log is 45 mm long with a 12 mm diameter and 3 mm walls.",
+    "The log lies along x, open at both ends, which counts as 1 through-hole.",
+    "Rabbit sits at the left of the log with about 6 mm of clear space between them.",
+    "The three mushrooms stand in front of the pair (smaller y) at differing heights, each over 12 mm apart."
   ]
 }
