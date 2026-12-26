@@ -5,6 +5,7 @@
     python main.py --edit runs/my_run "make the table taller"
 """
 import argparse
+import copy
 import shutil
 import sys
 import time
@@ -26,6 +27,7 @@ def start_edit(source, out, request):
     state = new_state(f"{old['prompt']}\nThen the person asked for this change: {request}",
                       use_vision=old["use_vision"])
     state["plan"], state["built"] = old["plan"], old["built"]
+    state["edit"], state["original"] = request, copy.deepcopy(old["plan"])
     state["issues"] = [{"from": "user", "problem": request}]
     shutil.copytree(Path(source) / "objects", out / "objects")
     return state
@@ -77,6 +79,8 @@ def main():
         print("FAIL", r["check"], "|", r["target"], "|", r["measured"], "| limit", r["limit"])
     for issue in report["open_issues"]:
         print("OPEN ISSUE", f"[{issue['from']}]", issue["problem"])
+    for issue in report["repaired_but_not_seen_again"]:
+        print("REPAIRED, BUT VISION HAD NO LOOKS LEFT TO CONFIRM IT:", issue["problem"])
     for note in report["changes_and_notes"]:
         print("Note:", note)
     print(f"{report['checks_passed']} of {report['checks_total']} checks passed | "

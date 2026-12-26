@@ -67,27 +67,9 @@
     "measured": {
       "watertight": true,
       "consistent": true,
-      "volume": 16276.319
+      "volume": 11495.521
     },
     "limit": "watertight, consistent, volume > 0"
-  },
-  {
-    "check": "size",
-    "target": "bookshelf",
-    "passed": true,
-    "measured": [
-      40.0,
-      15.0,
-      100.0
-    ],
-    "limit": {
-      "expected": [
-        null,
-        null,
-        100
-      ],
-      "tolerance": "0.5 mm"
-    }
   },
   {
     "check": "printable_wall",
@@ -230,7 +212,7 @@
     "measured": {
       "watertight": true,
       "consistent": true,
-      "volume": 105054.235
+      "volume": 100273.437
     },
     "limit": "watertight, consistent, volume > 0"
   },
@@ -248,7 +230,7 @@
     "measured": [
       150.0,
       120.0,
-      102.9
+      62.9
     ],
     "limit": 200.0
   },

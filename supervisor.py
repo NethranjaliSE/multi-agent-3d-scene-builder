@@ -37,7 +37,8 @@ def new_state(prompt, fault=None, use_vision=True):
     return {"prompt": prompt, "fault": fault, "fault_done": False, "use_vision": use_vision,
             "plan": None, "built": {}, "results": [], "issues": [], "dismissed": [],
             "checked": False, "seen": False, "audited": False, "looks": 0,
-            "weak": {}, "retries": {}, "checks_run": 0, "setup": "full",
+            "weak": {}, "retries": {}, "checks_run": 0, "edit": None, "original": None,
+            "second_opinions": 0, "not_rechecked": [], "setup": "full",
             "step": 0, "errors_in_a_row": 0, "refused_in_a_row": 0, "rounds": 0,
             "history": [], "best": None, "status": "running"}
 
@@ -139,6 +140,8 @@ def describe(state):
              f"- auditor: {'done for this plan' if state['audited'] else 'not done for this plan'}",
              f"- vision: {vision}", "- open problems:"]
     lines += [f"  - [{p['from']}] {p['problem']}" for p in open_problems(state)] or ["  - none"]
+    if state["edit"]:
+        lines.append(f"- this run edits a finished scene. Requested change: {state['edit']}")
     lines.append(f"- steps left: {config.MAX_STEPS - state['step']}")
     return "\n".join(lines)
 
@@ -265,6 +268,7 @@ def finish(state, llm, folder):
     report = {"prompt": state["prompt"], "status": state["status"], "stop_reason": state.get("stop_reason"),
               "checks_passed": len(state["results"]) - len(failed), "checks_total": len(state["results"]),
               "still_failing": failed, "open_issues": state["issues"],
+              "repaired_but_not_seen_again": state["not_rechecked"],
               "changes_and_notes": state["plan"]["notes"] if state["plan"] else [],
               "setup": state["setup"], "seconds": round(sum(h["seconds"] for h in state["history"]), 1),
               "seconds_lost_to_api_errors": round(llm.seconds_lost(), 1),

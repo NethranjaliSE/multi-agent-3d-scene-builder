@@ -2,23 +2,24 @@
   "prompt": "A living room on a 150 x 120 mm base: a sofa, a coffee table, a floor lamp and a bookshelf with four shelves, none of them touching\nThen the person asked for this change: Move the lamp to the other side of the sofa and make the bookshelf 10 mm taller",
   "status": "finished",
   "stop_reason": null,
-  "checks_passed": 31,
-  "checks_total": 31,
+  "checks_passed": 30,
+  "checks_total": 30,
   "still_failing": [],
   "open_issues": [],
+  "repaired_but_not_seen_again": [],
   "changes_and_notes": [
     "A 3 mm base was added because the prompt gave no ground plane other than the 150 x 120 board.",
     "No sizes were given, so sensible ones were chosen: sofa 60 x 25 x 30, bookshelf 40 wide with four shelves, coffee table 35 x 20 x 15, lamp 16 dia and 45 tall.",
     "Sofa sits at the back left facing the viewer, bookshelf at the back right, coffee table in front of the sofa, lamp at the front right.",
     "Every object keeps more than 5 mm clear of the others and stays inside the base edges.",
-    "EDIT: Moved the floor lamp to the opposite (left-front) side of the sofa at x -65, y -20, clear of the coffee table and base edges, and raised the bookshelf from 50 mm to 60 mm keeping four shelves."
+    "EDIT: The floor lamp now stands on the left (-x) side of the sofa, pulled forward to stay clear of the sofa and coffee table and fully on the base, and the bookshelf was made 10 mm taller (50 -> 60) with its four shelves unchanged."
   ],
   "setup": "full",
-  "seconds": 166.0,
+  "seconds": 61.5,
   "seconds_lost_to_api_errors": 0,
   "fault_injected": null,
-  "steps": 24,
-  "revision_rounds": 4,
-  "tokens": 67041,
-  "cost": 0.010579
+  "steps": 7,
+  "revision_rounds": 0,
+  "tokens": 17916,
+  "cost": 0.002719
 }

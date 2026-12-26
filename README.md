@@ -1,4 +1,4 @@
-# prompt-to-stl
+# Multi-agent 3D scene builder
 
 Turns a text prompt into a 3D scene, saved as one clean, printable STL file.
 
@@ -14,8 +14,8 @@ You need Python 3.11 or newer, Git, and an [OpenRouter](https://openrouter.ai) A
 **Windows (PowerShell)**
 
 ```powershell
-git clone https://github.com/YOUR_USERNAME/prompt-to-stl.git
-cd prompt-to-stl
+git clone https://github.com/NethranjaliSE/multi-agent-3d-scene-builder.git
+cd multi-agent-3d-scene-builder
 python -m venv .venv
 .venv\Scripts\activate
 python -m pip install -r requirements.txt
@@ -24,8 +24,8 @@ python -m pip install -r requirements.txt
 **macOS and Linux**
 
 ```bash
-git clone https://github.com/YOUR_USERNAME/prompt-to-stl.git
-cd prompt-to-stl
+git clone https://github.com/NethranjaliSE/multi-agent-3d-scene-builder.git
+cd multi-agent-3d-scene-builder
 python3 -m venv .venv
 source .venv/bin/activate
 python -m pip install -r requirements.txt

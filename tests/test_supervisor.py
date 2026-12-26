@@ -52,6 +52,14 @@ class Team:
         return plan(self.key)
 
     def auditor(self, text):
+        if "before -> now" in text:  # judge an edit from the measured numbers, as the real model should
+            facts = text.split("before -> now:")[1].split("Split the request")[0]
+            return {"parts": [
+                {"part": "bookshelf 10 mm taller", "object": "bookshelf", "done": "(change +10.0)" in facts,
+                 "measured": facts, "fix": ""},
+                {"part": "lamp on the other side", "object": "lamp", "measured": facts, "fix": "",
+                 "done": "was left of and in front of sofa, now right of" in facts or
+                         "was left of and behind sofa, now right of" in facts}]}
         have = text.split("Objects: ")[1]
         return {"needed": [{"thing": n, "count": 1, "matched": [n] if f'"{n}"' in have else []}
                            for n in NEEDS.get(self.key, [])]}
@@ -292,3 +300,61 @@ def test_code_is_found_in_untidy_replies():
     from agents import read_code
     assert read_code("Plan:\n```\nnotes\n```\n```python\nresult = box(1, 1, 1)\n```\nDone") == "result = box(1, 1, 1)"
     assert read_code("```python\nresult = 1") == "result = 1" and read_code("") == ""
+
+
+GOOD_EDIT = {"change": [{"name": "lamp", "set": {"x": 55, "y": 5}}, {"name": "bookshelf", "set": {"args": {"height": 70}}}]}
+
+
+def edit_run(tmp_path, team):
+    from main import start_edit
+    first, second = tmp_path / "one", tmp_path / "two"
+    first.mkdir(), second.mkdir()
+    go(Team("p4"), first)
+    state = start_edit(first, second, "move the lamp to the other side of the sofa and make the bookshelf 10 mm taller")
+    return state, sup.run(state, team, second, log=lambda m: None)
+
+
+def test_vision_cannot_repeat_an_edit(tmp_path):
+    """Seen in a real run: the bookshelf grew by 10 mm again after every look."""
+    remarks = [[{"object": "bookshelf", "problem": "bookshelf is not 10 mm taller as requested"},
+                {"object": "lamp", "problem": "lamp should be on the other side of the sofa"}]] * 4
+    team = Team("p4", fixes=[GOOD_EDIT], looks=remarks)
+    state, report = edit_run(tmp_path, team)
+    assert report["status"] == "finished" and team.asked.count("fixer") == 1
+    assert next(o for o in state["plan"]["objects"] if o["name"] == "bookshelf")["args"]["height"] == 70
+
+
+def test_wrong_edit_is_caught_by_the_numbers(tmp_path):
+    twice = {"change": [{"name": "lamp", "set": {"x": 55, "y": 5}}, {"name": "bookshelf", "set": {"args": {"height": 80}}}]}
+    team = Team("p4", fixes=[twice, GOOD_EDIT])
+    state, report = edit_run(tmp_path, team)
+    assert report["status"] == "finished" and team.asked.count("fixer") == 2
+    assert any("change +20.0" in h["result"] for h in state["history"])
+    assert next(o for o in state["plan"]["objects"] if o["name"] == "bookshelf")["args"]["height"] == 70
+
+
+def test_auditor_slip_does_not_start_a_loop(tmp_path):
+    """Seen in a real run: the auditor did not match "rabbit" to the object called rabbit."""
+    class Slip(Team):
+        def auditor(self, text):
+            return {"needed": [{"thing": "Rabbit", "count": 1, "matched": []}, {"thing": "hollow log", "count": 1, "matched": []},
+                               {"thing": "mushrooms", "count": 3, "matched": ["mushroom_0"]}]}
+    state, report = go(Slip("p5"), tmp_path)
+    assert report["status"] == "finished" and report["steps"] == 6
+
+
+def test_auditor_looks_again_when_the_fixer_disagrees(tmp_path):
+    class Changes(Team):
+        def auditor(self, text):
+            wrong = self.asked.count("auditor") == 1
+            return {"needed": [{"thing": "dragon", "count": 1, "matched": [] if wrong else ["cat"]}]}
+    team = Changes("p2", fixes=[{"note": "nothing to do"}])
+    state, report = go(team, tmp_path)
+    assert report["status"] == "finished" and team.asked.count("fixer") == 1 and team.asked.count("auditor") == 2
+
+
+def test_repairs_after_the_last_look_are_reported(tmp_path, monkeypatch):
+    monkeypatch.setattr(config, "MAX_LOOKS", 1)
+    issue = [{"object": "cat", "problem": "the cat faces the wall"}]
+    _, report = go(Team("p2", looks=[issue], fixes=[{"change": [{"name": "cat", "set": {"x": 25}}]}]), tmp_path)
+    assert report["repaired_but_not_seen_again"][0]["problem"] == "the cat faces the wall"

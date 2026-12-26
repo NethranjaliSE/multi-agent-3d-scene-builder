@@ -17,7 +17,7 @@ from checks import MIN_WALL, check_closed, check_holes, check_one_piece, shells,
 from llm import LLMError
 from planner import SYSTEM, add_changes, make_plan, read_json, review
 from render import scene_sheet
-from scene import build_objects, check_scene, load_objects
+from scene import build_objects, build_solids, check_scene, load_objects
 
 
 def ask_json(llm, model, messages, agent, reason, max_tokens=6000, tries=2):
@@ -242,6 +242,44 @@ First count what you see. Then reply with one JSON object only:
 Use an empty issues list if the scene is right."""
 
 
+def edit_facts(state):
+    """Compare every object before and after an edit, measured by code.
+    A model cannot see the earlier scene, so without this it would guess."""
+    old, new = state["original"], state["plan"]
+    before, now = build_solids(old), build_solids(new)
+
+    def box(solids, n):
+        b = solids[n].bounding_box()
+        return [b[3] - b[0], b[4] - b[1], b[5] - b[2]], [(b[0] + b[3]) / 2, (b[1] + b[4]) / 2]
+
+    def side(solids, a, b):
+        (ax, ay), (bx, by) = box(solids, a)[1], box(solids, b)[1]
+        return f"{'left' if ax < bx else 'right'} of and {'in front of' if ay < by else 'behind'} {b}"
+    grounds = {o["name"] for p in (old, new) for o in p["objects"] if o.get("rests_on") is None}
+    lines, same = [], []
+    for n in list(before) + [n for n in now if n not in before]:
+        if n not in now or n not in before:
+            lines.append(f"- {n}: {'removed' if n not in now else 'added'}")
+            continue
+        (s0, c0), (s1, c1) = box(before, n), box(now, n)
+        if max(abs(a - b) for a, b in zip(s0 + c0, s1 + c1)) < 0.05:
+            same.append(n)
+            continue
+        text = [f"{label} {a:.1f} -> {b:.1f} mm (change {b - a:+.1f})" for label, a, b in
+                zip(("width", "depth", "height", "centre x", "centre y"), s0 + c0, s1 + c1) if abs(a - b) >= 0.05]
+        for other in before:
+            if other != n and other in now and other not in grounds and max(abs(a - b) for a, b in zip(c0, c1)) >= 0.05:
+                text.append(f"was {side(before, n, other)}, now {side(now, n, other)}")
+        lines.append(f"- {n}: " + "; ".join(text))
+    return "\n".join(lines or ["- nothing has changed yet"]) + f"\n- unchanged: {', '.join(same) or 'nothing'}"
+
+
+def about_the_edit(issue):
+    """True for a remark on whether an edit was done. Vision has never seen the old scene."""
+    return bool(re.search(r"taller|shorter|wider|bigger|smaller|height|other side|opposite|unchanged|moved|original"
+                          r"|as requested|as per|before|\bmm\b", f"{issue['problem']} {issue.get('fix')}".lower()))
+
+
 def places(meshes):
     """Footprints in words, so the model need not guess positions from a picture."""
     return "; ".join(f"{n} covers x {m.bounds[0][0]:.0f} to {m.bounds[1][0]:.0f} (left to right) and "
@@ -263,6 +301,8 @@ def vision(state, llm, folder, instruction):
     legend = scene_sheet(meshes, path, cutaway=any(o.get("inside") for o in state["plan"]["objects"]))
     settled = [n for n in state["plan"]["notes"] if n.startswith("CONTRADICTION")]
     text = VISION_PROMPT.format(prompt=state["prompt"], places=places(meshes), settled=(
+        "The scene was changed afterwards. You cannot see how it was before, and code compares the two versions, "
+        "so do not judge whether that change was made.\n" if state["edit"] else "") + (
         "The request contradicts itself. Code has already solved and reported this, so it is NOT a mistake:\n"
         + "\n".join(settled) + "\n") if settled else "",
                                 legend=", ".join(f"{n} is {c}" for n, c in legend.items()))
@@ -271,7 +311,7 @@ def vision(state, llm, folder, instruction):
         {"type": "text", "text": text}, {"type": "image_url", "image_url": {"url": image}}]}],
         "vision", instruction or "look at the scene")
     found = [i for i in data.get("issues") or [] if isinstance(i, dict) and i.get("problem")]
-    ignored = [i for i in found if about_settled_size(i, settled)]
+    ignored = [i for i in found if about_settled_size(i, settled) or (state["edit"] and about_the_edit(i))]
     found = [i for i in found if i not in ignored]
     state["issues"] = [i for i in state["issues"] if i["from"] != "vision"] + [
         {"from": "vision", "object": str(i.get("object")), "problem": str(i["problem"]),
@@ -280,7 +320,7 @@ def vision(state, llm, folder, instruction):
     new = [i["problem"] for i in state["issues"] if i["from"] == "vision"]
     return f"Looked at {path.name}. Saw {data.get('seen')}. " + (
         f"{len(new)} issue(s): {'; '.join(new)}" if new else "No issues.") + (
-        f" Ignored {len(ignored)} remark(s) about a size that the reported contradiction already explains." if ignored else "")
+        f" Ignored {len(ignored)} remark(s) about things that code has already settled." if ignored else "")
 
 
 AUDIT_PROMPT = """Compare a request with a list of objects. The list may be wrong or incomplete.
@@ -296,6 +336,29 @@ Reply with one JSON object only:
 {{"needed": [{{"thing": "mug", "count": 2, "matched": ["mug_1", "mug_2"]}}]}}"""
 
 
+EDIT_AUDIT_PROMPT = """A finished 3D scene was changed. Judge whether the change is exactly what was asked.
+Requested change: "{edit}"
+
+Measured by code, before -> now:
+{facts}
+
+Split the request into its parts and judge each one with these numbers only.
+- "10 mm taller" means: the change in height is +10 mm. More or less than that is wrong.
+- "to the other side of the sofa" means: it was left of the sofa and is now right of it, or the reverse.
+- Objects the request does not mention must be unchanged.
+Reply with one JSON object only:
+{{"parts": [{{"part": "bookshelf 10 mm taller", "object": "bookshelf", "measured": "what the numbers say",
+  "done": true, "fix": "empty, or the exact final value needed"}}]}}"""
+
+
+def audit_edit(state, llm):
+    data = ask_json(llm, config.FAST, [{"role": "user", "content": EDIT_AUDIT_PROMPT.format(
+        edit=state["edit"], facts=edit_facts(state))}], "auditor", "compare the scene before and after the edit")
+    return [{"from": "auditor", "object": str(p.get("object")), "fix": str(p.get("fix") or ""),
+             "problem": f"the edit is not right yet: {p.get('part')} ({p.get('measured')})"}
+            for p in data.get("parts") or [] if isinstance(p, dict) and p.get("done") is False]
+
+
 def auditor(state, llm, folder, instruction):
     """Reads the original prompt again, so it can notice things the plan has lost."""
     objects = [{"name": o["name"], "shape": o["shape"], "includes": o.get("describe") or
@@ -304,15 +367,23 @@ def auditor(state, llm, folder, instruction):
         prompt=state["prompt"], objects=json.dumps(objects))}],
         "auditor", instruction or "compare the plan with the original prompt")
     names, found = {o["name"] for o in objects}, []
-    for need in data.get("needed") or []:
+    needs = [n for n in data.get("needed") or [] if isinstance(n, dict)]
+    taken = {str(m) for n in needs for m in (n.get("matched") if isinstance(n.get("matched"), list) else [])}
+    for need in needs:
         try:
             count, matched = int(need["count"]), set(map(str, need.get("matched") or [])) & names
         except (KeyError, TypeError, ValueError):
             continue
+        # The model sometimes forgets to match an object that is plainly there.
+        word = (re.findall(r"[a-z]+", str(need.get("thing")).lower()) or ["?"])[-1]
+        word = word[:-1] if word.endswith("s") and len(word) > 3 else word
+        matched |= {n for n in names - taken if word in re.findall(r"[a-z]+", n.lower())}
         if len(matched) < count:
             found.append({"from": "auditor", "object": str(need.get("thing")),
                           "problem": f"the prompt asks for {count} x {need.get('thing')} but the plan has {len(matched)}",
                           "fix": f"add {count - len(matched)} more"})
+    if state["edit"]:
+        found += audit_edit(state, llm)
     state["issues"] = [i for i in state["issues"] if i["from"] != "auditor"] + [
         i for i in found if i["problem"] not in state["dismissed"]]
     state["audited"] = True
@@ -336,6 +407,17 @@ Reply with one JSON object only:
  "add": [full object entries], "remove": ["name"],
  "dismiss": [{{"problem": number, "why": "reason"}}], "note": "one sentence on what you changed"}}
 Inside "args", give only the values that change."""
+
+
+EDIT_RULE = """
+This is an edit of a finished scene. Requested change: "{edit}"
+The scene BEFORE the edit: {before}
+Measured so far, before -> now:
+{facts}
+Words such as "10 mm taller" or "the other side" are relative to the scene BEFORE the edit, never to
+the current plan. Work out the final value from BEFORE and set exactly that. Never apply a change twice.
+Do not touch objects the request does not mention.
+"""
 
 
 def open_problems(state):
@@ -373,7 +455,8 @@ def fixer(state, llm, folder, instruction, attempts=3):
                         for i, p in enumerate(problems, 1))
     messages = [{"role": "system", "content": SYSTEM}, {"role": "user", "content": FIX_PROMPT.format(
         prompt=state["prompt"], plan=brief(state["plan"]), problems=listing,
-        instruction=f"Supervisor says: {instruction}\n" if instruction else "")}]
+        instruction=(f"Supervisor says: {instruction}\n" if instruction else "") + (EDIT_RULE.format(
+            edit=state["edit"], before=brief(state["original"]), facts=edit_facts(state)) if state["edit"] else ""))}]
     reason, errors = instruction or "repair the plan", []
     for _ in range(attempts):
         reply = llm.chat(config.FAST, messages, agent="fixer", reason=reason[:200], max_tokens=6000)
@@ -404,11 +487,19 @@ def fixer(state, llm, folder, instruction, attempts=3):
     touched = sorted(n for n in before.keys() | after.keys() if before.get(n) != after.get(n))
     if not touched:
         state["issues"] = [i for i in state["issues"] if i["problem"] not in dropped]
+        if any(i["from"] == "auditor" for i in state["issues"]) and state["second_opinions"] < 2:
+            state["second_opinions"] += 1  # they disagree, so the auditor must look again
+            state["issues"] = [i for i in state["issues"] if i["from"] != "auditor"]
+            state["audited"] = False
+            return "Found nothing to change for the auditor's problem. The auditor should compare the plan again."
         return f"Changed nothing. Dismissed {len(dropped)} vision issue(s): {'; '.join(dropped)}"
     note = str(fix.get("note") or f"Changed {', '.join(touched)}")
     if any(i["from"] == "user" for i in state["issues"]):
         plan["notes"].append(f"EDIT: {note}")
     add_changes(plan, changes)
+    # Vision problems repaired after its last look can no longer be confirmed. Say so in the report.
+    state["not_rechecked"] = ([i for i in state["issues"] if i["from"] == "vision" and i["problem"] not in dropped]
+                              if state["looks"] >= config.MAX_LOOKS else [])
     state["plan"], state["issues"] = plan, []
     waiting = {o["name"] for o in plan["objects"] if o["shape"] != "custom" or not o.get("code")}
     state["weak"] = {n: p for n, p in state["weak"].items() if n in after and n not in waiting}

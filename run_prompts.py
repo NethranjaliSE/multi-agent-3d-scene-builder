@@ -11,6 +11,8 @@ import subprocess
 import sys
 from pathlib import Path
 
+import trimesh
+
 PROMPTS = {
     "p1": "A 20 mm cube with a 10 mm round hole through it from top to bottom, on a 40 x 40 mm base",
     "p2": "A round table 60 mm across and 40 mm high with a mug on it, and a cat sitting beside the table, "
@@ -27,6 +29,20 @@ RUNS = {key: (key, []) for key in PROMPTS}
 RUNS["p8"] = ("p8", ["--edit", "runs/p4"])
 RUNS.update({"fault_float": ("p2", ["--inject-fault", "float"]), "fault_tear": ("p2", ["--inject-fault", "tear"]),
              "fault_missing": ("p5", ["--inject-fault", "missing"]), "fault_api": ("p1", ["--inject-fault", "api"])})
+
+
+def check_edit():
+    """Measure prompt 8 against prompt 4, without any model."""
+    def box(run, words):
+        plan = json.loads((Path("runs") / run / "plan.json").read_text(encoding="utf-8"))
+        name = next(o["name"] for o in plan["objects"] if any(w in o["name"] for w in words))
+        mesh = trimesh.load(Path("runs") / run / "objects" / f"{name}.stl", force="mesh")
+        return mesh.extents[2], mesh.bounds.mean(axis=0)[0]
+    taller = box("p8", ["shel"])[0] - box("p4", ["shel"])[0]
+    before = box("p4", ["lamp"])[1] - box("p4", ["sofa"])[1]
+    after = box("p8", ["lamp"])[1] - box("p8", ["sofa"])[1]
+    print(f"Prompt 8, bookshelf is {taller:.1f} mm taller:", "RIGHT" if abs(taller - 10) <= 0.5 else "WRONG")
+    print("Prompt 8, lamp is on the other side of the sofa:", "RIGHT" if before * after < 0 else "WRONG")
 
 
 def main():
@@ -64,6 +80,7 @@ def main():
             if (g := Path("runs/p8/objects") / f.name).exists() and f.read_bytes() == g.read_bytes()]
     if Path("runs/p8/report.json").exists():
         print("Prompt 8, files identical to prompt 4:", ", ".join(sorted(same)) or "none")
+        check_edit()
 
 
 if __name__ == "__main__":
