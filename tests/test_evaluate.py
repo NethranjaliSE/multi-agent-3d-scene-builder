@@ -24,6 +24,15 @@ def make(folder):
     return folder
 
 
+@pytest.fixture
+def no_guard(monkeypatch):
+    """Code normally corrects or refuses a wrong edit. Off, so that wrong edits reach the measuring."""
+    import edits
+    import measures
+    monkeypatch.setattr(edits, "not_asked_for", lambda *a: [])
+    monkeypatch.setattr(measures, "grow", lambda *a: None)
+
+
 def edit(task, *changes):
     """The single model makes these changes to the living room."""
     out = make(ev.folder_of("single", task, 1))
@@ -47,7 +56,7 @@ def put(name, **values):
     ("onto", [put("lamp", x=0, y=-10, rests_on="coffee_table"), put("sofa", x=1)], "sofa was changed too"),
     ("wider", [put("sofa", x=-4, args={"width": 80})], ""),
     ("wider", [put("sofa", x=-4, args={"width": 80, "depth": 32})], "sofa changed by")])
-def test_edits_are_measured(room, task, changes, problem):
+def test_edits_are_measured(room, no_guard, task, changes, problem):
     row, _ = edit(task, *changes)
     assert row["success"] == (problem == "") and problem in row["problem"]
 
@@ -95,7 +104,7 @@ def test_the_rule():
 
 def test_judging_and_tables(tmp_path, monkeypatch, capsys):
     monkeypatch.chdir(tmp_path)
-    blind = make(tmp_path / "runs/compare_hard/blind")
+    blind = make(tmp_path / "blind/comparison_hard")
     setups = list(ev.SETUPS)
     key = {f"{k}-{'ABCDEFGHI'[i]}": f"{setups[i % 3]}_{k}_{i // 3 + 1}" for k in ev.QUESTIONS for i in range(9)}
     (blind / "key.json").write_text(json.dumps(key))

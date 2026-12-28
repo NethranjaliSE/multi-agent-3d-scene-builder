@@ -138,6 +138,40 @@ def check_holes(mesh, target, expected):
     return result("through_holes", target, n == expected, n, expected)
 
 
+def check_hole_size(mesh, target, expected):
+    """Cut the object through its middle, across each axis, and measure the openings in the cut."""
+    solid, widths = to_manifold(mesh), []
+    for turn in ((0, 0, 0), (90, 0, 0), (0, 90, 0)):
+        s = solid.rotate(list(turn))
+        b = s.bounding_box()
+        for ring in s.slice((b[2] + b[5]) / 2).to_polygons():
+            x, y = np.asarray(ring).T
+            if np.dot(x, np.roll(y, -1)) - np.dot(y, np.roll(x, -1)) < 0:  # runs the other way round: an opening
+                widths.append(round(float(max(np.ptp(x), np.ptp(y))), 3))
+    best = min(widths, key=lambda w: abs(w - expected), default=0.0)
+    return result("through_hole_size", target, abs(best - expected) <= SIZE_TOL_MM + EPS, best, {"expected": expected, "tolerance": "0.5 mm"})
+
+
+def check_steps(mesh, target, said, turn=0):
+    """Measure a staircase from its mesh: every tread is a flat surface looking up.
+    said may hold count, rise, run and width; what the prompt does not give is only reported."""
+    mesh = mesh.copy()
+    mesh.apply_transform(trimesh.transformations.rotation_matrix(np.radians(-turn), [0, 0, 1]))
+    up, levels = mesh.face_normals[:, 2] > 0.999, {}
+    for area, tri in zip(mesh.area_faces[up], mesh.triangles[up]):
+        levels.setdefault(round(float(tri[0][2]), 1), []).append((area, tri))
+    areas = {z: sum(a for a, _ in t) for z, t in levels.items()}
+    treads = sorted(z for z, a in areas.items() if a > 0.4 * max(areas.values()))
+    floor = float(mesh.bounds[0][2])
+    boxes = [np.concatenate([t for _, t in levels[z]]) for z in treads]
+    measured = {"count": len(treads), "rise": round((treads[-1] - floor) / max(len(treads), 1), 2) if treads else 0,
+                "run": round(float(np.ptp(np.concatenate(boxes)[:, 1])) / max(len(treads), 1), 2) if treads else 0,
+                "width": round(float(mesh.extents[0]), 2)}
+    limits = {"count": 0, "rise": SIZE_TOL_MM, "run": SIZE_TOL_MM, "width": SIZE_TOL_MM}
+    passed = all(abs(measured[k] - v) <= limits[k] + EPS for k, v in said.items() if k in measured)
+    return result("steps", target, passed, measured, {k: v for k, v in said.items()})
+
+
 def check_fits(mesh, target="scene"):
     return result("printable_fit", target, (mesh.extents <= MAX_SCENE + EPS).all(),
                   [round(float(x), 3) for x in mesh.extents], MAX_SCENE)
@@ -164,7 +198,8 @@ def check_round_trip(path):
 def run_all(objects, scene, scene_path):
     """objects = {name: {"mesh": ..., "size": [x, y, z] or None,
                          "organic": bool, "holes": int or None,
-                         "rests_on": other object's name or None}}"""
+                         "rests_on": other object's name or None,
+                         "hole_mm": diameter or None, "steps": {"count", "rise", ...} or None}}"""
     out = []
     for name, o in objects.items():
         organic = o.get("organic", False)
@@ -173,6 +208,10 @@ def run_all(objects, scene, scene_path):
             out.append(check_size(o["mesh"], name, o["size"], organic))
         if o.get("holes") is not None:
             out.append(check_holes(o["mesh"], name, o["holes"]))
+        if o.get("hole_mm"):
+            out.append(check_hole_size(o["mesh"], name, o["hole_mm"]))
+        if o.get("steps"):
+            out.append(check_steps(o["mesh"], name, o["steps"], o.get("turn", 0)))
         if not organic:
             out.append(check_wall(o["mesh"], name))
         if o.get("rests_on"):

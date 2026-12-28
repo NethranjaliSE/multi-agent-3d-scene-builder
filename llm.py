@@ -4,6 +4,7 @@ The key is read from .env and is never printed or written to the trace.
 """
 import json
 import os
+import threading
 import time
 from pathlib import Path
 
@@ -35,6 +36,7 @@ class LLM:
         self.max_tokens_total = max_tokens_total
         self.retries = retries
         self.faults_left = 2 if inject_api_fault else 0
+        self.lock = threading.Lock()  # agents may work at the same time
         self.cost, self.tokens = 0.0, 0
         for row in self._old_rows():  # a resumed run keeps its old spending
             self.cost += row.get("cost") or 0
@@ -50,17 +52,32 @@ class LLM:
                 pass  # the process was killed while writing this line
 
     def seconds_lost(self):
-        """Time spent on calls that failed, and on waiting to try again."""
-        return sum((r.get("seconds") or 0) + (r.get("wait") or 0) for r in self._old_rows() if not r.get("ok"))
+        """Time in which nothing happened except failed calls and waiting to try again.
+        With several calls at once, only moments without any good call count as lost."""
+        lost, bad, good = 0.0, [], []
+        for r in self._old_rows():
+            length = (r.get("seconds") or 0) + (r.get("wait") or 0)
+            if r.get("at") is None:  # written by an older version, one call at a time
+                lost += 0 if r.get("ok") else length
+            else:
+                (good if r.get("ok") else bad).append((r["at"], r["at"] + length))
+        edges = sorted({t for span in bad + good for t in span})
+        for a, b in zip(edges, edges[1:]):
+            middle = (a + b) / 2
+            if any(x < middle < y for x, y in bad) and not any(x < middle < y for x, y in good):
+                lost += b - a
+        return lost
 
     def _trace(self, **row):
-        with self.trace_path.open("a", encoding="utf-8") as f:
+        with self.lock, self.trace_path.open("a", encoding="utf-8") as f:
             f.write(json.dumps(row) + "\n")
 
     def _post(self, payload):
         """Return (status, body, retry_after)."""
-        if self.faults_left > 0:
-            self.faults_left -= 1
+        with self.lock:
+            broken = self.faults_left > 0
+            self.faults_left -= broken
+        if broken:
             return 429, {"error": {"message": "injected rate limit"}}, None
         r = requests.post(URL, json=payload, timeout=(15, 240),
                           headers={"Authorization": f"Bearer {self.key}"})
@@ -86,9 +103,10 @@ class LLM:
                 if status == 200 and body.get("choices"):
                     usage = body.get("usage") or {}
                     cost = float(usage.get("cost") or 0)
-                    self.cost += cost
-                    self.tokens += (usage.get("prompt_tokens") or 0) + (usage.get("completion_tokens") or 0)
-                    self._trace(agent=agent, model=model, reason=reason, attempt=attempt,
+                    with self.lock:
+                        self.cost += cost
+                        self.tokens += (usage.get("prompt_tokens") or 0) + (usage.get("completion_tokens") or 0)
+                    self._trace(at=round(start, 2), agent=agent, model=model, reason=reason, attempt=attempt,
                                 ok=True, tokens_in=usage.get("prompt_tokens"),
                                 tokens_out=usage.get("completion_tokens"), cost=cost,
                                 seconds=round(time.time() - start, 2))
@@ -104,7 +122,7 @@ class LLM:
                     wait = min(float(retry_after), 60)
                 except (TypeError, ValueError):
                     wait = min(2 ** attempt, 30)  # 2, 4, 8, 16, 30, 30 seconds
-            self._trace(agent=agent, model=model, reason=reason, attempt=attempt,
+            self._trace(at=round(start, 2), agent=agent, model=model, reason=reason, attempt=attempt,
                         ok=False, error=error, cost=0, wait=wait,
                         seconds=round(time.time() - start, 2))
             if not retryable:

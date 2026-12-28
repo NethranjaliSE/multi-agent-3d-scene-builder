@@ -3,15 +3,17 @@
     python compare.py            run what is missing, then write the tables
     python compare.py --table    only write the tables from the runs that exist
     python compare.py --hard     the same for four scenes that the shape library does not cover (36 runs)
+    python compare.py --big      the same for three large scenes with 6 to 9 custom objects (27 runs)
 
 You can stop it with Ctrl+C at any time and start it again: finished runs are kept and an
-interrupted run continues where it stopped. Results go to comparison.md and comparison.csv,
-or to comparison_hard.md and comparison_hard.csv.
+interrupted run continues where it stopped. Results go to comparison.md and comparison.csv, or to
+the same names with _hard or _big. The results of version 1 of the system are in results_v1.
 
---hard also makes pictures for a blind test: all scenes of one prompt side by side, in a random
-order, without saying which setup made them. Fill in blind_scores.csv, then run --hard --table.
+--hard and --big also make pictures for a blind test: all scenes of one prompt side by side, in a random
+order, without saying which setup made them. Give the scores with: python score_blind.py (or --big).
 """
 import csv
+import itertools
 import json
 import random
 import subprocess
@@ -29,7 +31,8 @@ PROMPTS = dict(MAIN_PROMPTS)
 SETUPS = {"full": "Full system", "novision": "Full system, vision off", "single": "One model, no supervisor"}
 KEYS = ["p1", "p2", "p3", "p4", "p5", "p6"]
 REPEATS = 3
-ROOT = Path("runs/compare")
+ROOT = Path("runs/compare/v2")
+SCORES = "blind_scores_v2.csv"
 NAME = "comparison"
 TITLE = "Comparison"
 INTRO = "Prompts 1 to 6"
@@ -39,6 +42,13 @@ HARD_PROMPTS = {
     "h2": "A steam locomotive 80 mm long standing on a straight piece of railway track",
     "h3": "A snowman 50 mm tall wearing a top hat, standing between two pine trees, on a 100 x 60 mm base",
     "h4": "A desk with a chair in front of it and a table lamp on the desk, on a 100 x 80 mm base",
+}
+
+# Large scenes, where objects can be modelled side by side. Chosen before any run was made.
+BIG_PROMPTS = {
+    "b1": "A playground on a 180 x 140 mm base: a slide, a swing, a seesaw, a climbing frame, a bench and a tree",
+    "b2": "A harbour on a 190 x 150 mm base: a lighthouse, a sailing boat, a crane, a fishing hut, an anchor and two barrels",
+    "b3": "A kitchen on a 190 x 150 mm base: a fridge, an oven, a sink, a dining table with four chairs around it, and a plant in a pot",
 }
 
 # What each prompt states, so a scene that leaves something out cannot score full marks.
@@ -55,16 +65,31 @@ FACTS = {
     "h2": [(("loco", "train", "engine"), 1, "80 long"), (("track", "rail"), 1, None)],
     "h3": [(("snowman",), 1, [None, None, 50]), (("tree", "pine"), 2, None), (("base",), 1, [100, 60, None])],
     "h4": [(("desk",), 1, None), (("chair",), 1, None), (("lamp",), 1, None), (("base",), 1, [100, 80, None])],
+    "b1": [(("slide",), 1, None), (("swing",), 1, None), (("seesaw", "see_saw"), 1, None), (("climb", "frame"), 1, None),
+           (("bench",), 1, None), (("tree",), 1, None), (("base",), 1, [180, 140, None])],
+    "b2": [(("lighthouse",), 1, None), (("boat",), 1, None), (("crane",), 1, None), (("hut", "shed"), 1, None),
+           (("anchor",), 1, None), (("barrel",), 2, None), (("base",), 1, [190, 150, None])],
+    "b3": [(("fridge",), 1, None), (("oven", "stove"), 1, None), (("sink",), 1, None), (("table",), 1, None),
+           (("chair",), 4, None), (("plant", "pot"), 1, None), (("base",), 1, [190, 150, None])],
 }
 
 
 def use_hard():
     """Switch this script to the harder scenes."""
     global KEYS, ROOT, NAME, TITLE, INTRO
-    KEYS, ROOT, NAME = list(HARD_PROMPTS), Path("runs/compare_hard"), "comparison_hard"
+    KEYS, ROOT, NAME = list(HARD_PROMPTS), Path("runs/compare/v2_hard"), "comparison_hard"
     TITLE = "Comparison on scenes outside the shape library"
     INTRO = "Four prompts that need shapes written by a model"
     PROMPTS.update(HARD_PROMPTS)
+
+
+def use_big():
+    """Switch this script to the large scenes."""
+    global KEYS, ROOT, NAME, TITLE, INTRO, SCORES
+    KEYS, ROOT, NAME, SCORES = list(BIG_PROMPTS), Path("runs/compare/v2_big"), "comparison_big", "blind_scores_big.csv"
+    TITLE = "Comparison on large scenes"
+    INTRO = "Three prompts with 6 to 9 objects that need shapes written by a model"
+    PROMPTS.update(BIG_PROMPTS)
 
 
 def facts_met(key, folder):
@@ -131,7 +156,7 @@ def read_rows():
 # ---------- blind test ----------
 
 def blind_folder():
-    return ROOT / "blind"
+    return Path("blind") / NAME
 
 
 def make_blind_test():
@@ -152,28 +177,27 @@ def make_blind_test():
         if labels:
             sheet({label: trimesh.load(folder_of(*j) / "scene.stl", force="mesh") for label, j in labels.items()},
                   out / f"{k}.png", columns=3, size=420)
-    with open("blind_scores.csv", "w", newline="", encoding="utf-8") as f:
+    with open(SCORES, "w", newline="", encoding="utf-8") as f:
         writer = csv.writer(f)
         writer.writerow(["scene", "score 1 to 5"])
         writer.writerows([label, ""] for label in key)
     (out / "key.json").write_text(json.dumps(key, indent=2), encoding="utf-8")
     print(f"\nBlind test: look at the pictures in {out} and give every scene 1 (not recognisable) to 5 "
-          "(clearly what was asked)\nin blind_scores.csv. Do not open key.json first. "
-          "Then run: python compare.py --hard --table")
+          f"(clearly what was asked).\nDo not open key.json first. Run: python score_blind.py{' --big' if NAME == 'comparison_big' else ''}")
 
 
 def blind_scores():
     """Score per run folder, or nothing if the test is not filled in completely."""
     try:
         key = json.loads((blind_folder() / "key.json").read_text(encoding="utf-8"))
-        with open("blind_scores.csv", newline="", encoding="utf-8-sig") as f:
+        with open(SCORES, newline="", encoding="utf-8-sig") as f:
             text = f.read().replace(";", ",").splitlines()[1:]  # Excel may write semicolons
         given = {row[0].strip(): float(row[1]) for row in csv.reader(text) if len(row) > 1 and row[1].strip()}
     except (OSError, ValueError):
         return {}
     if set(given) != set(key) or not all(1 <= v <= 5 for v in given.values()):
         if given:
-            print("blind_scores.csv is not complete, or has a score outside 1 to 5, so it is left out.")
+            print(f"{SCORES} is not complete, or has a score outside 1 to 5, so it is left out.")
         return {}
     return {key[label]: score for label, score in given.items()}
 
@@ -215,7 +239,13 @@ def write_tables(rows):
             "- **Time**: excludes failed API calls and the waiting after them, so a bad connection does not count."]
     if scores:
         out.append("- **Blind score**: given by a person from pictures that did not say which setup made them.")
-    if KEYS[0] in HARD_PROMPTS:
+        from evaluate import chance_looks
+        marks = {s: {k: [r["blind_score"] for r in rows if r["setup"] == s and r["prompt"] == k] for k in KEYS} for s in SETUPS}
+        if all(len(v) == REPEATS for m in marks.values() for v in m.values()):
+            for a, b in itertools.combinations(SETUPS, 2):
+                out.append(f"- **Chance**, {SETUPS[a]} against {SETUPS[b]}: p = {chance_looks(marks[a], marks[b]):.3f}. "
+                           "Below 0.05 would be a clear difference in blind scores.")
+    if KEYS[0] not in MAIN_PROMPTS:
         out += ["", "Prompts:", ""] + [f"- {k}: {PROMPTS[k]}" for k in KEYS]
     Path(f"{NAME}.md").write_text("\n".join(out) + "\n", encoding="utf-8")
     print("\n" + "\n".join(out[4:6 + len(SETUPS)]))
@@ -225,11 +255,13 @@ def write_tables(rows):
 if __name__ == "__main__":
     if "--hard" in sys.argv:
         use_hard()
+    elif "--big" in sys.argv:
+        use_big()
     if "--table" not in sys.argv:
         try:
             run_all()
         except KeyboardInterrupt:
             print("\nStopped. Run the same command again to continue.")
-    if "--hard" in sys.argv:
+    if "--hard" in sys.argv or "--big" in sys.argv:
         make_blind_test()
     write_tables(read_rows())

@@ -32,9 +32,10 @@ import numpy as np
 import trimesh
 
 import compare
-from run_prompts import PROMPTS
+from run_prompts import PROMPTS, outdated
 
-ROOT = Path("runs/evaluate")
+ROOT = Path("runs/evaluate/v2")
+BLIND = Path("blind/comparison_hard")
 SOURCE = Path("runs/p4")  # the living room that every edit starts from
 SETUPS = compare.SETUPS
 REPEATS = 3
@@ -75,8 +76,8 @@ def command(setup, task, n):
 
 
 def run_all():
-    if not (SOURCE / "report.json").exists():
-        sys.exit("The edits start from runs/p4. Make it first: python run_prompts.py p4")
+    if not (SOURCE / "report.json").exists() or outdated(SOURCE):
+        sys.exit("The edits start from runs/p4, made by this version. Make it first: python run_prompts.py p4 p8")
     todo = [j for j in jobs() if not (folder_of(*j) / "report.json").exists()]
     print(f"{len(jobs()) - len(todo)} runs are done, {len(todo)} to go")
     for i, job in enumerate(todo, 1):
@@ -160,14 +161,14 @@ def read_rows():
 # ---------- people's answers ----------
 
 def blind_key():
-    return json.loads(Path("runs/compare_hard/blind/key.json").read_text(encoding="utf-8"))
+    return json.loads((BLIND / "key.json").read_text(encoding="utf-8"))
 
 
 def ask_judge(name):
     from PIL import Image
     if not re.fullmatch(r"[A-Za-z0-9_-]{1,30}", name):
         sys.exit("Use a short name with letters and digits only.")
-    path = Path(f"checklist_{name}.csv")
+    path = Path(f"checklist_v2_{name}.csv")
     answers = {}
     if path.exists():
         with open(path, newline="", encoding="utf-8") as f:
@@ -180,7 +181,7 @@ def ask_judge(name):
         open_questions = [q for q in range(len(questions)) if any((m, q) not in answers for m in mine)]
         if not open_questions:
             continue
-        picture = Path("runs/compare_hard/blind") / f"{key}.png"
+        picture = BLIND / f"{key}.png"
         print(f"\n{key}. The person asked for: {compare.HARD_PROMPTS[key]}")
         try:
             Image.open(picture).show()
@@ -207,14 +208,14 @@ def read_judges():
     except OSError:
         return {}
     out = {}
-    for path in sorted(Path(".").glob("checklist_*.csv")):
+    for path in sorted(Path(".").glob("checklist_v2_*.csv")):
         with open(path, newline="", encoding="utf-8") as f:
             given = {(r["scene"], int(r["question"])): r["answer"] == "y" for r in csv.DictReader(f)}
         wanted = {(s, q) for s in scenes for q in range(len(QUESTIONS[s[:2]]))}
         if set(given) != wanted:
             print(f"{path} is not complete, so it is left out.")
             continue
-        out[path.stem[len("checklist_"):]] = {
+        out[path.stem[len("checklist_v2_"):]] = {
             s: np.mean([given[s, q] for q in range(len(QUESTIONS[s[:2]]))]) for s in scenes}
     return out
 
@@ -223,7 +224,7 @@ def agreement(judges):
     """How often two judges give the same answer, on average over all pairs."""
     answers = []
     for name in judges:
-        with open(f"checklist_{name}.csv", newline="", encoding="utf-8") as f:
+        with open(f"checklist_v2_{name}.csv", newline="", encoding="utf-8") as f:
             answers.append({(r["scene"], r["question"]): r["answer"] for r in csv.DictReader(f)})
     pairs = [np.mean([a[k] == b[k] for k in a]) for a, b in itertools.combinations(answers, 2)]
     return float(np.mean(pairs)) if pairs else None
@@ -343,7 +344,8 @@ def write_tables(rows, judges):
            + (f", who gave the same answer {agreement(judges):.0%} of the time" if len(judges) > 1 else "") + ".",
            "- Repairs and edits are measured by code. No model judges them.",
            "- The missing object is also taken out of the single model's conversation, so every setup has to notice it from the prompt.",
-           "- Pictures for the looks come from `compare.py --hard`, made before the last fixes to editing and vision."]
+           "- Pictures for the looks come from `compare.py --hard`, made by the same version of the code.",
+           "- The faults and edits are the ones that showed the weak spots of version 1 (results_v1), and version 2 was improved with them in mind."]
     failed = [r for r in rows if not r["success"]]
     out += ["", "## Runs that failed", ""] + ([f"- {SETUPS[r['setup']]}, {r['task']}, run {r['run']}: {r['problem']}" for r in failed] or ["None."])
     out += ["", "Edits: " + "; ".join(f"{k} = \"{v}\"" for k, v in EDITS.items()) + ". Every run is in `evaluation.csv`."]

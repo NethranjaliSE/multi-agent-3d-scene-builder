@@ -199,7 +199,8 @@ result = hull_shape + mast + sail
 """
 
 
-def test_custom_shape_is_written_repaired_and_built(tmp_path):
+def test_custom_shape_is_written_repaired_and_built(tmp_path, monkeypatch):
+    monkeypatch.setattr(config, "RIVALS", False)
     class Sailor(Team):
         replies = ["import os", BOAT.replace("move(cylinder(2.5, 30), 0, 0, 5)", "move(cylinder(2.5, 30), 40, 0, 5)"), BOAT]
 
@@ -324,7 +325,11 @@ def test_vision_cannot_repeat_an_edit(tmp_path):
     assert next(o for o in state["plan"]["objects"] if o["name"] == "bookshelf")["args"]["height"] == 70
 
 
-def test_wrong_edit_is_caught_by_the_numbers(tmp_path):
+def test_wrong_edit_is_caught_by_the_numbers(tmp_path, monkeypatch):
+    import edits
+    import measures
+    monkeypatch.setattr(edits, "not_asked_for", lambda *a: [])
+    monkeypatch.setattr(measures, "grow", lambda *a: None)  # normally code works out the new height itself
     twice = {"change": [{"name": "lamp", "set": {"x": 55, "y": 5}}, {"name": "bookshelf", "set": {"args": {"height": 80}}}]}
     team = Team("p4", fixes=[twice, GOOD_EDIT])
     state, report = edit_run(tmp_path, team)

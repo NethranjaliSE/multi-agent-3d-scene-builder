@@ -14,13 +14,15 @@ import inspect
 import io
 import itertools
 import json
+import math
 from pathlib import Path
 
 import numpy as np
 import trimesh
 
+import measures
 import shapes
-from checks import check_closed, result, run_all, to_manifold, to_trimesh
+from checks import MAX_SCENE, MIN_WALL, check_closed, result, run_all, to_manifold, to_trimesh
 
 SINK = 0.1        # how far an object sinks into what it rests on, so they fuse
 MIN_SPACING = 1   # clear space between objects that stand side by side
@@ -89,10 +91,22 @@ def check_format(plan):
 
 
 def fix_contradictions(plan):
-    """Something inside a box must fit in it. If it does not, shrink it to the
-    closest size that fits, and say so. Returns the list of changes."""
-    changes = []
+    """Solve sizes that cannot all be true, in the way that changes least, and say so.
+    Only sizes that code found in the prompt count as asked for ("stated", see measures.py).
+    Returns the list of changes."""
     by_name = {o["name"]: o for o in plan["objects"]}
+    return (_shrink_to_fit_inside(plan, by_name) + _thicken(plan) + _narrow_holes(plan)
+            + _scale_down(plan) + _too_big_for_what_it_stands_on(plan, by_name))
+
+
+def _local(o):
+    b = shapes.build_shape(o).bounding_box()
+    return [b[3] - b[0], b[4] - b[1], b[5] - b[2]]
+
+
+def _shrink_to_fit_inside(plan, by_name):
+    """Something inside a box must fit in it."""
+    changes = []
     for o in plan["objects"]:
         box = by_name.get(o.get("rests_on"))
         if not o.get("inside") or box is None or box["shape"] != "closed_box":
@@ -113,6 +127,140 @@ def fix_contradictions(plan):
             f"CONTRADICTION: '{o['name']}' measures {old} mm but must fit inside '{box['name']}', which "
             f"has only {[round(r + 0.8, 1) for r in room]} mm of space. '{o['name']}' was reduced to {new} mm. "
             f"It also touches the floor of '{box['name']}', because the scene must be one piece.")
+    return changes
+
+
+def _thicken(plan):
+    """A side thinner than a printable wall."""
+    changes = []
+    for o in plan["objects"]:
+        if shapes.is_organic(o):
+            continue
+        for key, (value, text, _) in (o.get("stated") or {}).items():
+            if value < MIN_WALL:
+                axis = "xyz".index(key)
+                measures.set_side(o, axis, MIN_WALL)
+                changes.append(f"CONTRADICTION: '{o['name']}' should be {text}, but walls must be at least {MIN_WALL} mm thick "
+                               f"to be printable. {MIN_WALL} mm was used.")
+    return changes
+
+
+def _narrow_holes(plan):
+    """A hole that is as wide as the block it goes through."""
+    changes = []
+    for o in plan["objects"]:
+        if o["shape"] != "block" or not o.get("hole_mm") or not o["args"].get("hole"):
+            continue
+        side = min(o["args"]["width"], o["args"]["depth"])
+        room = round(side - 2 * WALL, 2)
+        if o["args"]["hole"] > side - 2 * MIN_WALL and room > 1:
+            changes.append(f"CONTRADICTION: the hole of {o['hole_mm']:g} mm does not fit in '{o['name']}', which is only {side:g} mm "
+                           f"wide and needs walls around the hole. The hole was reduced to {room:g} mm.")
+            o["args"]["hole"] = o["hole_mm"] = room
+    return changes
+
+
+FIXED = {"steps", "shelves", "handrail"}  # counts and words, not lengths
+WALLS = {"wall", "top", "leg", "pole", "board", "rail"}
+
+
+def _scale_down(plan):
+    """Sizes from the prompt that make the scene larger than the 200 mm limit."""
+    # The longest chain of stated heights that stand on each other, and the widest stated side.
+    heights = {o["name"]: (o.get("stated") or {}).get("z", [0])[0] for o in plan["objects"]}
+    parent = {o["name"]: o.get("rests_on") for o in plan["objects"]}
+    inside = {o["name"] for o in plan["objects"] if o.get("inside")}
+
+    def chain(name):
+        return 0 if name is None else (0 if name in inside else heights[name]) + chain(parent[name])
+    tall = max(chain(n) for n in parent)
+    wide = max((v[0] for o in plan["objects"] for k, v in (o.get("stated") or {}).items() if k in "xy"), default=0)
+    total = _extents(plan)
+    if plan.get("scaled") or total is None or max(total) <= MAX_SCENE or max(tall, wide) < MAX_SCENE - 5:
+        return []
+    factor = math.floor(MAX_SCENE / max(total) * 995) / 1000
+    plan["scaled"] = factor
+    said = [f"'{o['name']}' ({v[1]})" for o in plan["objects"] for v in (o.get("stated") or {}).values() if v[0] >= MAX_SCENE - 60]
+    for o in plan["objects"]:
+        for k, v in o["args"].items():
+            if k in FIXED or isinstance(v, bool) or not isinstance(v, (int, float)):
+                continue
+            small = round(v * factor, 3)
+            o["args"][k] = max(small, min(v, 1.6)) if k in WALLS or (o["shape"] in ("block", "closed_box") and k == "height") else small
+        o["x"], o["y"] = round(o.get("x", 0) * factor, 3), round(o.get("y", 0) * factor, 3)
+        if o.get("hole_mm"):
+            o["hole_mm"] = o["args"].get("hole", o["hole_mm"] * factor)
+        for k in ("rise", "run", "width"):
+            if k in (o.get("steps") or {}):
+                o["steps"][k] = o["args"][k]
+        if o.get("size"):
+            real = _local(o)
+            o["size"] = [None if s is None else round(real[i], 3) for i, s in enumerate(o["size"])]
+    return [f"CONTRADICTION: {', '.join(dict.fromkeys(said))} would make the scene {max(total):.0f} mm long, but it may be at most "
+            f"{MAX_SCENE:.0f} mm each way. The whole scene was made smaller by the same factor, to {factor:.0%} of the sizes in the prompt."]
+
+
+def _extents(plan):
+    try:
+        whole = _union(build_solids(plan)).bounding_box()
+    except Exception:  # explained by the planner's own check
+        return None
+    return [whole[i + 3] - whole[i] for i in range(3)]
+
+
+def _footprint(o):
+    """Width and depth as the object stands, after its turn."""
+    x, y, _ = _local(o)
+    return [y, x] if o.get("turn", 0) in (90, 270) else [x, y]
+
+
+def _said(o, axis):
+    """The words of the prompt that give this side of the object, or None. axis is as it stands in the scene."""
+    axis = 1 - axis if o.get("turn", 0) in (90, 270) else axis
+    found = (o.get("stated") or {}).get("xy"[axis])
+    return found and found[1]
+
+
+def _too_big_for_what_it_stands_on(plan, by_name):
+    """Both sizes come from the prompt, so neither may simply be changed."""
+    changes = []
+    for parent in plan["objects"]:
+        mine = [o for o in plan["objects"] if o.get("rests_on") == parent["name"] and not o.get("inside")]
+        if not mine or not parent.get("stated"):
+            continue
+        room = _footprint(parent)
+        feet = {o["name"]: _footprint(o) for o in mine}
+        # One object is larger than its base. It can still be built exactly: it hangs over the edge.
+        for o in mine:
+            over = [k for k in (0, 1) if feet[o["name"]][k] > room[k] + 0.01 and _said(o, k) and _said(parent, k)]
+            if not over:
+                continue
+            o["overhang"] = over
+            if len(mine) == 1:
+                for k in over:
+                    o["xy"[k]] = parent.get("xy"[k], 0)
+            much = max(feet[o["name"]][k] - room[k] for k in over) / 2
+            changes.append(f"CONTRADICTION: '{o['name']}' ({_said(o, over[0])}) is larger than '{parent['name']}' ({_said(parent, over[0])}) "
+                           f"that it stands on. Both sizes are in the prompt, so both were kept, and '{o['name']}' hangs about {much:g} mm "
+                           f"over the edges.")
+        # Several objects that cannot stand next to each other, whichever way they are placed.
+        fixed = [o for o in mine if _said(o, 0) and _said(o, 1) and not o.get("overhang")]
+        impossible = sum(feet[o["name"]][0] * feet[o["name"]][1] for o in fixed) > room[0] * room[1] or any(
+            all(feet[a["name"]][k] + feet[b["name"]][k] + MIN_SPACING > room[k] for k in (0, 1))
+            for a, b in itertools.combinations(fixed, 2))
+        if len(fixed) > 1 and impossible and parent["shape"] in ("block", "closed_box") and not parent.get("turn"):
+            gap, row = 5, sorted(mine, key=lambda o: o.get("x", 0))
+            need = [sum(feet[o["name"]][0] for o in row) + gap * (len(row) + 1), max(f[1] for f in feet.values()) + 2 * gap]
+            at = parent.get("x", 0) - need[0] / 2 + gap
+            for o in row:
+                o["x"], o["y"] = round(at + feet[o["name"]][0] / 2, 3), parent.get("y", 0)
+                at += feet[o["name"]][0] + gap
+            for k in (0, 1):
+                if need[k] > room[k]:
+                    measures.set_side(parent, k, round(need[k], 3))
+            changes.append(f"CONTRADICTION: {', '.join(repr(o['name']) for o in row)} cannot all stand on '{parent['name']}' "
+                           f"({parent['stated'].get('x', parent['stated'].get('y', [0, '']))[1]}) without touching. '{parent['name']}' was "
+                           f"made larger, {max(need[0], room[0]):g} x {max(need[1], room[1]):g} mm, and the other sizes were kept.")
     return changes
 
 
@@ -168,11 +316,13 @@ def check_layout(plan, solids):
         tol = 0.05 if shapes.is_organic(o) else None
         for axis, want, got in zip("xyz", _expected_size(o) or [None] * 3, real):
             if want is not None and abs(want - got) > (want * tol if tol else 0.5):
-                errors.append(f"{name}: size says {axis} = {want} but the shape measures {got:.1f}. "
-                              f"Correct args, or set that size to null if the prompt does not state it.")
+                said = o.get("stated") and any(abs(v[0] - want) < 0.01 for v in o["stated"].values())
+                errors.append(f"{name}: size says {axis} = {want} but the shape measures {got:.1f}. " + (
+                    "The prompt states this size, so correct args or use another shape." if said else
+                    "Correct args, or set that size to null if the prompt does not state it."))
         if o.get("rests_on") is not None:
             p = solids[o["rests_on"]].bounding_box()
-            if b[0] < p[0] - 0.01 or b[1] < p[1] - 0.01 or b[3] > p[3] + 0.01 or b[4] > p[4] + 0.01:
+            if any(b[k] < p[k] - 0.01 or b[k + 3] > p[k + 3] + 0.01 for k in (0, 1) if k not in (o.get("overhang") or [])):
                 errors.append(f"{name} covers {_span(solids[name])}, which goes past the edge of "
                               f"{o['rests_on']} ({_span(solids[o['rests_on']])}). Move or shrink it.")
     for a, b in itertools.combinations(by_name, 2):
@@ -259,6 +409,7 @@ def check_scene(plan, folder):
     else:
         objects = {o["name"]: {"mesh": meshes[o["name"]], "size": _expected_size(o),
                                "holes": o.get("holes"), "organic": shapes.is_organic(o),
+                               "hole_mm": o.get("hole_mm"), "steps": o.get("steps"), "turn": o.get("turn", 0),
                                "rests_on": o.get("rests_on")} for o in plan["objects"]}
         scene = to_trimesh(_union({n: to_manifold(m) for n, m in meshes.items()}))
         scene.export(folder / "scene.stl")

@@ -107,7 +107,7 @@ def test_prompt_facts_accept_a_right_scene(key, tmp_path):
 
 def test_blind_test_hides_the_setups_and_scores_reach_the_table(tmp_path, monkeypatch):
     monkeypatch.chdir(tmp_path)
-    for name in ("KEYS", "ROOT", "NAME", "TITLE", "INTRO"):
+    for name in ("KEYS", "ROOT", "NAME", "TITLE", "INTRO", "SCORES"):
         monkeypatch.setattr(compare, name, getattr(compare, name))
     compare.use_hard()
     monkeypatch.setattr(compare, "KEYS", ["h4"])
@@ -117,13 +117,13 @@ def test_blind_test_hides_the_setups_and_scores_reach_the_table(tmp_path, monkey
         folder.mkdir(parents=True)
         solo(folder, use("plan", **plan("p1")), *END)
     compare.make_blind_test()
-    sheet = (tmp_path / "blind_scores.csv").read_text()
+    sheet = (tmp_path / "blind_scores_v2.csv").read_text()
     assert "h4-C" in sheet and "single" not in sheet
     assert (compare.blind_folder() / "h4.png").exists()
     key = json.loads((compare.blind_folder() / "key.json").read_text())
     points = {"full_h4_1": 5, "novision_h4_1": 3, "single_h4_1": 2}
     lines = ["scene;score 1 to 5"] + [f"{label};{points[name]}" for label, name in key.items()]
-    (tmp_path / "blind_scores.csv").write_text("\n".join(lines))
+    (tmp_path / "blind_scores_v2.csv").write_text("\n".join(lines))
     compare.write_tables(compare.read_rows())
     text = (tmp_path / "comparison_hard.md").read_text()
-    assert "blind score" in text and "| 5.00 |" in text and "| 2.00 |" in text
+    assert "blind score" in text and "**Chance**, Full system against One model" in text and "| 5.00 |" in text and "| 2.00 |" in text

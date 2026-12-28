@@ -1,0 +1,55 @@
+setup,kind,task,run,success,problem,status,steps,cost,tokens,seconds
+full,repair,float,1,True,,finished,8,0.001522,13026,76.9
+novision,repair,float,1,True,,finished,7,0.001343,10427,83.2
+single,repair,float,1,True,,finished,9,0.001287,36609,98.9
+full,repair,tear,1,True,,finished,10,0.001613,15290,91.6
+novision,repair,tear,1,True,,finished,7,0.000896,8754,58.0
+single,repair,tear,1,True,,finished,12,0.002613,58879,150.9
+full,repair,missing,1,True,,finished,12,0.002296,17892,155.7
+novision,repair,missing,1,True,,finished,9,0.001479,13854,93.4
+single,repair,missing,1,True,,finished,7,0.000869,27313,64.1
+full,edit,swap,1,True,,finished,7,0.002417,17691,144.7
+novision,edit,swap,1,False,the lamp is on the same side,stopped,3,0.000105,956,11.6
+single,edit,swap,1,True,,finished,8,0.00157,22038,19.0
+full,edit,onto,1,True,,finished,7,0.001483,13697,67.5
+novision,edit,onto,1,True,,finished,6,0.001162,10471,23.2
+single,edit,onto,1,True,,finished,5,0.000764,18330,9.1
+full,edit,wider,1,True,,finished,7,0.001389,12695,28.9
+novision,edit,wider,1,True,,finished,6,0.00116,11076,33.2
+single,edit,wider,1,True,,finished,5,0.000696,18607,28.9
+full,repair,float,2,True,,finished,8,0.001626,11596,42.3
+novision,repair,float,2,True,,finished,7,0.001152,9562,29.5
+single,repair,float,2,True,,finished,9,0.000847,34775,24.0
+full,repair,tear,2,True,,finished,10,0.002267,14723,55.1
+novision,repair,tear,2,True,,finished,7,0.000931,8723,35.1
+single,repair,tear,2,True,,finished,10,0.004111,48071,47.0
+full,repair,missing,2,True,,finished,10,0.002331,18017,97.0
+novision,repair,missing,2,True,,finished,8,0.001235,13014,51.8
+single,repair,missing,2,True,,finished,8,0.000823,31392,40.0
+full,edit,swap,2,True,,finished,6,0.002703,22138,113.2
+novision,edit,swap,2,True,,finished,5,0.001794,13478,57.6
+single,edit,swap,2,True,,finished,5,0.00125,21117,25.0
+full,edit,onto,2,False,"floor_lamp changed by [-8.0, -8.0, -20.0] mm",finished,6,0.00169,13549,67.2
+novision,edit,onto,2,True,,finished,10,0.002734,20769,97.0
+single,edit,onto,2,True,,finished,6,0.000983,22755,15.9
+full,edit,wider,2,True,,finished,12,0.003821,30554,94.0
+novision,edit,wider,2,True,,finished,6,0.001259,14195,48.2
+single,edit,wider,2,True,,finished,5,0.000639,18371,16.2
+full,repair,float,3,True,,finished,8,0.001848,11716,68.7
+novision,repair,float,3,True,,finished,7,0.000935,8518,51.2
+single,repair,float,3,True,,finished,8,0.001454,29955,37.6
+full,repair,tear,3,True,,finished,8,0.001557,11040,48.0
+novision,repair,tear,3,True,,finished,9,0.001472,11039,47.6
+single,repair,tear,3,True,,finished,8,0.000465,29221,28.6
+full,repair,missing,3,True,,finished,9,0.00215,16064,56.4
+novision,repair,missing,3,True,,finished,9,0.001249,13430,45.6
+single,repair,missing,3,True,,finished,7,0.000868,27086,27.9
+full,edit,swap,3,True,,finished,7,0.002715,17926,62.0
+novision,edit,swap,3,True,,finished,5,0.00234,13146,42.9
+single,edit,swap,3,True,,finished,5,0.000973,19344,14.5
+full,edit,onto,3,False,"floor_lamp changed by [-2.0, -2.0, -0.0] mm",finished,7,0.001887,13754,37.0
+novision,edit,onto,3,True,,finished,5,0.000892,9251,22.1
+single,edit,onto,3,True,,finished,5,0.000801,18414,10.3
+full,edit,wider,3,True,,finished,6,0.001646,12111,30.8
+novision,edit,wider,3,False,"sofa changed by [0.0, 10.0, 0.0] mm",finished,10,0.002168,21808,58.9
+single,edit,wider,3,True,,finished,5,0.000725,18517,9.3

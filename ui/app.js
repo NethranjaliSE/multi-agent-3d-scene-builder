@@ -11,7 +11,8 @@ const DOING = { planner: "Planner writes the plan", modeller: "Modeller writes a
   fixer: "Fixer changes the plan", finish: "Supervisor ends the run", plan: "Plan the scene", change: "Change the plan",
   shape: "Write a shape", build: "Build the objects", check: "Measure the files", look: "Look at the scene", none: "Reply could not be used" };
 const CHECKS = { closed_mesh: "Closed mesh", one_piece: "One piece", size: "Size", contact: "Contact", overlap: "Overlap",
-  through_holes: "Through-holes", printable_fit: "Fits the printer", printable_wall: "Wall thickness", round_trip: "Loads again", layout: "Layout" };
+  through_holes: "Through-holes", printable_fit: "Fits the printer", printable_wall: "Wall thickness", round_trip: "Loads again", layout: "Layout",
+  through_hole_size: "Hole diameter", steps: "Steps" };
 const STATUS = { running: "building", paused: "stopped, can continue", finished: "", stopped: "reached a limit", failed: "failed" };
 
 let current = null, run = null, shown = "", onMat = "", tab = "checks", panelText = "", stepsText = "", editing = null, timer = null, turnOfRun = 0;

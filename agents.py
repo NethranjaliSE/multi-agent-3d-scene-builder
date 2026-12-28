@@ -7,19 +7,25 @@ import base64
 import copy
 import json
 import re
+import threading
+import zlib
 from pathlib import Path
 
 import numpy as np
 
 import config
+import edits
 import faults
 import sandbox
 import shapes
 from checks import MIN_WALL, check_closed, check_holes, check_one_piece, shells, thinnest_wall, to_trimesh
-from llm import LLMError
+from llm import BudgetExceeded, LLMError
 from planner import SYSTEM, add_changes, make_plan, read_json, review
-from render import scene_sheet
+from render import closeup, scene_sheet
 from scene import build_objects, build_solids, check_scene, load_objects
+from team import together
+
+STATE = threading.Lock()  # vision and the auditor may work at the same time
 
 
 def ask_json(llm, model, messages, agent, reason, max_tokens=6000, tries=2):
@@ -57,8 +63,9 @@ MODEL_PROMPT = """Write code for one small 3D-printable object.
 
 Object: {name}: {describe}
 It belongs to this scene: "{prompt}"
+{around}Make only this object. The others are made by someone else.
 Size: {width} wide (x), {depth} deep (y), {height} high (z) mm. Your result is scaled to exactly
-this size, so build it close to these proportions. The front faces the viewer, towards -y.
+this size, so build it close to these proportions.
 
 {guide}
 
@@ -69,6 +76,8 @@ Rules:
 - Every wall, rod and plate must be at least 2 mm thick, also after scaling.
 - Do not hollow things out unless the description needs an opening.
 - Give it a flat bottom to stand on.
+- Its front faces the viewer, towards -y, unless the description says that it is seen from its side.
+  Code turns the finished object afterwards ("turn" in the plan), so never turn it yourself.
 - Use 4 to 12 simple, chunky parts that make the object recognisable from its outline alone.
 
 Example 1, a wishing well:
@@ -133,24 +142,62 @@ def shape_problems(o, code, raw):
     return problems
 
 
-def write_shape(llm, o, prompt, folder, models, log=print):
-    """Ask for code until the shape has no problems. Returns (code, problems, tries)."""
+def surroundings(plan, name):
+    """What stands around one object, in words, so its modeller knows what it is used with."""
+    boxes = {}
+    for n, solid in build_solids(plan).items():
+        b = solid.bounding_box()
+        boxes[n] = [list(b[:3]), list(b[3:])]
+    grounds = {o["name"] for o in plan["objects"] if o.get("rests_on") is None}
+    words = [f"{relation(boxes[name], boxes[n])} {n}" for n in boxes
+             if n != name and n not in grounds and relation(boxes[name], boxes[n])]
+    o = next(o for o in plan["objects"] if o["name"] == name)
+    text = f"In the scene it is {', '.join(words[:6])}. " if words else ""
+    return text + (f"Code will turn it by {o['turn']} degrees. " if o.get("turn") else "")
+
+
+def as_picture(path):
+    data = base64.b64encode(Path(path).read_bytes()).decode()
+    return {"type": "image_url", "image_url": {"url": f"data:image/png;base64,{data}"}}
+
+
+def shape_mesh(o, code):
+    return to_trimesh(shapes.build_shape({**o, "code": code}))
+
+
+def write_shape(llm, o, prompt, folder, models, log=print, around="", tag=""):
+    """Ask for code until the shape has no problems. Returns (code, problems, tries).
+    With o["draft"] it repairs that version. Complaints of vision go with it word for word,
+    and models that can see also get a close-up picture of the shape."""
     first = [{"role": "user", "content": MODEL_PROMPT.format(
-        name=o["name"], describe=o["describe"], prompt=prompt, guide=sandbox.GUIDE, **o["args"])}]
+        name=o["name"], describe=o["describe"], prompt=prompt, guide=sandbox.GUIDE, around=around, **o["args"])}]
     best, messages, reason = None, first, f"write the shape of {o['name']}"
+    draft = o.get("draft") or {}
+    complaints, picture = list(draft.get("complaints") or []), None
+    jobs = Path(folder) / "jobs"
+    done = len(list(jobs.glob(f"{o['name']}_*"))) if jobs.exists() else 0
 
     def ask_again(code, problems):
         return first + [{"role": "assistant", "content": f"```python\n{code}\n```"}, {"role": "user", "content":
-                        "Problems with this code:\n- " + "\n- ".join(problems)
+                        "Problems with this code:\n- " + "\n- ".join(problems + [c for c in complaints if c not in problems])
                         + "\nKeep what works. Reply with the full corrected code."}]
-    if o.get("draft"):  # repair the last version instead of starting from nothing
-        messages = ask_again(o["draft"]["code"], o["draft"]["problems"] or ["it must match the description above"])
-        reason = f"repair the shape of {o['name']}"
-    jobs = Path(folder) / "jobs"
-    done = len(list(jobs.glob(f"{o['name']}_*"))) if jobs.exists() else 0
+    if draft:  # repair the last version instead of starting from nothing
+        messages = ask_again(draft["code"], list(draft["problems"]) or complaints or ["it must match the description above"])
+        reason = f"repair the shape of {o['name']}" + (f": {complaints[0]}" if complaints else "")
+        if complaints:
+            try:
+                picture = Path(folder) / f"closeup_{o['name']}_{done + 1}.png"
+                closeup({o["name"]: shape_mesh(o, draft["code"])}, picture)
+            except Exception:  # the words alone still help
+                picture = None
     for attempt, model in enumerate(models, 1):
+        sent = messages
+        if picture and model in config.SEES:
+            sent = messages[:-1] + [{"role": "user", "content": [
+                {"type": "text", "text": messages[-1]["content"] + "\nThe picture shows how it looked when this was said."},
+                as_picture(picture)]}]
         try:
-            code = read_code(llm.chat(model, messages, agent="modeller", reason=reason[:200], max_tokens=16000))
+            code = read_code(llm.chat(model, sent, agent="modeller", reason=reason[:200], max_tokens=16000))
         except LLMError:
             if best is None:
                 raise
@@ -158,7 +205,7 @@ def write_shape(llm, o, prompt, folder, models, log=print):
         try:
             if not code:
                 raise sandbox.SandboxError("the reply was empty. Think less and reply with the code")
-            raw = sandbox.run_code(code, jobs / f"{o['name']}_{done + attempt}")
+            raw = sandbox.run_code(code, jobs / f"{o['name']}_{tag}{done + attempt}")
             problems = shape_problems(o, code, raw)
             if best is None or len(problems) < len(best[1]):
                 best = (code, problems)
@@ -174,30 +221,171 @@ def write_shape(llm, o, prompt, folder, models, log=print):
     return best[0], best[1], len(models)
 
 
-def modeller(state, llm, folder, instruction):
-    """Writes code for custom objects, or repairs shapes that still have problems."""
-    done, weak = [], state["weak"]
+CHOOSE_PROMPT = """Two versions of one 3D model were made. Row 1 shows version A, row 2 shows version B.
+Wanted: {name}: {describe}
+It belongs to this scene: "{prompt}"
+{complaints}
+Choose the version that a stranger would recognise more easily: all its parts are there, in the right place,
+the right way up, and in good proportion. Simple, stylised shapes are fine. Colour and texture do not exist here.
+"mistakes" lists only what is clearly wrong in the version you chose, such as a part that is missing or upside down.
+It is usually empty. Reply with one JSON object only:
+{{"best": "A", "why": "short reason", "mistakes": []}}"""
+
+
+def choose_version(llm, o, one, two, prompt, folder, complaints=()):
+    """Vision compares two versions of a shape in close-up. Returns (index, why, mistakes)."""
+    swap = zlib.crc32(o["name"].encode()) % 2  # so that no model is always version A
+    versions = [two, one] if swap else [one, two]
+    try:
+        number = len(list(Path(folder).glob(f"choice_{o['name']}_*.png"))) + 1
+        path = Path(folder) / f"choice_{o['name']}_{number}.png"
+        closeup({"A": shape_mesh(o, versions[0]), "B": shape_mesh(o, versions[1])}, path, size=300)
+        data = ask_json(llm, config.VISION, [{"role": "user", "content": [{"type": "text", "text": CHOOSE_PROMPT.format(
+            name=o["name"], describe=o["describe"], prompt=prompt, complaints=(
+                "One of them was made to solve this: " + "; ".join(complaints)) if complaints else "")}, as_picture(path)]}],
+            "vision", f"choose the better of two versions of {o['name']}")
+        best = str(data.get("best", "A")).strip().upper()[:1]
+        mistakes = data.get("mistakes") if isinstance(data.get("mistakes"), list) else []
+        return (best == "B") ^ bool(swap), str(data.get("why") or ""), [str(m) for m in mistakes if str(m).strip()][:3]
+    except BudgetExceeded:
+        raise
+    except Exception:  # no choice is no reason to lose both versions
+        return int(bool(complaints)), "vision could not choose", []
+
+
+def new_shape(state, llm, o, folder, around):
+    """Two different models write the shape side by side, and vision picks one.
+    Without vision nobody could choose, so then the models only take turns."""
+    if not (config.RIVALS and state["use_vision"]) or o.get("draft"):
+        models = config.REPAIRERS if (o.get("draft") or {}).get("complaints") else config.MODELLERS
+        return (*write_shape(llm, o, state["prompt"], folder, models, around=around), "", [])
+    pair = config.MODELLERS[:2]
+    tries = together([lambda m=m, t=t: write_shape(llm, o, state["prompt"], folder, [m, m], around=around, tag=t)
+                      for m, t in zip(pair, "ab")])
+    for _, error in tries:
+        if isinstance(error, (BudgetExceeded, KeyboardInterrupt)):
+            raise error
+    done = [(r, m) for (r, error), m in zip(tries, pair) if r]
+    if not done:
+        raise tries[0][1]
+    count = sum(r[2] for r, _ in done)
+    good = [(r, m) for r, m in done if not r[1]]
+    if len(good) == 2:
+        pick, why, mistakes = choose_version(llm, o, good[0][0][0], good[1][0][0], state["prompt"], folder)
+        (code, _, _), model = good[pick]
+        return code, [], count, f"vision chose the version of {model.split('/')[-1]}: {why[:160]}", mistakes
+    if good:
+        return good[0][0][0], [], count, "", []
+    (code, problems, _), _ = min(done, key=lambda d: len(d[0][1]))  # neither is right, so repair the better one
+    repaired = write_shape(llm, {**o, "draft": {"code": code, "problems": problems}}, state["prompt"], folder, pair, around=around)
+    if len(repaired[1]) <= len(problems):
+        code, problems = repaired[:2]
+    return code, problems, count + repaired[2], "", []
+
+
+def complaints(state):
+    """{custom object: [what vision says is wrong with its shape]}, as far as the modeller may still try."""
+    if not state["plan"]:
+        return {}
+    old = {o["name"] for o in state["original"]["objects"]} if state["edit"] else set()
+    out = {}
     for o in state["plan"]["objects"]:
-        name = o["name"]
-        if o["shape"] != "custom" or (o.get("code") and name not in weak):
+        if o["shape"] != "custom" or not o.get("code") or o["name"] in old:
             continue
+        if state["retries"].get(o["name"], 0) >= config.MAX_RETRIES:
+            continue
+        said = [i for i in state["issues"] if i["from"] == "vision"
+                and str(i.get("object")).strip().lower().replace(" ", "_") == o["name"].lower()]
+        if said:
+            out[o["name"]] = said
+    return out
+
+
+def in_words(issues):
+    return [f"someone looked at a picture of it and said: {i['problem']}" + (f". Suggestion: {i['fix']}" if i.get("fix") else "")
+            for i in issues]
+
+
+def twins(plan, o):
+    """Other custom objects that are described in the same words with the same sizes: four equal chairs."""
+    def kind(x):
+        return (" ".join(str(x.get("describe")).lower().split()), sorted(x["args"].items()), bool(x.get("organic")), x.get("holes"))
+    return [x for x in plan["objects"] if x is not o and x["shape"] == "custom" and o["shape"] == "custom" and kind(x) == kind(o)]
+
+
+def modeller(state, llm, folder, instruction):
+    """Writes code for custom objects, or repairs shapes with defects or complaints. All of them at the same time."""
+    weak, said = state["weak"], complaints(state)
+    todo = [o for o in state["plan"]["objects"] if o["shape"] == "custom"
+            and (not o.get("code") or o["name"] in weak and state["retries"].get(o["name"], 0) < config.MAX_RETRIES or o["name"] in said)]
+
+    seen = []  # equal things are written once and shared
+    for o in todo:
+        if not any(o is t or o.get("code") == t.get("code") and not o.get("draft") and o in twins(state["plan"], t) for t in seen):
+            seen.append(o)
+    todo = seen
+
+    def work(o):
+        name, around = o["name"], surroundings(state["plan"], o["name"])
+        if not o.get("code"):
+            return new_shape(state, llm, o, folder, around)
+        words = in_words(said.get(name, []))
+        draft = {"code": o["code"], "problems": weak.get(name, []), "complaints": words}
+        code, problems, tries = write_shape(llm, {**o, "draft": draft}, state["prompt"], folder,
+                                            config.REPAIRERS if words else config.MODELLERS, around=around)
+        if len(problems) > len(weak.get(name, [])):
+            return o["code"], weak.get(name, []), tries, "the earlier version was better and was kept", []
+        if words:  # the new version must really look better than the old one
+            new, why, mistakes = choose_version(llm, o, o["code"], code, state["prompt"], folder, words)
+            if not new:
+                return o["code"], weak.get(name, []), tries, f"vision still prefers the earlier version: {why[:160]}", []
+            return code, problems, tries, f"vision prefers the new version: {why[:160]}", mistakes
+        return code, problems, tries, "", []
+    answers = together([lambda o=o: work(o) for o in todo], config.AT_ONCE)
+    done, errors, changed = [], [], False
+    for o, (answer, error) in zip(todo, answers):
+        name = o["name"]
         if o.get("code"):
             state["retries"][name] = state["retries"].get(name, 0) + 1
-            o["draft"] = {"code": o["code"], "problems": weak[name]}
-        code, problems, tries = write_shape(llm, o, state["prompt"], folder, config.MODELLERS)
-        if o.get("code") and len(problems) > len(weak[name]):
-            code, problems = o["code"], weak[name]  # the old version was better
+        if error is not None:
+            errors.append((name, error))
+            continue
+        code, problems, tries, remark, mistakes = answer
+        changed |= o.get("code") != code
+        for t in twins(state["plan"], o):
+            if t.get("code") == o.get("code") and not t.get("draft"):
+                t["code"] = code
+                weak.pop(t["name"], None)
+                if problems:
+                    weak[t["name"]] = problems
+        if name in said:
+            gone = [i["problem"] for i in said[name]]
+            state["issues"] = [i for i in state["issues"] if i["problem"] not in gone]
+            if o["code"] == code:
+                state["dismissed"] += gone  # tried, compared in close-up, and not better
+            elif state["looks"] >= config.MAX_LOOKS:
+                state["not_rechecked"] = state["not_rechecked"] + said[name]
         o["code"] = code
         o.pop("draft", None)
         weak.pop(name, None)
         if problems:
             weak[name] = problems
-        done.append(f"{name} ({tries} attempt(s)" + (f", still has problems: {'; '.join(problems)[:300]})" if problems else ")"))
-    state["checked"] = state["seen"] = False
-    return "Wrote " + ", ".join(done)
+        if mistakes and state["retries"].get(name, 0) < config.MAX_RETRIES:
+            state["issues"] += [{"from": "vision", "object": name, "problem": f"{name}: {m}", "fix": ""} for m in mistakes
+                                if f"{name}: {m}" not in state["dismissed"]]
+        done.append(f"{name} ({tries} attempt(s)" + (f", {remark}" if remark else "")
+                    + (f", still has problems: {'; '.join(problems)[:300]}" if problems else "")
+                    + (f", but vision sees a mistake: {'; '.join(mistakes)[:200]}" if mistakes else "") + ")")
+    if changed:
+        state["checked"] = state["seen"] = False
+    for _, error in errors:
+        if isinstance(error, (BudgetExceeded, KeyboardInterrupt)) or not done:
+            raise error
+    return ("Wrote " + ", ".join(done) if done else "No shape needed work") + "".join(f". {n} failed: {str(e)[:150]}" for n, e in errors)
 
 
 def builder(state, llm, folder, instruction):
+    state["damaged"] = []
     names = build_objects(state["plan"], folder, state["built"])
     if names:
         state["checked"] = state["seen"] = False
@@ -211,6 +399,7 @@ def checker(state, llm, folder, instruction):
     results, damaged = check_scene(state["plan"], folder)
     state["checks_run"] += 1
     state["results"], state["checked"] = results, True
+    state["damaged"] = damaged
     for name in damaged:
         state["built"].pop(name, None)  # makes the builder do this one again
     failed = [r for r in results if not r["passed"]]
@@ -228,7 +417,7 @@ VISION_PROMPT = """You inspect pictures of a small 3D model. The person asked fo
 The picture shows the same model from several sides. In the front view, left is the left
 of the scene, and objects "in front" are nearer to you. Colours only tell objects apart:
 {legend}
-Where things stand, measured by code: {places}
+Where things stand, measured by code: {places}{turned}
 {settled}
 Code has already checked sizes, gaps, overlaps and wall thickness, so do not judge those.
 In views from an angle, things can hide each other. The measured positions are always right: never
@@ -344,6 +533,23 @@ def places(meshes):
     return "; ".join(out) or "nothing stands side by side here"
 
 
+def turned(plan):
+    """Which way things were turned. In a picture the back of a chair is easy to take for its front."""
+    ways = {90: "to the right", 180: "away from the viewer", 270: "to the left"}
+    words = [f"{o['name']} faces {ways[o['turn']]}" for o in plan["objects"] if o.get("turn") in ways and not shapes.is_organic(o)]
+    return ". Turned by the plan: " + ", ".join(words) if words else ""
+
+
+def outside_the_edit(issue, state):
+    """True for a remark on something that the requested change does not mention, so it must stay as it is."""
+    if not state["edit"]:
+        return False
+    allowed = edits.scope(state["edit"], state["original"]["objects"])
+    name = str(issue.get("object")).strip().lower().replace(" ", "_")
+    return allowed is not None and name not in {n.lower() for n in allowed} and any(
+        name == o["name"].lower() for o in state["original"]["objects"])
+
+
 def about_settled_size(issue, settled):
     """True for a remark on the size of something whose size could not be as asked."""
     text = f"{issue.get('object')} {issue['problem']}".lower()
@@ -358,23 +564,26 @@ def vision(state, llm, folder, instruction):
     path = Path(folder) / f"vision_{state['looks']}.png"
     legend = scene_sheet(meshes, path, cutaway=any(o.get("inside") for o in state["plan"]["objects"]))
     settled = [n for n in state["plan"]["notes"] if n.startswith("CONTRADICTION")]
-    text = VISION_PROMPT.format(prompt=state["prompt"], places=places(meshes), settled=(
+    impossible = [n for n in state["plan"]["notes"] if n.startswith("NOT POSSIBLE")]
+    text = VISION_PROMPT.format(prompt=state["prompt"], places=places(meshes), turned=turned(state["plan"]), settled=(
         "The scene was changed afterwards. You cannot see how it was before, and code compares the two versions, "
-        "so do not judge whether that change was made.\n" if state["edit"] else "") + (
-        "The request contradicts itself. Code has already solved and reported this, so it is NOT a mistake:\n"
-        + "\n".join(settled) + "\n") if settled else "",
+        "so do not judge whether that change was made.\n" if state["edit"] else "") + ((
+        "The request cannot be built exactly as written. This is already solved and reported, so it is NOT a mistake:\n"
+        + "\n".join(settled + impossible) + "\n") if settled or impossible else ""),
                                 legend=", ".join(f"{n} is {c}" for n, c in legend.items()))
     image = "data:image/png;base64," + base64.b64encode(path.read_bytes()).decode()
     data = ask_json(llm, config.VISION, [{"role": "user", "content": [
         {"type": "text", "text": text}, {"type": "image_url", "image_url": {"url": image}}]}],
         "vision", instruction or "look at the scene")
     found = [i for i in data.get("issues") or [] if isinstance(i, dict) and i.get("problem")]
-    ignored = [i for i in found if about_settled_size(i, settled) or (state["edit"] and about_the_edit(i))]
+    ignored = [i for i in found if about_settled_size(i, settled) or (state["edit"] and about_the_edit(i))
+               or outside_the_edit(i, state)]
     found = [i for i in found if i not in ignored]
-    state["issues"] = [i for i in state["issues"] if i["from"] != "vision"] + [
-        {"from": "vision", "object": str(i.get("object")), "problem": str(i["problem"]),
-         "fix": str(i.get("fix", ""))} for i in found if str(i["problem"]) not in state["dismissed"]]
-    state["seen"] = True
+    with STATE:
+        state["issues"] = [i for i in state["issues"] if i["from"] != "vision"] + [
+            {"from": "vision", "object": str(i.get("object")), "problem": str(i["problem"]),
+             "fix": str(i.get("fix", ""))} for i in found if str(i["problem"]) not in state["dismissed"]]
+        state["seen"] = True
     new = [i["problem"] for i in state["issues"] if i["from"] == "vision"]
     return f"Looked at {path.name}. Saw {data.get('seen')}. " + (
         f"{len(new)} issue(s): {'; '.join(new)}" if new else "No issues.") + (
@@ -444,9 +653,10 @@ def auditor(state, llm, folder, instruction):
                           "fix": f"add {count - len(matched)} more"})
     if state["edit"]:
         found += audit_edit(state, llm)
-    state["issues"] = [i for i in state["issues"] if i["from"] != "auditor"] + [
-        i for i in found if i["problem"] not in state["dismissed"]]
-    state["audited"] = True
+    with STATE:
+        state["issues"] = [i for i in state["issues"] if i["from"] != "auditor"] + [
+            i for i in found if i["problem"] not in state["dismissed"]]
+        state["audited"] = True
     return "; ".join(i["problem"] for i in found) or "Everything in the prompt is in the plan."
 
 
@@ -456,8 +666,9 @@ Current plan: {plan}
 
 Problems to solve:
 {problems}
-{instruction}
+{settled}{instruction}
 Change as little as possible. Objects you do not mention stay exactly as they are.
+If something faces the wrong way, change its "turn".
 If an object moves, also move whatever rests on it. If a size the request states has changed,
 update "size" too. If a custom object looks wrong, give it a better "describe" and it will be
 modelled again. You may dismiss a problem reported by "vision" if it is clearly mistaken,
@@ -476,8 +687,12 @@ Measured so far, before -> now:
 {facts}
 Words such as "10 mm taller" or "the other side" are relative to the scene BEFORE the edit, never to
 the current plan. Work out the final value from BEFORE and set exactly that. Never apply a change twice.
-Do not touch objects the request does not mention.
 """
+
+
+# Every setup gets this rule, and code checks it for every setup (edits.py).
+KEEP_THE_REST = """Everything the request does not mention must stay exactly the same. An object that only moves keeps its
+size and its shape. An object that only gets wider keeps its depth and height. Code refuses anything else."""
 
 
 def open_problems(state):
@@ -491,7 +706,7 @@ def open_problems(state):
 PLAN_KEYS = {"shape", "args", "size", "holes", "rests_on", "inside", "x", "y", "turn", "describe", "organic"}
 
 
-def apply_fix(plan, fix, weak=None):
+def apply_fix(plan, fix, weak=None, said=None):
     plan = copy.deepcopy(plan)
     by_name = {o["name"]: o for o in plan["objects"]}
     for c in fix.get("change") or []:
@@ -507,7 +722,8 @@ def apply_fix(plan, fix, weak=None):
         if "describe" in new or new.get("shape", o["shape"]) != o["shape"]:
             code = o.pop("code", None)  # the shape must be written again
             if code and new.get("shape", "custom") == "custom":
-                o["draft"] = {"code": code, "problems": list((weak or {}).get(o["name"], []))}
+                o["draft"] = {"code": code, "problems": list((weak or {}).get(o["name"], [])),
+                              "complaints": in_words((said or {}).get(o["name"], []))}
         o.update(new)
     gone = set(fix.get("remove") or [])
     plan["objects"] = [o for o in plan["objects"] if o["name"] not in gone] + list(fix.get("add") or [])
@@ -520,16 +736,25 @@ def fixer(state, llm, folder, instruction, attempts=3):
                         for i, p in enumerate(problems, 1))
     messages = [{"role": "system", "content": SYSTEM}, {"role": "user", "content": FIX_PROMPT.format(
         prompt=state["prompt"], plan=brief(state["plan"]), problems=listing,
-        instruction=(f"Supervisor says: {instruction}\n" if instruction else "") + (EDIT_RULE.format(
-            edit=state["edit"], before=brief(state["original"]), facts=edit_facts(state)) if state["edit"] else ""))}]
+        settled="Already solved and reported by code, so leave it as it is:\n" + "\n".join(notes) + "\n" if (
+            notes := [n for n in state["plan"]["notes"] if n.startswith("CONTRADICTION")]) else "",
+        instruction=(f"Your last repair was refused, so try something different: {state['last_rejection']}\n"
+                     if state["last_rejection"] else "") + (f"Supervisor says: {instruction}\n" if instruction else "") + (EDIT_RULE.format(
+            edit=state["edit"], before=brief(state["original"]), facts=edit_facts(state)) + KEEP_THE_REST + "\n"
+            if state["edit"] else ""))}]
+    original, strict = (state["original"] if state["edit"] else None), state["edit_refusals"] < 1
+    said = {}
+    for i in state["issues"]:
+        if i["from"] == "vision":
+            said.setdefault(str(i.get("object")).strip().lower().replace(" ", "_"), []).append(i)
     reason, errors = instruction or "repair the plan", []
     for _ in range(attempts):
         reply = llm.chat(config.FAST, messages, agent="fixer", reason=reason[:200], max_tokens=6000)
         fix, changes = {}, []
         try:
             fix = read_json(reply)
-            plan = apply_fix(state["plan"], fix, state["weak"])
-            errors, _, changes = review(plan)
+            plan = apply_fix(state["plan"], fix, state["weak"], {o["name"]: said.get(o["name"].lower(), []) for o in state["plan"]["objects"]})
+            errors, _, changes = review(plan, state["prompt"], original, strict)
         except (ValueError, TypeError, AttributeError, KeyError) as exc:
             errors = [f"The reply could not be used: {exc}"]
         if not errors:
@@ -539,7 +764,11 @@ def fixer(state, llm, folder, instruction, attempts=3):
                                     + "\nReply with a corrected JSON object that replaces your last one."}]
         reason = f"the repair caused a problem: {errors[0][:120]}"
     if errors:
+        # Perhaps the edit really needs it, for example to make room. Next time it is allowed, and reported.
+        state["edit_refusals"] += all(e.startswith("NOT ASKED FOR") for e in errors)
+        state["rejected"], state["last_rejection"] = state["rejected"] + 1, "; ".join(errors)[:600]
         return "The repair was rejected and nothing changed: " + "; ".join(errors)
+    state["rejected"], state["last_rejection"] = 0, ""
 
     dropped = set()
     for d in fix.get("dismiss") or []:
@@ -561,6 +790,9 @@ def fixer(state, llm, folder, instruction, attempts=3):
     note = str(fix.get("note") or f"Changed {', '.join(touched)}")
     if any(i["from"] == "user" for i in state["issues"]):
         plan["notes"].append(f"EDIT: {note}")
+    if original and not strict:
+        extra = [e.replace("NOT ASKED FOR", "NOT ASKED FOR, BUT CHANGED") for e in edits.not_asked_for(state["edit"], original, plan)]
+        plan["notes"] = [n for n in plan["notes"] if not n.startswith("NOT ASKED FOR")] + extra
     add_changes(plan, changes)
     # Vision problems repaired after its last look can no longer be confirmed. Say so in the report.
     state["not_rechecked"] = ([i for i in state["issues"] if i["from"] == "vision" and i["problem"] not in dropped]
@@ -573,11 +805,12 @@ def fixer(state, llm, folder, instruction, attempts=3):
 
 
 AGENTS = {
-    "modeller": (modeller, "writes the shape of custom objects as code, or repairs a custom shape that has defects"),
+    "modeller": (modeller, "writes the shape of custom objects as code, all at the same time. Also repairs a custom shape that "
+                           "has defects, or that vision says looks wrong"),
     "planner": (planner, "writes a complete new plan from the prompt. Starts over, so use it only when there is no plan"),
-    "builder": (builder, "builds the objects waiting to be built and leaves the others alone. Free"),
+    "builder": (builder, "makes the files of objects that are waiting or damaged, and leaves the others alone. Free"),
     "checker": (checker, "measures the built files with code and joins them into scene.stl. Free"),
     "vision": (vision, "looks at rendered pictures and reports what looks wrong"),
     "auditor": (auditor, "compares the plan with the original prompt to find missing things"),
-    "fixer": (fixer, "changes only the plan entries that cause the open problems"),
+    "fixer": (fixer, "changes the plan entries that cause open problems: size, place, direction, or how many there are"),
 }

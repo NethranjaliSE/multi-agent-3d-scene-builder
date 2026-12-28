@@ -9,10 +9,11 @@ import time
 from pathlib import Path
 
 import config
+import edits
 import sandbox
-from agents import MODEL_PROMPT, apply_fix, brief, builder, checker, edit_facts, places, shape_problems
+from agents import KEEP_THE_REST, MODEL_PROMPT, apply_fix, brief, builder, checker, edit_facts, places, shape_problems, turned, twins
 from llm import BudgetExceeded
-from planner import PLAN_RULES, add_changes, read_json, review
+from planner import PLAN_RULES, add_changes, add_impossible, read_json, review
 from render import scene_sheet
 from scene import load_objects, pending, unwritten
 from supervisor import finish, keep_best, save_state
@@ -25,7 +26,8 @@ Tools:
 - plan: input is a complete plan, as described below. Replaces any earlier plan
 - change: input is {{"change": [{{"name": "sofa", "set": {{"x": 10, "args": {{"width": 60}}}}}}], "add": [full object
   entries], "remove": ["name"]}}. Objects you do not mention stay as they are
-- shape: input is {{"name": "boat", "code": "..."}}. Writes the code of one custom object, in the language below
+- shape: input is {{"name": "boat", "code": "..."}}. Writes the code of one custom object, in the language below.
+  Other objects with the same describe and args get it too
 - build: builds everything that is new, changed or damaged. Input is {{}}
 - check: measures the built files with code and joins them into scene.stl. Input is {{}}
 - look: shows you pictures of the built scene. Compare them with the request. Input is {{}}
@@ -43,19 +45,31 @@ The size in args is what the result is scaled to.
 
 # ---------- tools ----------
 
-def use_plan(state, folder, data):
-    errors, solids, changes = review(data)
+def judge(state, plan):
+    """The same review as in the full system: numbers of the prompt, contradictions, and edits that change too much."""
+    original, strict = (state["original"] if state["edit"] else None), state["edit_refusals"] < 3
+    errors, solids, changes = review(plan, state["prompt"], original, strict)
+    if any(e.startswith("NOT ASKED FOR") for e in errors):
+        state["edit_refusals"] += 1
+        raise ValueError("the change was refused:\n- " + "\n- ".join(errors))
     if solids is None:
         raise ValueError("the plan was refused:\n- " + "\n- ".join(errors))
+    if original and not strict:
+        extra = [e.replace("NOT ASKED FOR", "NOT ASKED FOR, BUT CHANGED") for e in edits.not_asked_for(state["edit"], original, plan)]
+        plan["notes"] = [n for n in plan.get("notes") or [] if not str(n).startswith("NOT ASKED FOR")] + extra
+    return errors, changes
+
+
+def use_plan(state, folder, data):
+    errors, changes = judge(state, data)
     data["notes"] = [str(n) for n in data.get("notes") or []] if isinstance(data.get("notes"), list) else []
+    add_impossible(data)
     return accept(state, data, errors, changes)
 
 
 def use_change(state, folder, data):
     plan = apply_fix(state["plan"], data)
-    errors, solids, changes = review(plan)
-    if solids is None:
-        raise ValueError("the change was refused:\n- " + "\n- ".join(errors))
+    errors, changes = judge(state, plan)
     return accept(state, plan, errors, changes)
 
 
@@ -79,7 +93,10 @@ def use_shape(state, folder, data):
     code = str(data.get("code") or "")
     raw = sandbox.run_code(code, jobs / f"{o['name']}_{number}")
     problems = shape_problems(o, code, raw)
-    o["code"], state["checked"] = code, False
+    for t in [o, *twins(state["plan"], o)]:  # as in the full system, equal things are written once
+        if t is o or t.get("code") in (None, o.get("code")):
+            t["code"] = code
+    state["checked"] = False
     return f"Shape of {o['name']} saved." + ("" if not problems else " It has problems:\n- " + "\n- ".join(problems))
 
 
@@ -111,7 +128,7 @@ def use_look(state, folder, data):
     legend = scene_sheet(meshes, path, cutaway=any(o.get("inside") for o in state["plan"]["objects"]))
     state["picture"] = path.name
     return ("Here is the scene from several sides. Colours only tell objects apart: "
-            + ", ".join(f"{n} is {c}" for n, c in legend.items()) + f". Measured positions: {places(meshes)}")
+            + ", ".join(f"{n} is {c}" for n, c in legend.items()) + f". Measured positions: {places(meshes)}{turned(state['plan'])}")
 
 
 def use_finish(state, folder, data):
@@ -168,7 +185,7 @@ def run(state, llm, folder, log=print):
         state["chat"] = [{"role": "system", "content": SYSTEM}, {"role": "user", "content":
                          f"This is a finished scene. Request: {state['prompt']}\n\nCurrent plan, already built: "
                          f"{brief(state['plan'])}\n\nMake only the change that was asked for last, and make it once. "
-                         "Everything else must stay exactly as it is."}]
+                         + KEEP_THE_REST}]
     chat = state.setdefault("chat", [{"role": "system", "content": SYSTEM},
                                      {"role": "user", "content": f"Request: {state['prompt']}"}])
     stop = None

@@ -84,6 +84,11 @@ def main():
         print("REPAIRED, BUT VISION HAD NO LOOKS LEFT TO CONFIRM IT:", issue["problem"])
     for note in report["changes_and_notes"]:
         print("Note:", note)
+    for n in report["numbers_in_the_prompt"]:
+        if n["measured_by_code"].startswith("no"):
+            print(f"Not measured by code: \"{n['prompt_says']}\"")
+        elif not n["as_in_the_prompt"]:
+            print(f"DIFFERENT FROM THE PROMPT: \"{n['prompt_says']}\" ({n['object']} measures {n['measured']}). The notes say why.")
     print(f"{report['checks_passed']} of {report['checks_total']} checks passed | "
           f"{report['steps']} steps | {report['tokens']} tokens | ${report['cost']:.5f}")
     if not (out / "scene.stl").exists():

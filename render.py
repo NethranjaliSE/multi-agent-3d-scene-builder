@@ -91,6 +91,15 @@ def scene_sheet(meshes, path, cutaway=False, size=512):
     return names
 
 
+def closeup(meshes, path, size=400):
+    """One object, or several versions of it, large and from four sides. One row per version."""
+    pictures = {}
+    for name, mesh in meshes.items():
+        for view, angle in {"front": (0, 12), "from the right": (35, 28), "from the left": (-35, 28), "back": (180, 12)}.items():
+            pictures[f"{name}: {view}"] = render(mesh, view=angle, size=size)
+    _page(pictures, path, 4, size)
+
+
 def _page(pictures, path, columns, size):
     rows = -(-len(pictures) // columns)
     page = Image.new("RGB", (columns * size, rows * (size + 20)), "white")

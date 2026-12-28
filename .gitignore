@@ -4,14 +4,11 @@ __pycache__/
 *.pyc
 .pytest_cache/
 
-# Raw output of compare.py. The tables are in comparison*.md and comparison*.csv,
-# and the pictures of the blind test are kept.
+# Raw output of compare.py and evaluate.py. The tables are in comparison*.md, evaluation.md and the
+# .csv files next to them, and the pictures of the blind tests are in blind/ and results_v1/.
 runs/compare/
-runs/compare_hard/*
-!runs/compare_hard/blind/
+runs/compare_hard/
+runs/evaluate/
 
 # Scenes made in the browser while trying things out
 runs/web_*/
-
-# Raw output of evaluate.py. The results are in evaluation.md and evaluation.csv.
-runs/evaluate/

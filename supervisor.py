@@ -1,7 +1,8 @@
 """The supervisor: a Qwen model that chooses which agent works next, and why.
 
-Code never sets the order. It refuses moves that are impossible or pointless, keeps
-the limits, and takes over a single step only if the supervisor cannot answer.
+It may choose several steps in one answer. The rest of its list is dropped as soon as something
+unexpected happens, and then it is asked again. Code never sets the order. It refuses moves that are
+impossible or pointless, keeps the limits, and takes over a single step only if the supervisor cannot answer.
 """
 import copy
 import json
@@ -11,14 +12,17 @@ import time
 from pathlib import Path
 
 import config
-from agents import AGENTS, ask_json, open_problems
+import measures
+from agents import AGENTS, ask_json, complaints, open_problems
 from llm import BudgetExceeded, LLMError
 from render import VIEWS, render
 from scene import pending, unwritten
+from team import together
+
+MAX_PLANNED = 5  # steps the supervisor may choose in one answer
 
 PROMPT = """You are the supervisor of a team that turns a request into a 3D scene.
-Choose which agent works next. Reply with one JSON object only:
-{{"agent": "name", "reason": "why this agent now", "instruction": "what it should focus on, or empty"}}
+Choose which agents work next, and why.
 
 Agents:
 {agents}
@@ -30,7 +34,15 @@ State now:
 {status}
 
 What happened so far:
-{history}"""
+{history}
+
+Possible right now: {possible}
+Reply with one JSON object only:
+{{"steps": [{{"agent": "name", "reason": "why this agent now", "instruction": "what it should focus on, or empty"}}]}}
+Give 1 to {most} steps, in order. The first one must be possible right now. Add the steps that will clearly follow if
+all goes well, so you are asked less often: after a plan or a repair the changed files must be built, then checked, and a
+new version must be looked at by vision and compared by the auditor before you can finish. Vision and auditor directly
+after each other work at the same time. If anything unexpected happens, your later steps are dropped and you choose again."""
 
 
 def new_state(prompt, fault=None, use_vision=True):
@@ -38,7 +50,8 @@ def new_state(prompt, fault=None, use_vision=True):
             "plan": None, "built": {}, "results": [], "issues": [], "dismissed": [],
             "checked": False, "seen": False, "audited": False, "looks": 0,
             "weak": {}, "retries": {}, "checks_run": 0, "edit": None, "original": None,
-            "second_opinions": 0, "not_rechecked": [], "setup": "full",
+            "second_opinions": 0, "not_rechecked": [], "setup": "full", "damaged": [], "queue": [],
+            "edit_refusals": 0, "rejected": 0, "last_rejection": "", "version": config.VERSION,
             "step": 0, "errors_in_a_row": 0, "refused_in_a_row": 0, "rounds": 0,
             "history": [], "best": None, "status": "running"}
 
@@ -57,7 +70,7 @@ def save_state(state, folder):
 
 def load_state(folder):
     state = json.loads((Path(folder) / "state.json").read_text(encoding="utf-8"))
-    return {**new_state(state["prompt"]), **state}  # runs saved by an older version lack some fields
+    return {**new_state(state["prompt"]), "version": 1, **state}  # runs saved by an older version lack some fields
 
 
 # ---------- what is allowed ----------
@@ -82,7 +95,7 @@ def refusal(state, agent):
     waiting = pending(state["plan"], state["built"])
     failed = [r for r in state["results"] if not r["passed"]]
     if agent == "modeller":
-        if unwritten(state["plan"]) or can_retry(state):
+        if unwritten(state["plan"]) or can_retry(state) or complaints(state):
             return None
         return ("the modeller has already retried this shape; use fixer to describe it more simply"
                 if state["weak"] else "no custom object needs its shape written or repaired")
@@ -115,6 +128,10 @@ def refusal(state, agent):
     return "; ".join(missing) or None
 
 
+def possible(state):
+    return [a for a in [*AGENTS, "finish"] if refusal(state, a) is None]
+
+
 def fallback(state):
     """A safe next step, used only when the supervisor cannot give one."""
     order = ["planner", "fixer", "modeller", "builder", "checker", "auditor", "vision", "finish"]
@@ -136,10 +153,15 @@ def describe(state):
              f"- custom shapes with defects: " + ("; ".join(
                  f"{n} ({'modeller can repair it' if n in can_retry(state) else 'modeller has retried enough, simplify it with fixer'})"
                  for n in state["weak"]) or "none"),
-             f"- waiting to be built: {', '.join(waiting) or 'nothing'}", f"- checks: {checks}",
+             f"- waiting to be built: {', '.join(waiting) or 'nothing'}",
+             f"- damaged files: " + (f"{', '.join(state['damaged'])}. The plan is right, only the file is broken: builder makes "
+                                     "it again" if state["damaged"] else "none"), f"- checks: {checks}",
              f"- auditor: {'done for this plan' if state['audited'] else 'not done for this plan'}",
              f"- vision: {vision}", "- open problems:"]
     lines += [f"  - [{p['from']}] {p['problem']}" for p in open_problems(state)] or ["  - none"]
+    for name in complaints(state):
+        lines.append(f"- vision says the shape of {name} looks wrong: modeller can repair the shape itself, "
+                     "fixer can change its size, place or direction")
     if state["edit"]:
         lines.append(f"- this run edits a finished scene. Requested change: {state['edit']}")
     lines.append(f"- steps left: {config.MAX_STEPS - state['step']}")
@@ -147,20 +169,41 @@ def describe(state):
 
 
 def choose(state, llm):
-    """Ask the supervisor. Returns (agent, reason, instruction)."""
+    """The next step: the first of the steps already chosen, or a new answer of the supervisor.
+    Returns (agent, reason, instruction)."""
+    while state["queue"]:
+        step = state["queue"].pop(0)
+        if refusal(state, step[0]) is None:
+            return tuple(step)
+        state["queue"] = []  # things went differently than the supervisor expected
     if state["refused_in_a_row"] >= 2:
         return fallback(state), "FALLBACK: the supervisor made two impossible choices in a row", ""
     history = "\n".join(f"{h['step']}. {h['agent']}: {h['result'][:400]}" for h in state["history"][-8:])
     text = PROMPT.format(prompt=state["prompt"], status=describe(state), history=history or "nothing yet",
+                         possible=", ".join(possible(state)), most=MAX_PLANNED,
                          agents="\n".join(f"- {n}: {d}" for n, (_, d) in AGENTS.items()
                                           if n != "vision" or state["use_vision"]))
     try:
         data = ask_json(llm, config.FAST, [{"role": "user", "content": text}],
-                        "supervisor", f"choose step {state['step'] + 1}", max_tokens=3000)
-        return (str(data.get("agent", "")).strip().lower(), str(data.get("reason", "no reason given")),
-                str(data.get("instruction") or ""))
+                        "supervisor", f"choose the steps from {state['step'] + 1}", max_tokens=3000)
+        steps = data.get("steps") if isinstance(data.get("steps"), list) else [data]
+        steps = [[str(s.get("agent", "")).strip().lower(), str(s.get("reason") or "no reason given"), str(s.get("instruction") or "")]
+                 for s in steps if isinstance(s, dict)][:MAX_PLANNED]
+        if not steps:
+            raise ValueError("the supervisor gave no step")
+        state["queue"] = steps[1:]
+        return tuple(steps[0])
     except (LLMError, ValueError) as exc:
         return fallback(state), f"FALLBACK: the supervisor could not answer ({exc})", ""
+
+
+def as_expected(state, agent):
+    """Whether the steps the supervisor already chose may go on after this one."""
+    if agent == "checker" and any(not r["passed"] for r in state["results"]):
+        return False
+    if agent in ("vision", "auditor", "modeller") and (state["issues"] or state["weak"]):
+        return False
+    return True
 
 
 # ---------- the run ----------
@@ -187,6 +230,13 @@ def rate_best(state):
         best["issues"] = list(state["issues"])
 
 
+def attempt(work):
+    try:
+        return work(), None
+    except Exception as exc:
+        return None, exc
+
+
 def run(state, llm, folder, log=print):
     """Work until the supervisor finishes or a limit is reached."""
     folder = Path(folder)
@@ -198,39 +248,58 @@ def run(state, llm, folder, log=print):
         if state["errors_in_a_row"] >= 3:
             stop = "three agents in a row failed"
             break
+        if state["rejected"] >= config.MAX_REJECTED:
+            stop = f"the last {state['rejected']} repairs could not be used"
+            break
         start = time.time()
         try:
-            agent, reason, instruction = choose(state, llm)
-            log(f"[{state['step'] + 1}] {agent}: {reason}")
-            why_not = refusal(state, agent)
-            if why_not:
-                state["refused_in_a_row"] += 1
-                outcome = f"REFUSED: {why_not}"
-            elif agent == "finish":
-                state["status"], outcome = "finished", "The run is complete."
-            else:
-                state["refused_in_a_row"] = 0
-                try:
-                    outcome = AGENTS[agent][0](state, llm, folder, instruction)
-                    state["errors_in_a_row"] = 0
-                    if agent == "checker":
-                        keep_best(state, folder)
-                    elif agent in ("vision", "auditor"):
-                        rate_best(state)
-                except BudgetExceeded:
-                    raise
-                except Exception as exc:  # one broken step must not end the run
-                    state["errors_in_a_row"] += 1
-                    outcome = f"ERROR: {exc}"
+            chosen = [choose(state, llm)]
         except BudgetExceeded as exc:
             stop = str(exc)
             break
-        state["step"] += 1
-        log(f"    {outcome}")
-        state["history"].append({"step": state["step"], "agent": agent, "reason": reason,
-                                 "instruction": instruction, "result": outcome,
-                                 "seconds": round(time.time() - start, 2)})
+        why_not = refusal(state, chosen[0][0])
+        pair = {chosen[0][0], *(q[0] for q in state["queue"][:1])}
+        if (not why_not and pair == {"vision", "auditor"} and refusal(state, state["queue"][0][0]) is None
+                and state["step"] + 1 < config.MAX_STEPS):
+            chosen.append(tuple(state["queue"].pop(0)))  # neither changes the scene, so they work at the same time
+        for i, (agent, reason, _) in enumerate(chosen, 1):
+            log(f"[{state['step'] + i}] {agent}: {reason}" + (" (at the same time)" if i > 1 else ""))
+        if why_not:
+            state["refused_in_a_row"] += 1
+            state["queue"] = []
+            outcomes = [(f"REFUSED: {why_not}", None)]
+        elif chosen[0][0] == "finish":
+            state["status"], outcomes = "finished", [("The run is complete.", None)]
+        else:
+            state["refused_in_a_row"] = 0
+            outcomes = together([lambda a=a, i=i: AGENTS[a][0](state, llm, folder, i) for a, _, i in chosen]) if len(chosen) > 1 else [
+                attempt(lambda: AGENTS[chosen[0][0]][0](state, llm, folder, chosen[0][2]))]
+        for (agent, reason, instruction), (outcome, error) in zip(chosen, outcomes):
+            if isinstance(error, BudgetExceeded):
+                stop = str(error)
+                continue
+            if isinstance(error, Exception):  # one broken step must not end the run
+                state["errors_in_a_row"] += 1
+                state["queue"], outcome = [], f"ERROR: {error}"
+            elif error is not None:
+                raise error
+            elif agent in AGENTS and not why_not:
+                state["errors_in_a_row"] = 0
+                if agent == "checker":
+                    keep_best(state, folder)
+                elif agent in ("vision", "auditor"):
+                    rate_best(state)
+                if not as_expected(state, agent):
+                    state["queue"] = []
+            state["step"] += 1
+            log(f"    {outcome}" if len(chosen) == 1 else f"    {agent}: {outcome}")
+            # Steps done at the same time share the clock, so only the first one counts it.
+            state["history"].append({"step": state["step"], "agent": agent, "reason": reason, "instruction": instruction,
+                                     "result": outcome, "seconds": round(time.time() - start, 2)})
+            start = time.time()
         save_state(state, folder)
+        if stop:
+            break
     if stop:
         state["status"], state["stop_reason"] = "stopped", stop
         log(f"LIMIT: {stop}. Returning the best scene so far.")
@@ -270,7 +339,9 @@ def finish(state, llm, folder):
               "still_failing": failed, "open_issues": state["issues"],
               "repaired_but_not_seen_again": state["not_rechecked"],
               "changes_and_notes": state["plan"]["notes"] if state["plan"] else [],
-              "setup": state["setup"], "seconds": round(sum(h["seconds"] for h in state["history"]), 1),
+              "numbers_in_the_prompt": measures.proof(state["plan"].get("numbers") or [], state["plan"], state["results"])
+              if state["plan"] else [],
+              "version": state["version"], "setup": state["setup"], "seconds": round(sum(h["seconds"] for h in state["history"]), 1),
               "seconds_lost_to_api_errors": round(llm.seconds_lost(), 1),
               "fault_injected": state.get("fault_log") or state["fault"], "steps": state["step"],
               "revision_rounds": state["rounds"], "tokens": llm.tokens, "cost": round(llm.cost, 6)}

@@ -1,7 +1,8 @@
 """Run the eight prompts and four injected faults from the assignment.
 
-    python run_prompts.py          everything that is not finished yet
+    python run_prompts.py          everything that is not finished yet, or was made by an older version of the code
     python run_prompts.py p3 p5    only these
+    python run_prompts.py extra    four more prompts, with contradictions like those in the three unseen ones
     python run_prompts.py --fresh  delete the old results first, then run (also with names)
 Finished runs are skipped and interrupted runs are resumed.
 """
@@ -12,6 +13,8 @@ import sys
 from pathlib import Path
 
 import trimesh
+
+import config
 
 PROMPTS = {
     "p1": "A 20 mm cube with a 10 mm round hole through it from top to bottom, on a 40 x 40 mm base",
@@ -25,10 +28,25 @@ PROMPTS = {
     "p7": "A 50 mm solid ball fully enclosed in a closed box 40 mm wide",
     "p8": "Move the lamp to the other side of the sofa and make the bookshelf 10 mm taller",
 }
+EXTRA = {
+    "x1": "A 60 mm cube on a 40 x 40 mm base",
+    "x2": "A desk with a chair facing it and a table lamp on the desk, on a 100 x 80 mm base",
+    "x3": "Two 30 mm cubes side by side, not touching, on a 50 x 30 mm base",
+    "x4": "A small house 40 mm wide with a hot-air balloon floating 20 mm above it",
+}
 RUNS = {key: (key, []) for key in PROMPTS}
 RUNS["p8"] = ("p8", ["--edit", "runs/p4"])
 RUNS.update({"fault_float": ("p2", ["--inject-fault", "float"]), "fault_tear": ("p2", ["--inject-fault", "tear"]),
              "fault_missing": ("p5", ["--inject-fault", "missing"]), "fault_api": ("p1", ["--inject-fault", "api"])})
+
+
+def outdated(folder):
+    """True for a run that an older version of the code made."""
+    try:
+        state = json.loads((folder / "state.json").read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return False
+    return state.get("version", 1) != config.VERSION
 
 
 def check_edit():
@@ -48,6 +66,10 @@ def check_edit():
 def main():
     fresh = "--fresh" in sys.argv
     wanted = [a for a in sys.argv[1:] if a != "--fresh"] or list(RUNS)
+    if "extra" in wanted:
+        wanted = [w for w in wanted if w != "extra"] + list(EXTRA)
+    RUNS.update({key: (key, []) for key in EXTRA})
+    texts = {**PROMPTS, **EXTRA}
     unknown = [w for w in wanted if w not in RUNS]
     if unknown:
         sys.exit(f"Unknown: {unknown}. Choose from {list(RUNS)}")
@@ -58,14 +80,17 @@ def main():
     for name in wanted:
         folder = Path("runs") / name
         prompt, extra = RUNS[name]
+        if outdated(folder):
+            print(f"\n{name} was made by an older version of the code, so it is made again")
+            shutil.rmtree(folder, ignore_errors=True)
         if not (folder / "report.json").exists():
             print(f"\n===== {name} =====", flush=True)
-            if name == "p8" and not Path("runs/p4/report.json").exists():
-                print("p8 edits p4, so run p4 first")
+            if name == "p8" and (not Path("runs/p4/report.json").exists() or outdated(Path("runs/p4"))):
+                print("p8 edits p4, so run p4 first: python run_prompts.py p4 p8")
                 continue
             command = [sys.executable, "main.py"]
             command += (["--resume", str(folder)] if (folder / "state.json").exists()
-                        else [PROMPTS[prompt], "--out", str(folder), *extra])
+                        else [texts[prompt], "--out", str(folder), *extra])
             subprocess.run(command)
         if (folder / "report.json").exists():
             rows.append((name, json.loads((folder / "report.json").read_text(encoding="utf-8"))))
@@ -78,7 +103,10 @@ def main():
     print(f"Total cost: ${sum(r['cost'] for _, r in rows):.4f}")
     same = [f.stem for f in Path("runs/p4/objects").glob("*.stl")
             if (g := Path("runs/p8/objects") / f.name).exists() and f.read_bytes() == g.read_bytes()]
-    if Path("runs/p8/report.json").exists():
+    for name, r in rows:
+        for n in [n for n in r["changes_and_notes"] if n.startswith(("CONTRADICTION", "NOT POSSIBLE", "NOT ASKED"))]:
+            print(f"{name}: {n}")
+    if "p8" in wanted and Path("runs/p8/report.json").exists():
         print("Prompt 8, files identical to prompt 4:", ", ".join(sorted(same)) or "none")
         check_edit()
 
