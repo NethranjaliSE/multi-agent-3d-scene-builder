@@ -1,0 +1,31 @@
+# Chair dimensions (mm)
+# Width (x): 22
+# Depth (y): 22
+# Height (z): 38
+
+# Seat
+seat = box(22, 22, 2)
+
+# Legs
+leg_diameter = 2.5
+leg_height = 18
+leg_offset = 9  # offset from center to place legs near corners
+
+legs = (
+    move(cylinder(leg_diameter, leg_height), leg_offset, leg_offset, 0) +
+    move(cylinder(leg_diameter, leg_height), -leg_offset, leg_offset, 0) +
+    move(cylinder(leg_diameter, leg_height), leg_offset, -leg_offset, 0) +
+    move(cylinder(leg_diameter, leg_height), -leg_offset, -leg_offset, 0)
+)
+
+# Backrest
+backrest_width = 22
+backrest_height = 18
+backrest_thickness = 2
+backrest = move(
+    box(backrest_width, backrest_thickness, backrest_height),
+    0, -10, 20  # shifted to back edge of seat (y = -11 + 1 = -10), and halfway up (height 20)
+)
+
+# Combine all parts
+result = seat + legs + drop(backrest, seat)

@@ -2,22 +2,38 @@
   "prompt": "A living room on a 150 x 120 mm base: a sofa, a coffee table, a floor lamp and a bookshelf with four shelves, none of them touching",
   "status": "finished",
   "stop_reason": null,
-  "checks_passed": 30,
-  "checks_total": 30,
+  "checks_passed": 34,
+  "checks_total": 34,
   "still_failing": [],
   "open_issues": [],
+  "repaired_but_not_seen_again": [],
   "changes_and_notes": [
-    "A 3 mm base was added because the prompt gave no ground plane other than the 150 x 120 board.",
-    "No sizes were given, so sensible ones were chosen: sofa 60 x 25 x 30, bookshelf 40 wide with four shelves, coffee table 35 x 20 x 15, lamp 16 dia and 45 tall.",
-    "Sofa sits at the back left facing the viewer, bookshelf at the back right, coffee table in front of the sofa, lamp at the front right.",
-    "Every object keeps more than 5 mm clear of the others and stays inside the base edges."
+    "A 3 mm base was added because the prompt gives several objects but no base object; its size is the 150 x 120 mm given.",
+    "The prompt gives no furniture sizes, so 70 x 30 x 22 for the sofa, 35 x 20 x 10 for the coffee table, 40 mm tall lamp and 60 x 14 x 50 bookshelf with four shelves were chosen.",
+    "The bookshelf stands at the back left with its open front towards the viewer, the sofa behind-right faces the viewer, and the coffee table sits in front of the sofa with about 10 mm clear space between them.",
+    "Every item has at least 5 mm of clear space around it, so nothing touches."
   ],
+  "numbers_in_the_prompt": [
+    {
+      "prompt_says": "150 x 120 mm",
+      "object": "base",
+      "check": "size",
+      "measured_by_code": "yes",
+      "measured": [
+        150.0,
+        120.0,
+        3.0
+      ],
+      "as_in_the_prompt": true
+    }
+  ],
+  "version": 2,
   "setup": "full",
-  "seconds": 19.9,
-  "seconds_lost_to_api_errors": 0,
+  "seconds": 30.5,
+  "seconds_lost_to_api_errors": 0.0,
   "fault_injected": null,
   "steps": 6,
   "revision_rounds": 0,
-  "tokens": 9804,
-  "cost": 0.0015
+  "tokens": 8243,
+  "cost": 0.001133
 }

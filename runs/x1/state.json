@@ -1,0 +1,572 @@
+{
+ "prompt": "A 60 mm cube on a 40 x 40 mm base",
+ "fault": null,
+ "fault_done": false,
+ "use_vision": true,
+ "plan": {
+  "objects": [
+   {
+    "name": "base",
+    "shape": "block",
+    "args": {
+     "width": 40.0,
+     "depth": 40.0,
+     "height": 3
+    },
+    "size": [
+     40.0,
+     40.0,
+     null
+    ],
+    "holes": null,
+    "rests_on": null,
+    "inside": false,
+    "x": 0,
+    "y": 0,
+    "turn": 0,
+    "stated": {
+     "x": [
+      40.0,
+      "40 x 40 mm",
+      false
+     ],
+     "y": [
+      40.0,
+      "40 x 40 mm",
+      false
+     ]
+    }
+   },
+   {
+    "name": "cube",
+    "shape": "block",
+    "args": {
+     "width": 60.0,
+     "depth": 60.0,
+     "height": 60.0
+    },
+    "size": [
+     60.0,
+     60.0,
+     60.0
+    ],
+    "holes": null,
+    "rests_on": "base",
+    "inside": false,
+    "x": 0,
+    "y": 0,
+    "turn": 0,
+    "stated": {
+     "x": [
+      60.0,
+      "60 mm",
+      false
+     ],
+     "y": [
+      60.0,
+      "60 mm",
+      false
+     ],
+     "z": [
+      60.0,
+      "60 mm",
+      false
+     ]
+    },
+    "overhang": [
+     0,
+     1
+    ]
+   }
+  ],
+  "notes": [
+   "The base height was not given, so it was made 3 mm.",
+   "Both the 60 mm cube and the 40 x 40 mm base are used exactly as stated; the code resolves the overlap.",
+   "CONTRADICTION: 'cube' (60 mm) is larger than 'base' (40 x 40 mm) that it stands on. Both sizes are in the prompt, so both were kept, and 'cube' hangs about 10 mm over the edges."
+  ],
+  "numbers": [
+   {
+    "text": "60 mm",
+    "belongs_to": "cube",
+    "object": "cube",
+    "sides": {
+     "x": 60.0,
+     "y": 60.0,
+     "z": 60.0
+    },
+    "values": [
+     60.0
+    ]
+   },
+   {
+    "text": "40 x 40 mm",
+    "belongs_to": "base",
+    "object": "base",
+    "sides": {
+     "x": 40.0,
+     "y": 40.0
+    },
+    "values": [
+     40.0,
+     40.0
+    ]
+   }
+  ]
+ },
+ "built": {
+  "base": "dfc3f80a234a40c69a5bec2f1315d7a6a6a90f16",
+  "cube": "80153ceb2465a0627400fbb30245f3203d5c9b34"
+ },
+ "results": [
+  {
+   "check": "closed_mesh",
+   "target": "base",
+   "passed": true,
+   "measured": {
+    "watertight": true,
+    "consistent": true,
+    "volume": 4800.0
+   },
+   "limit": "watertight, consistent, volume > 0"
+  },
+  {
+   "check": "size",
+   "target": "base",
+   "passed": true,
+   "measured": [
+    40.0,
+    40.0,
+    3.0
+   ],
+   "limit": {
+    "expected": [
+     40.0,
+     40.0,
+     null
+    ],
+    "tolerance": "0.5 mm"
+   }
+  },
+  {
+   "check": "printable_wall",
+   "target": "base",
+   "passed": true,
+   "measured": 3.0,
+   "limit": 1.2
+  },
+  {
+   "check": "closed_mesh",
+   "target": "cube",
+   "passed": true,
+   "measured": {
+    "watertight": true,
+    "consistent": true,
+    "volume": 216000.005
+   },
+   "limit": "watertight, consistent, volume > 0"
+  },
+  {
+   "check": "size",
+   "target": "cube",
+   "passed": true,
+   "measured": [
+    60.0,
+    60.0,
+    60.0
+   ],
+   "limit": {
+    "expected": [
+     60.0,
+     60.0,
+     60.0
+    ],
+    "tolerance": "0.5 mm"
+   }
+  },
+  {
+   "check": "printable_wall",
+   "target": "cube",
+   "passed": true,
+   "measured": 60.0,
+   "limit": 1.2
+  },
+  {
+   "check": "contact",
+   "target": "cube on base",
+   "passed": true,
+   "measured": 0.0,
+   "limit": 0.1
+  },
+  {
+   "check": "overlap",
+   "target": "base / cube",
+   "passed": true,
+   "measured": 0.1,
+   "limit": 0.3
+  },
+  {
+   "check": "closed_mesh",
+   "target": "scene",
+   "passed": true,
+   "measured": {
+    "watertight": true,
+    "consistent": true,
+    "volume": 220640.005
+   },
+   "limit": "watertight, consistent, volume > 0"
+  },
+  {
+   "check": "one_piece",
+   "target": "scene",
+   "passed": true,
+   "measured": 1,
+   "limit": 1
+  },
+  {
+   "check": "printable_fit",
+   "target": "scene",
+   "passed": true,
+   "measured": [
+    60.0,
+    60.0,
+    62.9
+   ],
+   "limit": 200.0
+  },
+  {
+   "check": "round_trip",
+   "target": "runs\\x1\\scene.stl",
+   "passed": true,
+   "measured": "loaded, closed: True, bodies: 1",
+   "limit": "closed_mesh and one_piece"
+  },
+  {
+   "check": "layout",
+   "target": "scene",
+   "passed": true,
+   "measured": "ok",
+   "limit": "inside its parent, clear space between neighbours"
+  }
+ ],
+ "issues": [],
+ "dismissed": [],
+ "checked": true,
+ "seen": true,
+ "audited": true,
+ "looks": 1,
+ "weak": {},
+ "retries": {},
+ "checks_run": 1,
+ "edit": null,
+ "original": null,
+ "second_opinions": 0,
+ "not_rechecked": [],
+ "setup": "full",
+ "damaged": [],
+ "queue": [],
+ "edit_refusals": 0,
+ "rejected": 0,
+ "last_rejection": "",
+ "version": 2,
+ "step": 6,
+ "errors_in_a_row": 0,
+ "refused_in_a_row": 0,
+ "rounds": 0,
+ "history": [
+  {
+   "step": 1,
+   "agent": "planner",
+   "reason": "There is no plan yet, and the prompt defines a simple two-part scene that needs a complete plan first.",
+   "instruction": "Create a plan with a 60 mm cube placed on a 40 x 40 mm base, keeping only the requested objects and making their intended sizes and placement explicit.",
+   "result": "Planned objects: base, cube. Layout is valid.",
+   "seconds": 19.76
+  },
+  {
+   "step": 2,
+   "agent": "builder",
+   "reason": "After the plan exists, any planned objects that are waiting must be made into files before checking.",
+   "instruction": "Build the files for the planned cube and base without altering unrelated objects.",
+   "result": "Built base, cube; 0 object(s) left untouched.",
+   "seconds": 0.0
+  },
+  {
+   "step": 3,
+   "agent": "checker",
+   "reason": "The built files need to be measured by code and joined into scene.stl before visual or plan review can decide completion.",
+   "instruction": "Check dimensions, placement, and join the objects into scene.stl.",
+   "result": "13 of 13 checks passed.",
+   "seconds": 0.31
+  },
+  {
+   "step": 4,
+   "agent": "vision",
+   "reason": "After building and checking, the rendered scene must be inspected for visual mistakes.",
+   "instruction": "Review renders of the cube on the base and report any visible geometry or placement problems.",
+   "result": "Looked at vision_1.png. Saw {'cube': 1, 'base': 1}. No issues. Ignored 1 remark(s) about things that code has already settled.",
+   "seconds": 7.97
+  },
+  {
+   "step": 5,
+   "agent": "auditor",
+   "reason": "Immediately after vision, the plan should be compared with the original prompt to catch missing or incorrect requested items.",
+   "instruction": "Compare the current plan and built scene against the request for a 60 mm cube on a 40 x 40 mm base and report any mismatches.",
+   "result": "Everything in the prompt is in the plan.",
+   "seconds": 0.0
+  },
+  {
+   "step": 6,
+   "agent": "finish",
+   "reason": "Both plan objects are built, all 13 checks passed, vision reported no issues, and the auditor confirmed nothing from the prompt is missing, so there is nothing left to repair or re-verify.",
+   "instruction": "",
+   "result": "The run is complete.",
+   "seconds": 1.84
+  }
+ ],
+ "best": {
+  "failed": 0,
+  "issues": [],
+  "step": 2,
+  "plan": {
+   "objects": [
+    {
+     "name": "base",
+     "shape": "block",
+     "args": {
+      "width": 40.0,
+      "depth": 40.0,
+      "height": 3
+     },
+     "size": [
+      40.0,
+      40.0,
+      null
+     ],
+     "holes": null,
+     "rests_on": null,
+     "inside": false,
+     "x": 0,
+     "y": 0,
+     "turn": 0,
+     "stated": {
+      "x": [
+       40.0,
+       "40 x 40 mm",
+       false
+      ],
+      "y": [
+       40.0,
+       "40 x 40 mm",
+       false
+      ]
+     }
+    },
+    {
+     "name": "cube",
+     "shape": "block",
+     "args": {
+      "width": 60.0,
+      "depth": 60.0,
+      "height": 60.0
+     },
+     "size": [
+      60.0,
+      60.0,
+      60.0
+     ],
+     "holes": null,
+     "rests_on": "base",
+     "inside": false,
+     "x": 0,
+     "y": 0,
+     "turn": 0,
+     "stated": {
+      "x": [
+       60.0,
+       "60 mm",
+       false
+      ],
+      "y": [
+       60.0,
+       "60 mm",
+       false
+      ],
+      "z": [
+       60.0,
+       "60 mm",
+       false
+      ]
+     },
+     "overhang": [
+      0,
+      1
+     ]
+    }
+   ],
+   "notes": [
+    "The base height was not given, so it was made 3 mm.",
+    "Both the 60 mm cube and the 40 x 40 mm base are used exactly as stated; the code resolves the overlap.",
+    "CONTRADICTION: 'cube' (60 mm) is larger than 'base' (40 x 40 mm) that it stands on. Both sizes are in the prompt, so both were kept, and 'cube' hangs about 10 mm over the edges."
+   ],
+   "numbers": [
+    {
+     "text": "60 mm",
+     "belongs_to": "cube",
+     "object": "cube",
+     "sides": {
+      "x": 60.0,
+      "y": 60.0,
+      "z": 60.0
+     },
+     "values": [
+      60.0
+     ]
+    },
+    {
+     "text": "40 x 40 mm",
+     "belongs_to": "base",
+     "object": "base",
+     "sides": {
+      "x": 40.0,
+      "y": 40.0
+     },
+     "values": [
+      40.0,
+      40.0
+     ]
+    }
+   ]
+  },
+  "results": [
+   {
+    "check": "closed_mesh",
+    "target": "base",
+    "passed": true,
+    "measured": {
+     "watertight": true,
+     "consistent": true,
+     "volume": 4800.0
+    },
+    "limit": "watertight, consistent, volume > 0"
+   },
+   {
+    "check": "size",
+    "target": "base",
+    "passed": true,
+    "measured": [
+     40.0,
+     40.0,
+     3.0
+    ],
+    "limit": {
+     "expected": [
+      40.0,
+      40.0,
+      null
+     ],
+     "tolerance": "0.5 mm"
+    }
+   },
+   {
+    "check": "printable_wall",
+    "target": "base",
+    "passed": true,
+    "measured": 3.0,
+    "limit": 1.2
+   },
+   {
+    "check": "closed_mesh",
+    "target": "cube",
+    "passed": true,
+    "measured": {
+     "watertight": true,
+     "consistent": true,
+     "volume": 216000.005
+    },
+    "limit": "watertight, consistent, volume > 0"
+   },
+   {
+    "check": "size",
+    "target": "cube",
+    "passed": true,
+    "measured": [
+     60.0,
+     60.0,
+     60.0
+    ],
+    "limit": {
+     "expected": [
+      60.0,
+      60.0,
+      60.0
+     ],
+     "tolerance": "0.5 mm"
+    }
+   },
+   {
+    "check": "printable_wall",
+    "target": "cube",
+    "passed": true,
+    "measured": 60.0,
+    "limit": 1.2
+   },
+   {
+    "check": "contact",
+    "target": "cube on base",
+    "passed": true,
+    "measured": 0.0,
+    "limit": 0.1
+   },
+   {
+    "check": "overlap",
+    "target": "base / cube",
+    "passed": true,
+    "measured": 0.1,
+    "limit": 0.3
+   },
+   {
+    "check": "closed_mesh",
+    "target": "scene",
+    "passed": true,
+    "measured": {
+     "watertight": true,
+     "consistent": true,
+     "volume": 220640.005
+    },
+    "limit": "watertight, consistent, volume > 0"
+   },
+   {
+    "check": "one_piece",
+    "target": "scene",
+    "passed": true,
+    "measured": 1,
+    "limit": 1
+   },
+   {
+    "check": "printable_fit",
+    "target": "scene",
+    "passed": true,
+    "measured": [
+     60.0,
+     60.0,
+     62.9
+    ],
+    "limit": 200.0
+   },
+   {
+    "check": "round_trip",
+    "target": "runs\\x1\\scene.stl",
+    "passed": true,
+    "measured": "loaded, closed: True, bodies: 1",
+    "limit": "closed_mesh and one_piece"
+   },
+   {
+    "check": "layout",
+    "target": "scene",
+    "passed": true,
+    "measured": "ok",
+    "limit": "inside its parent, clear space between neighbours"
+   }
+  ]
+ },
+ "status": "finished"
+}

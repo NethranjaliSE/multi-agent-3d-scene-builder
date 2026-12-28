@@ -1,0 +1,58 @@
+{
+  "prompt": "Two 30 mm cubes side by side, not touching, on a 50 x 30 mm base",
+  "status": "finished",
+  "stop_reason": null,
+  "checks_passed": 19,
+  "checks_total": 19,
+  "still_failing": [],
+  "open_issues": [],
+  "repaired_but_not_seen_again": [],
+  "changes_and_notes": [
+    "Only a single 30 mm size is given for each cube, so all three sides are 30 mm.",
+    "The two cubes are 30 mm each, set side by side on the base with 5 mm between them.",
+    "Base is 3 mm high and 50 x 30 mm as specified.",
+    "CONTRADICTION: 'cube_1', 'cube_2' cannot all stand on 'base' (50 x 30 mm) without touching. 'base' was made larger, 75 x 40 mm, and the other sizes were kept."
+  ],
+  "numbers_in_the_prompt": [
+    {
+      "prompt_says": "30 mm",
+      "object": "cube_1, cube_2",
+      "check": "size",
+      "measured_by_code": "yes",
+      "measured": {
+        "cube_1": [
+          30.0,
+          30.0,
+          30.0
+        ],
+        "cube_2": [
+          30.0,
+          30.0,
+          30.0
+        ]
+      },
+      "as_in_the_prompt": true
+    },
+    {
+      "prompt_says": "50 x 30 mm",
+      "object": "base",
+      "check": "size",
+      "measured_by_code": "yes",
+      "measured": [
+        75.0,
+        40.0,
+        3.0
+      ],
+      "as_in_the_prompt": false
+    }
+  ],
+  "version": 2,
+  "setup": "full",
+  "seconds": 39.8,
+  "seconds_lost_to_api_errors": 0.0,
+  "fault_injected": null,
+  "steps": 6,
+  "revision_rounds": 0,
+  "tokens": 12197,
+  "cost": 0.00305
+}

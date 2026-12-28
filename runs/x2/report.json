@@ -1,0 +1,39 @@
+{
+  "prompt": "A desk with a chair facing it and a table lamp on the desk, on a 100 x 80 mm base",
+  "status": "finished",
+  "stop_reason": null,
+  "checks_passed": 23,
+  "checks_total": 23,
+  "still_failing": [],
+  "open_issues": [],
+  "repaired_but_not_seen_again": [],
+  "changes_and_notes": [
+    "The prompt gives no sizes besides the base, so a 62 x 30 mm desk 30 mm high was chosen.",
+    "The chair stands in front of the desk and is turned 180 so its back is towards the viewer and it faces the desk.",
+    "About 11 mm clear space is left between the chair and the desk.",
+    "No size was given for the table lamp, so 14 mm across and 24 mm tall was chosen; it sits on the left end of the desk top."
+  ],
+  "numbers_in_the_prompt": [
+    {
+      "prompt_says": "100 x 80 mm",
+      "object": "base",
+      "check": "size",
+      "measured_by_code": "yes",
+      "measured": [
+        100.0,
+        80.0,
+        3.0
+      ],
+      "as_in_the_prompt": true
+    }
+  ],
+  "version": 2,
+  "setup": "full",
+  "seconds": 68.7,
+  "seconds_lost_to_api_errors": 0.0,
+  "fault_injected": null,
+  "steps": 7,
+  "revision_rounds": 0,
+  "tokens": 24212,
+  "cost": 0.004965
+}

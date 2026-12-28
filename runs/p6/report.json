@@ -2,20 +2,25 @@
   "prompt": "A castle gatehouse with two round towers, an arch you can see through and battlements along the wall",
   "status": "finished",
   "stop_reason": null,
-  "checks_passed": 8,
-  "checks_total": 8,
+  "checks_passed": 9,
+  "checks_total": 9,
   "still_failing": [],
   "open_issues": [],
+  "repaired_but_not_seen_again": [],
   "changes_and_notes": [
-    "The prompt gives no sizes, so a 80 x 30 x 45 mm gatehouse was chosen; the width is more than 2.6 times the depth as required.",
-    "The see-through arch counts as 1 hole; towers, wall and battlements are all part of the gatehouse."
+    "The prompt gives no sizes, so 90 wide x 32 deep x 60 tall was chosen; the width is well over 2.6 times the depth as required.",
+    "The gatehouse comes complete with its two round towers, the arch through the wall and battlements on wall and towers, so none were added separately.",
+    "The arch is counted as one through-hole, closed at the bottom by the built-in thin doorstep.",
+    "One object only, so no base was added and it stands directly on the ground."
   ],
+  "numbers_in_the_prompt": [],
+  "version": 2,
   "setup": "full",
-  "seconds": 27.6,
-  "seconds_lost_to_api_errors": 0,
+  "seconds": 14.4,
+  "seconds_lost_to_api_errors": 0.0,
   "fault_injected": null,
   "steps": 6,
   "revision_rounds": 0,
-  "tokens": 8314,
-  "cost": 0.00151
+  "tokens": 5891,
+  "cost": 0.000847
 }

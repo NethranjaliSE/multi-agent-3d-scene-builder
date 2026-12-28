@@ -1,0 +1,198 @@
+[
+  {
+    "check": "closed_mesh",
+    "target": "base",
+    "passed": true,
+    "measured": {
+      "watertight": true,
+      "consistent": true,
+      "volume": 24000.0
+    },
+    "limit": "watertight, consistent, volume > 0"
+  },
+  {
+    "check": "size",
+    "target": "base",
+    "passed": true,
+    "measured": [
+      100.0,
+      80.0,
+      3.0
+    ],
+    "limit": {
+      "expected": [
+        100.0,
+        80.0,
+        null
+      ],
+      "tolerance": "0.5 mm"
+    }
+  },
+  {
+    "check": "printable_wall",
+    "target": "base",
+    "passed": true,
+    "measured": 3.0,
+    "limit": 1.2
+  },
+  {
+    "check": "closed_mesh",
+    "target": "desk",
+    "passed": true,
+    "measured": {
+      "watertight": true,
+      "consistent": true,
+      "volume": 7308.004
+    },
+    "limit": "watertight, consistent, volume > 0"
+  },
+  {
+    "check": "printable_wall",
+    "target": "desk",
+    "passed": true,
+    "measured": 3.0,
+    "limit": 1.2
+  },
+  {
+    "check": "contact",
+    "target": "desk on base",
+    "passed": true,
+    "measured": 0.0,
+    "limit": 0.1
+  },
+  {
+    "check": "closed_mesh",
+    "target": "chair_1",
+    "passed": true,
+    "measured": {
+      "watertight": true,
+      "consistent": true,
+      "volume": 4643.149
+    },
+    "limit": "watertight, consistent, volume > 0"
+  },
+  {
+    "check": "printable_wall",
+    "target": "chair_1",
+    "passed": true,
+    "measured": 1.881,
+    "limit": 1.2
+  },
+  {
+    "check": "contact",
+    "target": "chair_1 on base",
+    "passed": true,
+    "measured": 0.0,
+    "limit": 0.1
+  },
+  {
+    "check": "closed_mesh",
+    "target": "lamp_1",
+    "passed": true,
+    "measured": {
+      "watertight": true,
+      "consistent": true,
+      "volume": 1475.999
+    },
+    "limit": "watertight, consistent, volume > 0"
+  },
+  {
+    "check": "printable_wall",
+    "target": "lamp_1",
+    "passed": true,
+    "measured": 2.474,
+    "limit": 1.2
+  },
+  {
+    "check": "contact",
+    "target": "lamp_1 on desk",
+    "passed": true,
+    "measured": 0.0,
+    "limit": 0.1
+  },
+  {
+    "check": "overlap",
+    "target": "base / desk",
+    "passed": true,
+    "measured": 0.1,
+    "limit": 0.3
+  },
+  {
+    "check": "overlap",
+    "target": "base / chair_1",
+    "passed": true,
+    "measured": 0.1,
+    "limit": 0.3
+  },
+  {
+    "check": "overlap",
+    "target": "base / lamp_1",
+    "passed": true,
+    "measured": 0.0,
+    "limit": 0.3
+  },
+  {
+    "check": "overlap",
+    "target": "desk / chair_1",
+    "passed": true,
+    "measured": 0.0,
+    "limit": 0.3
+  },
+  {
+    "check": "overlap",
+    "target": "desk / lamp_1",
+    "passed": true,
+    "measured": 0.1,
+    "limit": 0.3
+  },
+  {
+    "check": "overlap",
+    "target": "chair_1 / lamp_1",
+    "passed": true,
+    "measured": 0.0,
+    "limit": 0.3
+  },
+  {
+    "check": "closed_mesh",
+    "target": "scene",
+    "passed": true,
+    "measured": {
+      "watertight": true,
+      "consistent": true,
+      "volume": 37399.002
+    },
+    "limit": "watertight, consistent, volume > 0"
+  },
+  {
+    "check": "one_piece",
+    "target": "scene",
+    "passed": true,
+    "measured": 1,
+    "limit": 1
+  },
+  {
+    "check": "printable_fit",
+    "target": "scene",
+    "passed": true,
+    "measured": [
+      100.0,
+      80.0,
+      56.8
+    ],
+    "limit": 200.0
+  },
+  {
+    "check": "round_trip",
+    "target": "runs\\x2\\scene.stl",
+    "passed": true,
+    "measured": "loaded, closed: True, bodies: 1",
+    "limit": "closed_mesh and one_piece"
+  },
+  {
+    "check": "layout",
+    "target": "scene",
+    "passed": true,
+    "measured": "ok",
+    "limit": "inside its parent, clear space between neighbours"
+  }
+]

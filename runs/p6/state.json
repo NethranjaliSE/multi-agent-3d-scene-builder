@@ -9,11 +9,15 @@
     "name": "gatehouse",
     "shape": "gatehouse",
     "args": {
-     "width": 80,
-     "depth": 30,
-     "height": 45
+     "width": 90,
+     "depth": 32,
+     "height": 60
     },
-    "size": null,
+    "size": [
+     90,
+     32,
+     null
+    ],
     "holes": 1,
     "rests_on": null,
     "inside": false,
@@ -23,12 +27,15 @@
    }
   ],
   "notes": [
-   "The prompt gives no sizes, so a 80 x 30 x 45 mm gatehouse was chosen; the width is more than 2.6 times the depth as required.",
-   "The see-through arch counts as 1 hole; towers, wall and battlements are all part of the gatehouse."
-  ]
+   "The prompt gives no sizes, so 90 wide x 32 deep x 60 tall was chosen; the width is well over 2.6 times the depth as required.",
+   "The gatehouse comes complete with its two round towers, the arch through the wall and battlements on wall and towers, so none were added separately.",
+   "The arch is counted as one through-hole, closed at the bottom by the built-in thin doorstep.",
+   "One object only, so no base was added and it stands directly on the ground."
+  ],
+  "numbers": []
  },
  "built": {
-  "gatehouse": "fe219d847f0d15e69729b6764d3d0146de17bca6"
+  "gatehouse": "15b9f3151ddd16c46db3a4966d016b12138aed1e"
  },
  "results": [
   {
@@ -38,9 +45,27 @@
    "measured": {
     "watertight": true,
     "consistent": true,
-    "volume": 68093.697
+    "volume": 105955.789
    },
    "limit": "watertight, consistent, volume > 0"
+  },
+  {
+   "check": "size",
+   "target": "gatehouse",
+   "passed": true,
+   "measured": [
+    90.0,
+    32.0,
+    60.0
+   ],
+   "limit": {
+    "expected": [
+     90,
+     32,
+     null
+    ],
+    "tolerance": "0.5 mm"
+   }
   },
   {
    "check": "through_holes",
@@ -63,7 +88,7 @@
    "measured": {
     "watertight": true,
     "consistent": true,
-    "volume": 68093.697
+    "volume": 105955.789
    },
    "limit": "watertight, consistent, volume > 0"
   },
@@ -79,9 +104,9 @@
    "target": "scene",
    "passed": true,
    "measured": [
-    80.0,
-    30.0,
-    45.0
+    90.0,
+    32.0,
+    60.0
    ],
    "limit": 200.0
   },
@@ -109,7 +134,17 @@
  "weak": {},
  "retries": {},
  "checks_run": 1,
+ "edit": null,
+ "original": null,
+ "second_opinions": 0,
+ "not_rechecked": [],
  "setup": "full",
+ "damaged": [],
+ "queue": [],
+ "edit_refusals": 0,
+ "rejected": 0,
+ "last_rejection": "",
+ "version": 2,
  "step": 6,
  "errors_in_a_row": 0,
  "refused_in_a_row": 0,
@@ -118,50 +153,50 @@
   {
    "step": 1,
    "agent": "planner",
-   "reason": "There is no plan yet, and the planner is the only agent that can create one from the prompt; every other agent depends on plan entries.",
-   "instruction": "Write a complete plan for the castle gatehouse from the prompt: two round towers (cylindrical, with their own battlements/conical or crenellated tops), a central gatehouse wall between them, a true arch opening (an archway you can visibly see through - i.e. a through-hole/tunnel in the wall, not a decorative surface), and battlements (crenellations with alternating merlons and gaps) along the top of the wall. Include a base/ground element, sensible dimensions and positions so towers flank the gate symmetrically, and note which objects are custom shapes needing modeller work.",
+   "reason": "There is no plan yet, so a complete new plan must be written before anything can be built.",
+   "instruction": "Plan a castle gatehouse matching the prompt exactly: a central wall block with an arched opening you can actually see through (real tunnel/hole passing all the way front-to-back, not a surface groove), two round towers symmetrically flanking the gate and standing taller than the wall, and a row of battlements (crenellated merlon/embrjon pairs) running along the top of the wall and around the towers. Give every object an explicit size, position, orientation and a definite count (exactly 2 towers), use a shared ground level and consistent units so parts touch instead of floating or overlapping, and name the reusable shape functions so nothing is duplicated unnecessarily.",
    "result": "Planned objects: gatehouse. Layout is valid.",
-   "seconds": 4.68
+   "seconds": 6.32
   },
   {
    "step": 2,
    "agent": "builder",
-   "reason": "A plan exists and the single object 'gatehouse' is waiting to be built, so no re-planning or repairs are needed; the builder is free and building is the only thing that can advance the state.",
-   "instruction": "Build the 'gatehouse' object as specified: two round towers flanking a central wall, a genuine see-through arch (real opening, no solid fill behind it), and battlements (crenellations) along the top of the wall. Keep it a single watertight solid with a clean, printable footprint.",
+   "reason": "Once the plan exists, all its custom objects become waiting and must have their code files written; this is free.",
+   "instruction": "Build every queued custom shape at once, including the tower, wall-with-arch, battlement and any base piece; make sure the arch geometry is subtracted cleanly through the wall so it is a true see-through opening.",
    "result": "Built gatehouse; 0 object(s) left untouched.",
-   "seconds": 2.47
+   "seconds": 0.04
   },
   {
    "step": 3,
    "agent": "checker",
-   "reason": "The builder has left no objects waiting and there are no shape defects, so nothing can be built or repaired; the built files are still unmeasured and no scene.stl exists yet, which vision and any later repair depend on.",
-   "instruction": "Measure the gatehouse files and join them into scene.stl. While measuring, record the numbers that the prompt demands: the two towers' roundness/radius and height, the arch opening's clear width and height plus confirmation that it is a genuine through-hole (no material blocking the passage), the wall span between towers, and the battlements' crenellation count, merlon width and gap width along the wall top.",
-   "result": "8 of 8 checks passed.",
-   "seconds": 3.96
+   "reason": "Built files must be measured by code and joined into the scene mesh; free and required before any review.",
+   "instruction": "Measure each built file (watertight/manifold, sensible bounding boxes, no stray fragments), verify the arch cut penetrates fully through the wall thickness, confirm exactly two towers and battlement elements present with even spacing, then join everything into scene.stl with correct relative placement.",
+   "result": "9 of 9 checks passed.",
+   "seconds": 0.36
   },
   {
    "step": 4,
-   "agent": "auditor",
-   "reason": "The plan, build and geometric checks are done, but neither prompt-coverage audit nor visual review has been done. Auditing the plan against the request first is the efficient order: any missing feature (two round towers, a see-through arch, battlements along the wall) is fixed at the plan level, then the shape is rebuilt, and vision can then inspect the final rendered version instead of a version that is about to change.",
-   "instruction": "Compare the gatehouse plan against the request item by item: (1) exactly two round towers flanking the gate, (2) an arch that is a real opening you can see through (through-hole, not a recessed niche or solid wall), (3) battlements/crenellations running along the top of the wall, and any other implied castle-gatehouse parts. Report each requirement as covered, partially covered, or missing, and point to the plan entry responsible so the fixer can change only those entries.",
-   "result": "Everything in the prompt is in the plan.",
-   "seconds": 8.39
+   "agent": "vision",
+   "reason": "After a new build+check version exists, rendered pictures must be inspected before finishing.",
+   "instruction": "Look at renders from front, side, top and from inside looking out through the gate: report whether both towers read as round, whether the arch is genuinely see-through, whether battlements appear along the whole wall top, and flag any sinking, floating, intersecting or malformed geometry.",
+   "result": "Looked at vision_1.png. Saw {'round_tower': 2, 'arch': 1, 'battlement': 1}. No issues.",
+   "seconds": 5.11
   },
   {
    "step": 5,
-   "agent": "vision",
-   "reason": "The gatehouse is built, all code checks pass and the auditor found nothing missing, but no one has looked at the rendered scene yet. The prompt's key claims (an arch you can actually see through, round towers, battlements) are visual ones that numeric checks cannot confirm, so vision is the right step before any finish.",
-   "instruction": "Render the gatehouse from several angles (front elevation through the arch, three-quarter view, top-down). Verify: (1) the arch is a real opening with clear sky visible through it, not a filled or blocked hole; (2) there are two towers and both are round cylinders, symmetric and flanking the gate; (3) battlements (alternating merlons and gaps) are present along the wall top and read as discrete blocks, not a solid strip. Report each object as fine or defective with a specific description of what looks wrong.",
-   "result": "Looked at vision_1.png. Saw {'round tower': 2, 'arch': 1, 'battlements': 1}. No issues.",
-   "seconds": 6.57
+   "agent": "auditor",
+   "reason": "The plan must be compared against the original prompt at the same time as the visual review to catch missing requested features.",
+   "instruction": "Compare plan and resulting scene against 'a castle gatehouse with two round towers, an arch you can see through and battlements along the wall' and list any missing or wrong-count element.",
+   "result": "Everything in the prompt is in the plan.",
+   "seconds": 0.0
   },
   {
    "step": 6,
    "agent": "finish",
-   "reason": "The single planned object is built, all 8 measurements pass, the auditor found nothing missing from the prompt, and vision confirmed 2 round towers, a see-through arch and battlements with no reported issues. Nothing is waiting, nothing is defective and no problem is open, so there is no work left to route.",
+   "reason": "Everything is done: the plan covers the prompt (auditor done), gatehouse is built, all 9 checks passed, vision saw both round towers, the see-through arch and the battlements with no issues, and no problems are open. Nothing is waiting, damaged or defective, so the run can end.",
    "instruction": "",
    "result": "The run is complete.",
-   "seconds": 1.53
+   "seconds": 2.54
   }
  ],
  "best": {
@@ -174,11 +209,15 @@
      "name": "gatehouse",
      "shape": "gatehouse",
      "args": {
-      "width": 80,
-      "depth": 30,
-      "height": 45
+      "width": 90,
+      "depth": 32,
+      "height": 60
      },
-     "size": null,
+     "size": [
+      90,
+      32,
+      null
+     ],
      "holes": 1,
      "rests_on": null,
      "inside": false,
@@ -188,9 +227,12 @@
     }
    ],
    "notes": [
-    "The prompt gives no sizes, so a 80 x 30 x 45 mm gatehouse was chosen; the width is more than 2.6 times the depth as required.",
-    "The see-through arch counts as 1 hole; towers, wall and battlements are all part of the gatehouse."
-   ]
+    "The prompt gives no sizes, so 90 wide x 32 deep x 60 tall was chosen; the width is well over 2.6 times the depth as required.",
+    "The gatehouse comes complete with its two round towers, the arch through the wall and battlements on wall and towers, so none were added separately.",
+    "The arch is counted as one through-hole, closed at the bottom by the built-in thin doorstep.",
+    "One object only, so no base was added and it stands directly on the ground."
+   ],
+   "numbers": []
   },
   "results": [
    {
@@ -200,9 +242,27 @@
     "measured": {
      "watertight": true,
      "consistent": true,
-     "volume": 68093.697
+     "volume": 105955.789
     },
     "limit": "watertight, consistent, volume > 0"
+   },
+   {
+    "check": "size",
+    "target": "gatehouse",
+    "passed": true,
+    "measured": [
+     90.0,
+     32.0,
+     60.0
+    ],
+    "limit": {
+     "expected": [
+      90,
+      32,
+      null
+     ],
+     "tolerance": "0.5 mm"
+    }
    },
    {
     "check": "through_holes",
@@ -225,7 +285,7 @@
     "measured": {
      "watertight": true,
      "consistent": true,
-     "volume": 68093.697
+     "volume": 105955.789
     },
     "limit": "watertight, consistent, volume > 0"
    },
@@ -241,9 +301,9 @@
     "target": "scene",
     "passed": true,
     "measured": [
-     80.0,
-     30.0,
-     45.0
+     90.0,
+     32.0,
+     60.0
     ],
     "limit": 200.0
    },

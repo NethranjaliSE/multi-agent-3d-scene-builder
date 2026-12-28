@@ -4,13 +4,13 @@
       "name": "base",
       "shape": "block",
       "args": {
-        "width": 150,
-        "depth": 120,
+        "width": 150.0,
+        "depth": 120.0,
         "height": 3
       },
       "size": [
-        150,
-        120,
+        150.0,
+        120.0,
         null
       ],
       "holes": null,
@@ -18,39 +18,60 @@
       "inside": false,
       "x": 0,
       "y": 0,
+      "turn": 0,
+      "stated": {
+        "x": [
+          150.0,
+          "150 x 120 mm",
+          false
+        ],
+        "y": [
+          120.0,
+          "150 x 120 mm",
+          false
+        ]
+      }
+    },
+    {
+      "name": "bookshelf",
+      "shape": "bookshelf",
+      "args": {
+        "width": 60,
+        "depth": 14,
+        "height": 50,
+        "shelves": 4,
+        "board": 1.8
+      },
+      "size": [
+        60,
+        14,
+        50
+      ],
+      "holes": null,
+      "rests_on": "base",
+      "inside": false,
+      "x": -42,
+      "y": -45,
       "turn": 0
     },
     {
       "name": "sofa",
       "shape": "sofa",
       "args": {
-        "width": 60,
-        "depth": 25,
-        "height": 30
+        "width": 70,
+        "depth": 30,
+        "height": 22
       },
-      "size": null,
+      "size": [
+        70,
+        30,
+        22
+      ],
       "holes": null,
       "rests_on": "base",
       "inside": false,
-      "x": -42,
-      "y": 45,
-      "turn": 0
-    },
-    {
-      "name": "bookshelf",
-      "shape": "bookshelf",
-      "args": {
-        "width": 40,
-        "depth": 15,
-        "height": 50,
-        "shelves": 4
-      },
-      "size": null,
-      "holes": null,
-      "rests_on": "base",
-      "inside": false,
-      "x": 50,
-      "y": 50,
+      "x": 32,
+      "y": -40,
       "turn": 0
     },
     {
@@ -59,36 +80,62 @@
       "args": {
         "width": 35,
         "depth": 20,
-        "height": 15
+        "height": 10,
+        "top": 3,
+        "leg": 3
       },
-      "size": null,
+      "size": [
+        35,
+        20,
+        10
+      ],
       "holes": null,
       "rests_on": "base",
       "inside": false,
-      "x": -40,
-      "y": 10,
+      "x": 32,
+      "y": -5,
       "turn": 0
     },
     {
       "name": "floor_lamp",
       "shape": "floor_lamp",
       "args": {
-        "diameter": 16,
-        "height": 45
+        "diameter": 12,
+        "height": 40,
+        "pole": 3
       },
-      "size": null,
+      "size": [
+        12,
+        12,
+        40
+      ],
       "holes": null,
       "rests_on": "base",
       "inside": false,
-      "x": 55,
-      "y": 15,
+      "x": -55,
+      "y": 20,
       "turn": 0
     }
   ],
   "notes": [
-    "A 3 mm base was added because the prompt gave no ground plane other than the 150 x 120 board.",
-    "No sizes were given, so sensible ones were chosen: sofa 60 x 25 x 30, bookshelf 40 wide with four shelves, coffee table 35 x 20 x 15, lamp 16 dia and 45 tall.",
-    "Sofa sits at the back left facing the viewer, bookshelf at the back right, coffee table in front of the sofa, lamp at the front right.",
-    "Every object keeps more than 5 mm clear of the others and stays inside the base edges."
+    "A 3 mm base was added because the prompt gives several objects but no base object; its size is the 150 x 120 mm given.",
+    "The prompt gives no furniture sizes, so 70 x 30 x 22 for the sofa, 35 x 20 x 10 for the coffee table, 40 mm tall lamp and 60 x 14 x 50 bookshelf with four shelves were chosen.",
+    "The bookshelf stands at the back left with its open front towards the viewer, the sofa behind-right faces the viewer, and the coffee table sits in front of the sofa with about 10 mm clear space between them.",
+    "Every item has at least 5 mm of clear space around it, so nothing touches."
+  ],
+  "numbers": [
+    {
+      "text": "150 x 120 mm",
+      "belongs_to": "base",
+      "object": "base",
+      "sides": {
+        "x": 150.0,
+        "y": 120.0
+      },
+      "values": [
+        150.0,
+        120.0
+      ]
+    }
   ]
 }

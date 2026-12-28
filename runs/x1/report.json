@@ -1,0 +1,50 @@
+{
+  "prompt": "A 60 mm cube on a 40 x 40 mm base",
+  "status": "finished",
+  "stop_reason": null,
+  "checks_passed": 13,
+  "checks_total": 13,
+  "still_failing": [],
+  "open_issues": [],
+  "repaired_but_not_seen_again": [],
+  "changes_and_notes": [
+    "The base height was not given, so it was made 3 mm.",
+    "Both the 60 mm cube and the 40 x 40 mm base are used exactly as stated; the code resolves the overlap.",
+    "CONTRADICTION: 'cube' (60 mm) is larger than 'base' (40 x 40 mm) that it stands on. Both sizes are in the prompt, so both were kept, and 'cube' hangs about 10 mm over the edges."
+  ],
+  "numbers_in_the_prompt": [
+    {
+      "prompt_says": "60 mm",
+      "object": "cube",
+      "check": "size",
+      "measured_by_code": "yes",
+      "measured": [
+        60.0,
+        60.0,
+        60.0
+      ],
+      "as_in_the_prompt": true
+    },
+    {
+      "prompt_says": "40 x 40 mm",
+      "object": "base",
+      "check": "size",
+      "measured_by_code": "yes",
+      "measured": [
+        40.0,
+        40.0,
+        3.0
+      ],
+      "as_in_the_prompt": true
+    }
+  ],
+  "version": 2,
+  "setup": "full",
+  "seconds": 29.9,
+  "seconds_lost_to_api_errors": 0.0,
+  "fault_injected": null,
+  "steps": 6,
+  "revision_rounds": 0,
+  "tokens": 7427,
+  "cost": 0.000972
+}

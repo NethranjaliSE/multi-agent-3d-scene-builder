@@ -4,13 +4,13 @@
       "name": "base",
       "shape": "block",
       "args": {
-        "width": 40,
-        "depth": 40,
+        "width": 40.0,
+        "depth": 40.0,
         "height": 3
       },
       "size": [
-        40,
-        40,
+        40.0,
+        40.0,
         null
       ],
       "holes": null,
@@ -18,32 +18,101 @@
       "inside": false,
       "x": 0,
       "y": 0,
-      "turn": 0
+      "turn": 0,
+      "stated": {
+        "x": [
+          40.0,
+          "40 x 40 mm",
+          false
+        ],
+        "y": [
+          40.0,
+          "40 x 40 mm",
+          false
+        ]
+      }
     },
     {
       "name": "cube",
       "shape": "block",
       "args": {
-        "width": 20,
-        "depth": 20,
-        "height": 20,
-        "hole": 10
+        "width": 20.0,
+        "depth": 20.0,
+        "height": 20.0,
+        "hole": 10.0
       },
       "size": [
-        20,
-        20,
-        20
+        20.0,
+        20.0,
+        20.0
       ],
       "holes": 1,
       "rests_on": "base",
       "inside": false,
       "x": 0,
       "y": 0,
-      "turn": 0
+      "turn": 0,
+      "stated": {
+        "x": [
+          20.0,
+          "20 mm",
+          false
+        ],
+        "y": [
+          20.0,
+          "20 mm",
+          false
+        ],
+        "z": [
+          20.0,
+          "20 mm",
+          false
+        ]
+      },
+      "hole_mm": 10.0
     }
   ],
   "notes": [
-    "The 20 mm cube is 20 mm on every side, with a 10 mm hole drilled through it from top to bottom.",
-    "The cube is centred on the 40 x 40 mm base, leaving 10 mm of base around it."
+    "The base is 3 mm high, a thickness chosen for the prompt.",
+    "The 20 mm cube stands centred on the 40 x 40 mm base, with the 10 mm hole drilled right through it from top to bottom."
+  ],
+  "numbers": [
+    {
+      "text": "20 mm",
+      "belongs_to": "cube",
+      "object": "cube",
+      "sides": {
+        "x": 20.0,
+        "y": 20.0,
+        "z": 20.0
+      },
+      "values": [
+        20.0
+      ]
+    },
+    {
+      "text": "10 mm",
+      "belongs_to": "hole",
+      "object": "cube",
+      "sides": {
+        "hole": 10.0
+      },
+      "values": [
+        10.0
+      ]
+    },
+    {
+      "text": "40 x 40 mm",
+      "belongs_to": "base",
+      "object": "base",
+      "sides": {
+        "x": 40.0,
+        "y": 40.0
+      },
+      "values": [
+        40.0,
+        40.0
+      ]
+    }
   ]
 }

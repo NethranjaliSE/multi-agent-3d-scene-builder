@@ -1,0 +1,6 @@
+foot = cylinder(14, 2)
+pole = move(cylinder(2, 20), 0, 0, 2)
+shade = move(cylinder(10, 0, 8), 0, 0, 22)
+
+lamp_parts = [foot, pole, shade]
+result = union(lamp_parts)

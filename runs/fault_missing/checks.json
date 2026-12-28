@@ -6,9 +6,27 @@
     "measured": {
       "watertight": true,
       "consistent": true,
-      "volume": 17100.0
+      "volume": 28800.0
     },
     "limit": "watertight, consistent, volume > 0"
+  },
+  {
+    "check": "size",
+    "target": "base",
+    "passed": true,
+    "measured": [
+      120.0,
+      80.0,
+      3.0
+    ],
+    "limit": {
+      "expected": [
+        120,
+        80,
+        null
+      ],
+      "tolerance": "0.5 mm"
+    }
   },
   {
     "check": "printable_wall",
@@ -37,25 +55,43 @@
   },
   {
     "check": "closed_mesh",
-    "target": "log",
+    "target": "hollow_log",
     "passed": true,
     "measured": {
       "watertight": true,
       "consistent": true,
-      "volume": 4033.501
+      "volume": 7123.345
     },
     "limit": "watertight, consistent, volume > 0"
   },
   {
+    "check": "size",
+    "target": "hollow_log",
+    "passed": true,
+    "measured": [
+      45.0,
+      20.0,
+      24.106
+    ],
+    "limit": {
+      "expected": [
+        45,
+        null,
+        null
+      ],
+      "tolerance": "5%"
+    }
+  },
+  {
     "check": "through_holes",
-    "target": "log",
+    "target": "hollow_log",
     "passed": true,
     "measured": 1,
     "limit": 1
   },
   {
     "check": "contact",
-    "target": "log on base",
+    "target": "hollow_log on base",
     "passed": true,
     "measured": 0.0,
     "limit": 0.1
@@ -67,7 +103,7 @@
     "measured": {
       "watertight": true,
       "consistent": true,
-      "volume": 382.201
+      "volume": 550.37
     },
     "limit": "watertight, consistent, volume > 0"
   },
@@ -85,7 +121,7 @@
     "measured": {
       "watertight": true,
       "consistent": true,
-      "volume": 192.361
+      "volume": 550.37
     },
     "limit": "watertight, consistent, volume > 0"
   },
@@ -103,7 +139,7 @@
     "measured": {
       "watertight": true,
       "consistent": true,
-      "volume": 265.5
+      "volume": 550.37
     },
     "limit": "watertight, consistent, volume > 0"
   },
@@ -123,7 +159,7 @@
   },
   {
     "check": "overlap",
-    "target": "base / log",
+    "target": "base / hollow_log",
     "passed": true,
     "measured": 0.1,
     "limit": 0.3
@@ -151,7 +187,7 @@
   },
   {
     "check": "overlap",
-    "target": "rabbit / log",
+    "target": "rabbit / hollow_log",
     "passed": true,
     "measured": 0.0,
     "limit": 0.3
@@ -179,21 +215,21 @@
   },
   {
     "check": "overlap",
-    "target": "log / mushroom_1",
+    "target": "hollow_log / mushroom_1",
     "passed": true,
     "measured": 0.0,
     "limit": 0.3
   },
   {
     "check": "overlap",
-    "target": "log / mushroom_2",
+    "target": "hollow_log / mushroom_2",
     "passed": true,
     "measured": 0.0,
     "limit": 0.3
   },
   {
     "check": "overlap",
-    "target": "log / mushroom_3",
+    "target": "hollow_log / mushroom_3",
     "passed": true,
     "measured": 0.0,
     "limit": 0.3
@@ -226,7 +262,7 @@
     "measured": {
       "watertight": true,
       "consistent": true,
-      "volume": 24997.718
+      "volume": 40586.546
     },
     "limit": "watertight, consistent, volume > 0"
   },
@@ -242,8 +278,8 @@
     "target": "scene",
     "passed": true,
     "measured": [
-      95.0,
-      60.0,
+      120.0,
+      80.0,
       30.9
     ],
     "limit": 200.0

@@ -1,0 +1,44 @@
+{
+  "prompt": "A small house 40 mm wide with a hot-air balloon floating 20 mm above it",
+  "status": "finished",
+  "stop_reason": null,
+  "checks_passed": 18,
+  "checks_total": 18,
+  "still_failing": [],
+  "open_issues": [],
+  "repaired_but_not_seen_again": [],
+  "changes_and_notes": [
+    "No sizes were given for the house depth, house height, balloon size or base, so 40 x 30 x 40 mm for the house, a 34 mm envelope with a 9 mm basket, and a 70 x 60 x 3 mm base were chosen.",
+    "The prompt names no base, so a 3 mm base was added under the house.",
+    "The 20 mm gap is measured from the highest point of the house (40 mm above the base top) to the lowest point of the balloon body, i.e. the basket.",
+    "The balloon depth was reduced to 26 mm so its envelope sits inside the house roof outline instead of overhanging it.",
+    "NOT POSSIBLE AS WRITTEN: A balloon cannot really float 20 mm above the house: it would be a loose piece hanging in mid-air, so the scene must be one connected piece. Instead three thin tethers were modelled as part of the balloon, reaching from the basket down to the house roof, which keeps the full 20 mm air gap and still prints as one solid part."
+  ],
+  "numbers_in_the_prompt": [
+    {
+      "prompt_says": "40 mm wide",
+      "object": "house",
+      "check": "size",
+      "measured_by_code": "yes",
+      "measured": [
+        40.0,
+        30.0,
+        40.0
+      ],
+      "as_in_the_prompt": true
+    },
+    {
+      "prompt_says": "20 mm",
+      "measured_by_code": "no"
+    }
+  ],
+  "version": 2,
+  "setup": "full",
+  "seconds": 93.9,
+  "seconds_lost_to_api_errors": 0.0,
+  "fault_injected": null,
+  "steps": 7,
+  "revision_rounds": 0,
+  "tokens": 50233,
+  "cost": 0.011701
+}

@@ -1,0 +1,718 @@
+{
+ "prompt": "A desk with a chair facing it and a table lamp on the desk, on a 100 x 80 mm base",
+ "fault": null,
+ "fault_done": false,
+ "use_vision": true,
+ "plan": {
+  "objects": [
+   {
+    "name": "base",
+    "shape": "block",
+    "args": {
+     "width": 100.0,
+     "depth": 80.0,
+     "height": 3
+    },
+    "size": [
+     100.0,
+     80.0,
+     null
+    ],
+    "holes": null,
+    "rests_on": null,
+    "inside": false,
+    "x": 0,
+    "y": 0,
+    "turn": 0,
+    "stated": {
+     "x": [
+      100.0,
+      "100 x 80 mm",
+      false
+     ],
+     "y": [
+      80.0,
+      "100 x 80 mm",
+      false
+     ]
+    }
+   },
+   {
+    "name": "desk",
+    "shape": "coffee_table",
+    "args": {
+     "width": 62,
+     "depth": 30,
+     "height": 30,
+     "top": 3,
+     "leg": 4
+    },
+    "size": null,
+    "holes": null,
+    "rests_on": "base",
+    "inside": false,
+    "x": 0,
+    "y": 22,
+    "turn": 0
+   },
+   {
+    "name": "chair_1",
+    "shape": "custom",
+    "args": {
+     "width": 22,
+     "depth": 22,
+     "height": 38
+    },
+    "size": null,
+    "holes": null,
+    "rests_on": "base",
+    "inside": false,
+    "x": 0,
+    "y": -14,
+    "turn": 180,
+    "describe": "A simple straight-backed chair: square seat on four legs, with a flat backrest rising from the rear edge.",
+    "code": "# chair_1 : straight-backed chair, 22 x 22 x 38 mm, front faces -y\n\n# four chunky legs\nlegs = union([move(box(4, 4, 16), x, y, 0) for x in [-8, 8] for y in [-8, 8]])\n\n# side stretchers between the legs\nrails = move(box(2, 20, 2), -8, 0, 5) + move(box(2, 20, 2), 8, 0, 5)\n\nframe = legs + rails\n\n# square seat, bottom sunk into the legs\nseat = move(box(22, 22, 4), 0, 0, 14)\nbody = frame + drop(seat, frame)\n\n# flat backrest rising from the rear edge (+y)\nback = move(box(22, 4, 22), 0, 9, 16)\ntop_rail = move(box(22, 5, 3), 0, 8.5, 35)\nbackrest = drop(back + top_rail, body)\n\nchair = body + backrest\nresult = chair"
+   },
+   {
+    "name": "lamp_1",
+    "shape": "custom",
+    "args": {
+     "width": 14,
+     "depth": 14,
+     "height": 24
+    },
+    "size": null,
+    "holes": null,
+    "rests_on": "desk",
+    "inside": false,
+    "x": -20,
+    "y": 22,
+    "turn": 0,
+    "describe": "A small table lamp: round flat foot, thin vertical pole and a tapered conical shade on top.",
+    "code": "# lamp_1: small table lamp - flat round foot, thin pole, tapered conical shade\nfoot = lathe([[0, 0], [7, 0], [7, 2], [5.5, 3], [0, 3]])\ncollar = move(cylinder(8, 4), 0, 0, 2)\npole = move(cylinder(3.4, 11), 0, 0, 4)\nshade = move(cylinder(14, 9, top=6), 0, 0, 13)\nrim = move(torus(11.5, 2.5), 0, 0, 13.5)\nknob = move(cylinder(4.5, 4), 0, 0, 20)\n\nbody = foot + collar + pole\nlamp = body + shade\nlamp = lamp + rim\nresult = lamp + knob"
+   }
+  ],
+  "notes": [
+   "The prompt gives no sizes besides the base, so a 62 x 30 mm desk 30 mm high was chosen.",
+   "The chair stands in front of the desk and is turned 180 so its back is towards the viewer and it faces the desk.",
+   "About 11 mm clear space is left between the chair and the desk.",
+   "No size was given for the table lamp, so 14 mm across and 24 mm tall was chosen; it sits on the left end of the desk top."
+  ],
+  "numbers": [
+   {
+    "text": "100 x 80 mm",
+    "belongs_to": "base",
+    "object": "base",
+    "sides": {
+     "x": 100.0,
+     "y": 80.0
+    },
+    "values": [
+     100.0,
+     80.0
+    ]
+   }
+  ]
+ },
+ "built": {
+  "base": "9e8bffa2a961b62c7f7c78d0ef393978c156ce51",
+  "desk": "aa19fc397d796a518673acd5b1fbaa6acb8efbf6",
+  "chair_1": "a4760f4a0f0e32d2c325880fe8e3429d4246835a",
+  "lamp_1": "8b951f11e03f9d22e5c140a9e8c2dfb3b15b2b1e"
+ },
+ "results": [
+  {
+   "check": "closed_mesh",
+   "target": "base",
+   "passed": true,
+   "measured": {
+    "watertight": true,
+    "consistent": true,
+    "volume": 24000.0
+   },
+   "limit": "watertight, consistent, volume > 0"
+  },
+  {
+   "check": "size",
+   "target": "base",
+   "passed": true,
+   "measured": [
+    100.0,
+    80.0,
+    3.0
+   ],
+   "limit": {
+    "expected": [
+     100.0,
+     80.0,
+     null
+    ],
+    "tolerance": "0.5 mm"
+   }
+  },
+  {
+   "check": "printable_wall",
+   "target": "base",
+   "passed": true,
+   "measured": 3.0,
+   "limit": 1.2
+  },
+  {
+   "check": "closed_mesh",
+   "target": "desk",
+   "passed": true,
+   "measured": {
+    "watertight": true,
+    "consistent": true,
+    "volume": 7308.004
+   },
+   "limit": "watertight, consistent, volume > 0"
+  },
+  {
+   "check": "printable_wall",
+   "target": "desk",
+   "passed": true,
+   "measured": 3.0,
+   "limit": 1.2
+  },
+  {
+   "check": "contact",
+   "target": "desk on base",
+   "passed": true,
+   "measured": 0.0,
+   "limit": 0.1
+  },
+  {
+   "check": "closed_mesh",
+   "target": "chair_1",
+   "passed": true,
+   "measured": {
+    "watertight": true,
+    "consistent": true,
+    "volume": 4643.149
+   },
+   "limit": "watertight, consistent, volume > 0"
+  },
+  {
+   "check": "printable_wall",
+   "target": "chair_1",
+   "passed": true,
+   "measured": 1.881,
+   "limit": 1.2
+  },
+  {
+   "check": "contact",
+   "target": "chair_1 on base",
+   "passed": true,
+   "measured": 0.0,
+   "limit": 0.1
+  },
+  {
+   "check": "closed_mesh",
+   "target": "lamp_1",
+   "passed": true,
+   "measured": {
+    "watertight": true,
+    "consistent": true,
+    "volume": 1475.999
+   },
+   "limit": "watertight, consistent, volume > 0"
+  },
+  {
+   "check": "printable_wall",
+   "target": "lamp_1",
+   "passed": true,
+   "measured": 2.474,
+   "limit": 1.2
+  },
+  {
+   "check": "contact",
+   "target": "lamp_1 on desk",
+   "passed": true,
+   "measured": 0.0,
+   "limit": 0.1
+  },
+  {
+   "check": "overlap",
+   "target": "base / desk",
+   "passed": true,
+   "measured": 0.1,
+   "limit": 0.3
+  },
+  {
+   "check": "overlap",
+   "target": "base / chair_1",
+   "passed": true,
+   "measured": 0.1,
+   "limit": 0.3
+  },
+  {
+   "check": "overlap",
+   "target": "base / lamp_1",
+   "passed": true,
+   "measured": 0.0,
+   "limit": 0.3
+  },
+  {
+   "check": "overlap",
+   "target": "desk / chair_1",
+   "passed": true,
+   "measured": 0.0,
+   "limit": 0.3
+  },
+  {
+   "check": "overlap",
+   "target": "desk / lamp_1",
+   "passed": true,
+   "measured": 0.1,
+   "limit": 0.3
+  },
+  {
+   "check": "overlap",
+   "target": "chair_1 / lamp_1",
+   "passed": true,
+   "measured": 0.0,
+   "limit": 0.3
+  },
+  {
+   "check": "closed_mesh",
+   "target": "scene",
+   "passed": true,
+   "measured": {
+    "watertight": true,
+    "consistent": true,
+    "volume": 37399.002
+   },
+   "limit": "watertight, consistent, volume > 0"
+  },
+  {
+   "check": "one_piece",
+   "target": "scene",
+   "passed": true,
+   "measured": 1,
+   "limit": 1
+  },
+  {
+   "check": "printable_fit",
+   "target": "scene",
+   "passed": true,
+   "measured": [
+    100.0,
+    80.0,
+    56.8
+   ],
+   "limit": 200.0
+  },
+  {
+   "check": "round_trip",
+   "target": "runs\\x2\\scene.stl",
+   "passed": true,
+   "measured": "loaded, closed: True, bodies: 1",
+   "limit": "closed_mesh and one_piece"
+  },
+  {
+   "check": "layout",
+   "target": "scene",
+   "passed": true,
+   "measured": "ok",
+   "limit": "inside its parent, clear space between neighbours"
+  }
+ ],
+ "issues": [],
+ "dismissed": [],
+ "checked": true,
+ "seen": true,
+ "audited": true,
+ "looks": 1,
+ "weak": {},
+ "retries": {},
+ "checks_run": 1,
+ "edit": null,
+ "original": null,
+ "second_opinions": 0,
+ "not_rechecked": [],
+ "setup": "full",
+ "damaged": [],
+ "queue": [],
+ "edit_refusals": 0,
+ "rejected": 0,
+ "last_rejection": "",
+ "version": 2,
+ "step": 7,
+ "errors_in_a_row": 0,
+ "refused_in_a_row": 0,
+ "rounds": 0,
+ "history": [
+  {
+   "step": 1,
+   "agent": "planner",
+   "reason": "There is no plan yet, so the run must start by creating one.",
+   "instruction": "Create a complete plan for one 100 x 80 mm base, one desk on the base, one chair facing the desk, and one table lamp placed on the desk; specify sizes, placement, direction, and quantities.",
+   "result": "Planned objects: base, desk, chair_1, lamp_1. Layout is valid.",
+   "seconds": 14.18
+  },
+  {
+   "step": 2,
+   "agent": "modeller",
+   "reason": "chair_1 and lamp_1 are custom shapes that still have to be written; modeller writes all custom shapes in one pass and nothing else is blocked on it.",
+   "instruction": "Write chair_1 (seat, backrest, four legs, backrest on the side away from the desk so it faces the desk) and lamp_1 (weighted foot, stem, tapered shade) as parametric code. Origin-anchored at the bottom centre, chair sized to sit flat on the base and roughly desk-seat height, lamp sized to be a plausible desk lamp (small footprint, ~30-40 mm tall) so it can rest on the desk top.",
+   "result": "Wrote chair_1 (3 attempt(s)), lamp_1 (1 attempt(s))",
+   "seconds": 42.47
+  },
+  {
+   "step": 3,
+   "agent": "auditor",
+   "reason": "The plan exists but has never been compared with the prompt; doing it now catches a missing object or a wrong orientation before files get built and rework is wasted.",
+   "instruction": "Compare plan entries base, desk, chair_1, lamp_1 against the prompt: a desk exists, a chair that actually faces the desk, a table lamp located on the desk top (not on the base, not floating), and a 100 x 80 mm base under everything. Report any missing, duplicated or misplaced required item.",
+   "result": "Everything in the prompt is in the plan.",
+   "seconds": 2.7
+  },
+  {
+   "step": 4,
+   "agent": "builder",
+   "reason": "All four objects are waiting to be built and the shapes will be written in the same batch; builder makes exactly those files and leaves everything else alone.",
+   "instruction": "Build base, desk, chair_1 and lamp_1 from the plan at their planned sizes, orientations and positions on the base.",
+   "result": "Built base, desk, chair_1, lamp_1; 0 object(s) left untouched.",
+   "seconds": 0.01
+  },
+  {
+   "step": 5,
+   "agent": "checker",
+   "reason": "Checks have never been run on these files; measuring and joining is required before any visual or plan review can be trusted.",
+   "instruction": "Measure the built base, desk, chair_1 and lamp_1 files and join them into scene.stl; report footprints and heights, whether the base is 100 x 80 mm, whether the chair faces the desk, whether the lamp bottom coincides with the desk top, and any unintended gaps or intersections.",
+   "result": "23 of 23 checks passed.",
+   "seconds": 1.7
+  },
+  {
+   "step": 6,
+   "agent": "vision",
+   "reason": "Once the files are built and joined, the new version must be inspected visually to catch orientation and seating problems that numbers miss.",
+   "instruction": "Render the scene and report: does the chair face the desk, is the lamp standing on the desk top and fully supported, is the chair's base resting on the 100 x 80 mm base, are proportions believable, and are there any floating, tilted or oddly merged parts.",
+   "result": "Looked at vision_1.png. Saw {'base': 1, 'desk': 1, 'chair_1': 1, 'lamp_1': 1}. No issues.",
+   "seconds": 4.93
+  },
+  {
+   "step": 7,
+   "agent": "finish",
+   "reason": "The plan covers everything in the prompt, all four objects are built, the checker reports 23/23 checks passing, vision saw all four objects in the render with no issues, the auditor found nothing missing, and there are no open problems or damaged files. Nothing is left to do.",
+   "instruction": "",
+   "result": "The run is complete.",
+   "seconds": 2.66
+  }
+ ],
+ "best": {
+  "failed": 0,
+  "issues": [],
+  "step": 4,
+  "plan": {
+   "objects": [
+    {
+     "name": "base",
+     "shape": "block",
+     "args": {
+      "width": 100.0,
+      "depth": 80.0,
+      "height": 3
+     },
+     "size": [
+      100.0,
+      80.0,
+      null
+     ],
+     "holes": null,
+     "rests_on": null,
+     "inside": false,
+     "x": 0,
+     "y": 0,
+     "turn": 0,
+     "stated": {
+      "x": [
+       100.0,
+       "100 x 80 mm",
+       false
+      ],
+      "y": [
+       80.0,
+       "100 x 80 mm",
+       false
+      ]
+     }
+    },
+    {
+     "name": "desk",
+     "shape": "coffee_table",
+     "args": {
+      "width": 62,
+      "depth": 30,
+      "height": 30,
+      "top": 3,
+      "leg": 4
+     },
+     "size": null,
+     "holes": null,
+     "rests_on": "base",
+     "inside": false,
+     "x": 0,
+     "y": 22,
+     "turn": 0
+    },
+    {
+     "name": "chair_1",
+     "shape": "custom",
+     "args": {
+      "width": 22,
+      "depth": 22,
+      "height": 38
+     },
+     "size": null,
+     "holes": null,
+     "rests_on": "base",
+     "inside": false,
+     "x": 0,
+     "y": -14,
+     "turn": 180,
+     "describe": "A simple straight-backed chair: square seat on four legs, with a flat backrest rising from the rear edge.",
+     "code": "# chair_1 : straight-backed chair, 22 x 22 x 38 mm, front faces -y\n\n# four chunky legs\nlegs = union([move(box(4, 4, 16), x, y, 0) for x in [-8, 8] for y in [-8, 8]])\n\n# side stretchers between the legs\nrails = move(box(2, 20, 2), -8, 0, 5) + move(box(2, 20, 2), 8, 0, 5)\n\nframe = legs + rails\n\n# square seat, bottom sunk into the legs\nseat = move(box(22, 22, 4), 0, 0, 14)\nbody = frame + drop(seat, frame)\n\n# flat backrest rising from the rear edge (+y)\nback = move(box(22, 4, 22), 0, 9, 16)\ntop_rail = move(box(22, 5, 3), 0, 8.5, 35)\nbackrest = drop(back + top_rail, body)\n\nchair = body + backrest\nresult = chair"
+    },
+    {
+     "name": "lamp_1",
+     "shape": "custom",
+     "args": {
+      "width": 14,
+      "depth": 14,
+      "height": 24
+     },
+     "size": null,
+     "holes": null,
+     "rests_on": "desk",
+     "inside": false,
+     "x": -20,
+     "y": 22,
+     "turn": 0,
+     "describe": "A small table lamp: round flat foot, thin vertical pole and a tapered conical shade on top.",
+     "code": "# lamp_1: small table lamp - flat round foot, thin pole, tapered conical shade\nfoot = lathe([[0, 0], [7, 0], [7, 2], [5.5, 3], [0, 3]])\ncollar = move(cylinder(8, 4), 0, 0, 2)\npole = move(cylinder(3.4, 11), 0, 0, 4)\nshade = move(cylinder(14, 9, top=6), 0, 0, 13)\nrim = move(torus(11.5, 2.5), 0, 0, 13.5)\nknob = move(cylinder(4.5, 4), 0, 0, 20)\n\nbody = foot + collar + pole\nlamp = body + shade\nlamp = lamp + rim\nresult = lamp + knob"
+    }
+   ],
+   "notes": [
+    "The prompt gives no sizes besides the base, so a 62 x 30 mm desk 30 mm high was chosen.",
+    "The chair stands in front of the desk and is turned 180 so its back is towards the viewer and it faces the desk.",
+    "About 11 mm clear space is left between the chair and the desk.",
+    "No size was given for the table lamp, so 14 mm across and 24 mm tall was chosen; it sits on the left end of the desk top."
+   ],
+   "numbers": [
+    {
+     "text": "100 x 80 mm",
+     "belongs_to": "base",
+     "object": "base",
+     "sides": {
+      "x": 100.0,
+      "y": 80.0
+     },
+     "values": [
+      100.0,
+      80.0
+     ]
+    }
+   ]
+  },
+  "results": [
+   {
+    "check": "closed_mesh",
+    "target": "base",
+    "passed": true,
+    "measured": {
+     "watertight": true,
+     "consistent": true,
+     "volume": 24000.0
+    },
+    "limit": "watertight, consistent, volume > 0"
+   },
+   {
+    "check": "size",
+    "target": "base",
+    "passed": true,
+    "measured": [
+     100.0,
+     80.0,
+     3.0
+    ],
+    "limit": {
+     "expected": [
+      100.0,
+      80.0,
+      null
+     ],
+     "tolerance": "0.5 mm"
+    }
+   },
+   {
+    "check": "printable_wall",
+    "target": "base",
+    "passed": true,
+    "measured": 3.0,
+    "limit": 1.2
+   },
+   {
+    "check": "closed_mesh",
+    "target": "desk",
+    "passed": true,
+    "measured": {
+     "watertight": true,
+     "consistent": true,
+     "volume": 7308.004
+    },
+    "limit": "watertight, consistent, volume > 0"
+   },
+   {
+    "check": "printable_wall",
+    "target": "desk",
+    "passed": true,
+    "measured": 3.0,
+    "limit": 1.2
+   },
+   {
+    "check": "contact",
+    "target": "desk on base",
+    "passed": true,
+    "measured": 0.0,
+    "limit": 0.1
+   },
+   {
+    "check": "closed_mesh",
+    "target": "chair_1",
+    "passed": true,
+    "measured": {
+     "watertight": true,
+     "consistent": true,
+     "volume": 4643.149
+    },
+    "limit": "watertight, consistent, volume > 0"
+   },
+   {
+    "check": "printable_wall",
+    "target": "chair_1",
+    "passed": true,
+    "measured": 1.881,
+    "limit": 1.2
+   },
+   {
+    "check": "contact",
+    "target": "chair_1 on base",
+    "passed": true,
+    "measured": 0.0,
+    "limit": 0.1
+   },
+   {
+    "check": "closed_mesh",
+    "target": "lamp_1",
+    "passed": true,
+    "measured": {
+     "watertight": true,
+     "consistent": true,
+     "volume": 1475.999
+    },
+    "limit": "watertight, consistent, volume > 0"
+   },
+   {
+    "check": "printable_wall",
+    "target": "lamp_1",
+    "passed": true,
+    "measured": 2.474,
+    "limit": 1.2
+   },
+   {
+    "check": "contact",
+    "target": "lamp_1 on desk",
+    "passed": true,
+    "measured": 0.0,
+    "limit": 0.1
+   },
+   {
+    "check": "overlap",
+    "target": "base / desk",
+    "passed": true,
+    "measured": 0.1,
+    "limit": 0.3
+   },
+   {
+    "check": "overlap",
+    "target": "base / chair_1",
+    "passed": true,
+    "measured": 0.1,
+    "limit": 0.3
+   },
+   {
+    "check": "overlap",
+    "target": "base / lamp_1",
+    "passed": true,
+    "measured": 0.0,
+    "limit": 0.3
+   },
+   {
+    "check": "overlap",
+    "target": "desk / chair_1",
+    "passed": true,
+    "measured": 0.0,
+    "limit": 0.3
+   },
+   {
+    "check": "overlap",
+    "target": "desk / lamp_1",
+    "passed": true,
+    "measured": 0.1,
+    "limit": 0.3
+   },
+   {
+    "check": "overlap",
+    "target": "chair_1 / lamp_1",
+    "passed": true,
+    "measured": 0.0,
+    "limit": 0.3
+   },
+   {
+    "check": "closed_mesh",
+    "target": "scene",
+    "passed": true,
+    "measured": {
+     "watertight": true,
+     "consistent": true,
+     "volume": 37399.002
+    },
+    "limit": "watertight, consistent, volume > 0"
+   },
+   {
+    "check": "one_piece",
+    "target": "scene",
+    "passed": true,
+    "measured": 1,
+    "limit": 1
+   },
+   {
+    "check": "printable_fit",
+    "target": "scene",
+    "passed": true,
+    "measured": [
+     100.0,
+     80.0,
+     56.8
+    ],
+    "limit": 200.0
+   },
+   {
+    "check": "round_trip",
+    "target": "runs\\x2\\scene.stl",
+    "passed": true,
+    "measured": "loaded, closed: True, bodies: 1",
+    "limit": "closed_mesh and one_piece"
+   },
+   {
+    "check": "layout",
+    "target": "scene",
+    "passed": true,
+    "measured": "ok",
+    "limit": "inside its parent, clear space between neighbours"
+   }
+  ]
+ },
+ "status": "finished"
+}

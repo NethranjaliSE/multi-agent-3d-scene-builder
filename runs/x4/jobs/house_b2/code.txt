@@ -1,0 +1,19 @@
+# Small cottage: 40 wide (x) x 30 deep (y) x 40 high (z)
+# walled body 28 mm high, pitched gable roof to 40 mm, door + 2 windows facing -y
+
+base = box(40, 30, 3)                                    # flat footing, front face y = -15
+walls = box(36, 26, 28)                                 # walled body, front face y = -13
+roof = move(plate([[-20, 0], [20, 0], [20, 2], [0, 14], [-20, 2]], 30), 0, 0, 26)
+house = base + walls + roof                             # gable apex at z = 40
+
+# doorway: recess cut right through the front lip of the base (no thin slivers)
+house = house - move(box(11, 4, 17), 0, -13, 2)
+house = house + move(box(13, 6, 2), 0, -12, 0)           # little doorstep
+house = house + move(box(2.5, 6, 2.5), 3.5, -12, 8)     # door knob
+
+for x in [-11.5, 11.5]:
+    house = house - move(box(7, 3, 7), x, -13, 12)      # little window recess
+    house = house + move(box(2, 6, 7), x, -12, 12)      # vertical mullion
+    house = house + move(box(7, 6, 2), x, -12, 12)      # horizontal mullion
+
+result = house

@@ -9,36 +9,16 @@
     "name": "base",
     "shape": "block",
     "args": {
-     "width": 90,
-     "depth": 50,
+     "width": 96,
+     "depth": 60,
      "height": 3
     },
-    "size": [
-     90,
-     50,
-     null
-    ],
+    "size": null,
     "holes": null,
     "rests_on": null,
     "inside": false,
     "x": 0,
-    "y": 1,
-    "turn": 0
-   },
-   {
-    "name": "rabbit",
-    "shape": "rabbit",
-    "args": {
-     "width": 30,
-     "depth": 15,
-     "height": 26
-    },
-    "size": null,
-    "holes": null,
-    "rests_on": "base",
-    "inside": false,
-    "x": -27,
-    "y": 12,
+    "y": 0,
     "turn": 0
    },
    {
@@ -46,78 +26,93 @@
     "shape": "hollow_log",
     "args": {
      "length": 45,
-     "diameter": 12,
+     "diameter": 18,
      "wall": 3
     },
     "size": null,
     "holes": 1,
     "rests_on": "base",
     "inside": false,
-    "x": 17,
-    "y": 12,
+    "x": 19.5,
+    "y": 15,
+    "turn": 0
+   },
+   {
+    "name": "rabbit",
+    "shape": "rabbit",
+    "args": {
+     "width": 34,
+     "depth": 16,
+     "height": 26
+    },
+    "size": null,
+    "holes": null,
+    "rests_on": "base",
+    "inside": false,
+    "x": -25,
+    "y": 15,
     "turn": 0
    },
    {
     "name": "mushroom_1",
     "shape": "mushroom",
     "args": {
-     "diameter": 8,
-     "height": 12
+     "diameter": 10,
+     "height": 14
     },
     "size": null,
     "holes": null,
     "rests_on": "base",
     "inside": false,
-    "x": -20,
-    "y": -12,
+    "x": -15,
+    "y": -10,
     "turn": 0
    },
    {
     "name": "mushroom_2",
     "shape": "mushroom",
     "args": {
-     "diameter": 7,
-     "height": 9
+     "diameter": 10,
+     "height": 14
     },
     "size": null,
     "holes": null,
     "rests_on": "base",
     "inside": false,
     "x": 0,
-    "y": -13,
+    "y": -10,
     "turn": 0
    },
    {
     "name": "mushroom_3",
     "shape": "mushroom",
     "args": {
-     "diameter": 9,
-     "height": 15
+     "diameter": 10,
+     "height": 14
     },
     "size": null,
     "holes": null,
     "rests_on": "base",
     "inside": false,
-    "x": 20,
-    "y": -11,
+    "x": 15,
+    "y": -10,
     "turn": 0
    }
   ],
   "notes": [
-   "The prompt names no base, so a 90 x 50 x 3 mm base was added to carry every object.",
-   "No sizes were given, so the rabbit is 30 x 15 x 26 mm and the log is 45 mm long with a 12 mm diameter and 3 mm walls.",
-   "The log lies along x, open at both ends, which counts as 1 through-hole.",
-   "Rabbit sits at the left of the log with about 6 mm of clear space between them.",
-   "The three mushrooms stand in front of the pair (smaller y) at differing heights, each over 12 mm apart."
-  ]
+   "The prompt gives no sizes, so the rabbit is 34 x 16 x 26 mm, the log is 45 mm long and 18 mm thick with a 3 mm wall, and each mushroom is 10 mm across and 14 mm tall.",
+   "No base was given and there are several objects, so a 96 x 60 mm, 3 mm high base was added and everything stands on it.",
+   "The log lies along x with the rabbit just to its left, about 5 mm clear between them, and the three mushrooms stand in front (smaller y) with about 5 mm between each cap."
+  ],
+  "numbers": []
  },
  "built": {
-  "base": "b02c5aeb34c7bd2513ea08a8ae2062269747b2ba",
-  "rabbit": "42d3c221abf016ae1316b944202e2177efb5a24b",
-  "log": "f5807f0094a852c351c5f7e7df96ca1c39db943d",
-  "mushroom_1": "ce6c586eca4f4046f6d19ac541c3b994ce8e5e76",
-  "mushroom_2": "4187ed24e050d3dfba29b0c683d43e4d9f1843d6",
-  "mushroom_3": "7a489d440549bd75e8dd9c48077fc5ce9f36d7c9"
+  "base": "82ff80f801f466c440407df6dbaacdefe22760d3",
+  "log": "7b0874e4c583f27aca23755b18faa109d8389cb9",
+  "rabbit": "530acf08fa0ef2a015412dfa15fae4414c4f4fa9",
+  "mushroom_1": "963850f518688d0acee2e47ee5a45900495dd4f7",
+  "mushroom_2": "e00c1b446070544369340acfb2574eb37d951a96",
+  "mushroom_3": "7574be19749571d95b3dc56cc80e1caad5a8e0df"
  },
  "results": [
   {
@@ -127,27 +122,9 @@
    "measured": {
     "watertight": true,
     "consistent": true,
-    "volume": 13500.0
+    "volume": 17280.0
    },
    "limit": "watertight, consistent, volume > 0"
-  },
-  {
-   "check": "size",
-   "target": "base",
-   "passed": true,
-   "measured": [
-    90.0,
-    50.0,
-    3.0
-   ],
-   "limit": {
-    "expected": [
-     90,
-     50,
-     null
-    ],
-    "tolerance": "0.5 mm"
-   }
   },
   {
    "check": "printable_wall",
@@ -158,30 +135,12 @@
   },
   {
    "check": "closed_mesh",
-   "target": "rabbit",
-   "passed": true,
-   "measured": {
-    "watertight": true,
-    "consistent": true,
-    "volume": 2843.254
-   },
-   "limit": "watertight, consistent, volume > 0"
-  },
-  {
-   "check": "contact",
-   "target": "rabbit on base",
-   "passed": true,
-   "measured": 0.0,
-   "limit": 0.1
-  },
-  {
-   "check": "closed_mesh",
    "target": "log",
    "passed": true,
    "measured": {
     "watertight": true,
     "consistent": true,
-    "volume": 3683.89
+    "volume": 6252.014
    },
    "limit": "watertight, consistent, volume > 0"
   },
@@ -201,12 +160,30 @@
   },
   {
    "check": "closed_mesh",
+   "target": "rabbit",
+   "passed": true,
+   "measured": {
+    "watertight": true,
+    "consistent": true,
+    "volume": 3437.178
+   },
+   "limit": "watertight, consistent, volume > 0"
+  },
+  {
+   "check": "contact",
+   "target": "rabbit on base",
+   "passed": true,
+   "measured": 0.0,
+   "limit": 0.1
+  },
+  {
+   "check": "closed_mesh",
    "target": "mushroom_1",
    "passed": true,
    "measured": {
     "watertight": true,
     "consistent": true,
-    "volume": 209.778
+    "volume": 382.201
    },
    "limit": "watertight, consistent, volume > 0"
   },
@@ -224,7 +201,7 @@
    "measured": {
     "watertight": true,
     "consistent": true,
-    "volume": 120.605
+    "volume": 382.201
    },
    "limit": "watertight, consistent, volume > 0"
   },
@@ -242,7 +219,7 @@
    "measured": {
     "watertight": true,
     "consistent": true,
-    "volume": 331.624
+    "volume": 382.201
    },
    "limit": "watertight, consistent, volume > 0"
   },
@@ -255,14 +232,14 @@
   },
   {
    "check": "overlap",
-   "target": "base / rabbit",
+   "target": "base / log",
    "passed": true,
    "measured": 0.1,
    "limit": 0.3
   },
   {
    "check": "overlap",
-   "target": "base / log",
+   "target": "base / rabbit",
    "passed": true,
    "measured": 0.1,
    "limit": 0.3
@@ -290,28 +267,7 @@
   },
   {
    "check": "overlap",
-   "target": "rabbit / log",
-   "passed": true,
-   "measured": 0.0,
-   "limit": 0.3
-  },
-  {
-   "check": "overlap",
-   "target": "rabbit / mushroom_1",
-   "passed": true,
-   "measured": 0.0,
-   "limit": 0.3
-  },
-  {
-   "check": "overlap",
-   "target": "rabbit / mushroom_2",
-   "passed": true,
-   "measured": 0.0,
-   "limit": 0.3
-  },
-  {
-   "check": "overlap",
-   "target": "rabbit / mushroom_3",
+   "target": "log / rabbit",
    "passed": true,
    "measured": 0.0,
    "limit": 0.3
@@ -333,6 +289,27 @@
   {
    "check": "overlap",
    "target": "log / mushroom_3",
+   "passed": true,
+   "measured": 0.0,
+   "limit": 0.3
+  },
+  {
+   "check": "overlap",
+   "target": "rabbit / mushroom_1",
+   "passed": true,
+   "measured": 0.0,
+   "limit": 0.3
+  },
+  {
+   "check": "overlap",
+   "target": "rabbit / mushroom_2",
+   "passed": true,
+   "measured": 0.0,
+   "limit": 0.3
+  },
+  {
+   "check": "overlap",
+   "target": "rabbit / mushroom_3",
    "passed": true,
    "measured": 0.0,
    "limit": 0.3
@@ -365,7 +342,7 @@
    "measured": {
     "watertight": true,
     "consistent": true,
-    "volume": 20650.952
+    "volume": 28068.098
    },
    "limit": "watertight, consistent, volume > 0"
   },
@@ -381,8 +358,8 @@
    "target": "scene",
    "passed": true,
    "measured": [
-    90.0,
-    50.0,
+    96.0,
+    60.0,
     28.9
    ],
    "limit": 200.0
@@ -416,6 +393,12 @@
  "second_opinions": 0,
  "not_rechecked": [],
  "setup": "full",
+ "damaged": [],
+ "queue": [],
+ "edit_refusals": 0,
+ "rejected": 0,
+ "last_rejection": "",
+ "version": 2,
  "step": 6,
  "errors_in_a_row": 0,
  "refused_in_a_row": 0,
@@ -424,50 +407,50 @@
   {
    "step": 1,
    "agent": "planner",
-   "reason": "There is no plan yet and nothing has happened; every later agent depends on a plan existing, so a complete new plan must be written from the prompt before anything can be modelled or built.",
-   "instruction": "Turn the prompt into a full plan covering: (1) a rabbit mesh with recognizable body parts (torso, head, ears, legs, tail), (2) a hollow log defined as a cylindrical shell that is genuinely open/empty at both ends rather than a solid cylinder, (3) three separate mushroom meshes (cap + stem) positioned in front of the rabbit and log, and (4) layout/placement entries so the rabbit sits beside the log and all mushrooms are clearly in front of them. Include scale relations so the mushrooms read as small relative to the rabbit and log.",
-   "result": "Planned objects: base, rabbit, log, mushroom_1, mushroom_2, mushroom_3. Layout is valid.",
-   "seconds": 6.16
+   "reason": "There is no plan yet, so a complete plan must be written from the prompt before anything can be built.",
+   "instruction": "Create a plan covering a rabbit, a hollow log, and three mushrooms arranged so they read as 'in front of' the rabbit and log; give each entry a clear size, position, and count.",
+   "result": "Planned objects: base, log, rabbit, mushroom_1, mushroom_2, mushroom_3. Layout is valid.",
+   "seconds": 19.53
   },
   {
    "step": 2,
    "agent": "builder",
-   "reason": "A valid plan exists with six objects pending, no custom shapes need writing or repair, and the builder is free - building is the only step that advances the scene.",
-   "instruction": "Build all six waiting objects (base, rabbit, log, mushroom_1..3) exactly as the plan specifies: keep the rabbit proportions readable (long ears, rounded body), make the log clearly hollow (open bore along its axis, hollow ends visible), and place the three mushrooms clustered in front of both rabbit and log at mushroom scale, all resting on the base.",
-   "result": "Built base, rabbit, log, mushroom_1, mushroom_2, mushroom_3; 0 object(s) left untouched.",
-   "seconds": 2.42
+   "reason": "Once the plan exists, all planned object files must be generated before any measurement or review can happen.",
+   "instruction": "Build the files for the newly planned objects (rabbit, hollow log, mushrooms) as custom shapes.",
+   "result": "Built base, log, rabbit, mushroom_1, mushroom_2, mushroom_3; 0 object(s) left untouched.",
+   "seconds": 0.29
   },
   {
    "step": 3,
    "agent": "checker",
-   "reason": "All planned shapes are already written and every object has been built, so nothing is waiting for the builder or modeller; the current files have never been measured or joined, so the pipeline must quantify geometry before any visual audit can be judged against real numbers.",
-   "instruction": "Measure each built file and join them into scene.stl. Report per-object bounding box, volume and center, plus: (1) that base is a single flat slab sitting at z=0 and that rabbit, log and all three mushrooms rest on it without intersecting it; (2) that the log is genuinely hollow - open ends, measurable wall thickness, interior cavity volume greater than zero; (3) that there are exactly three mushroom solids, distinct from each other and from the log/rabbit; (4) that all mushrooms lie in front of both the rabbit and the log along the viewing axis, not behind or overlapping them; (5) that no two objects interpenetrate except where intentional contact with the base occurs. Flag any dimension that looks degenerate, zero-thickness, inverted or out of scale relative to the rabbit.",
-   "result": "34 of 34 checks passed.",
-   "seconds": 4.68
+   "reason": "Built files must be measured by code and joined into scene.stl so vision, auditor, and finish have something concrete to evaluate.",
+   "instruction": "Measure each built object and join them into scene.stl.",
+   "result": "33 of 33 checks passed.",
+   "seconds": 1.39
   },
   {
    "step": 4,
    "agent": "vision",
-   "reason": "Everything is built and geometry checks pass, but nothing has visually inspected this version yet; only vision can catch appearance problems the numeric checks miss (rabbit not reading as a rabbit, log hollow not visible, mushrooms not actually in front).",
-   "instruction": "Render the scene and judge it against the request: (1) is the rabbit clearly recognisable as a rabbit (body, head, ears, legs, tail) and sitting upright on the base; (2) does the log look like a log lying on its side with a visible hollow/opening; (3) is the rabbit beside the log rather than inside or on top of it; (4) are exactly three separate mushrooms present, in front of the rabbit and log from the viewpoint, and noticeably smaller than both; (5) any interpenetration, floating parts, or parts hanging off the base. Report each defect as a concrete, plan-entry-level problem (e.g. 'log hollow not visible from front'), or state clearly that no problems are open.",
+   "reason": "After a check, the rendered result must be visually inspected to catch shapes that look wrong.",
+   "instruction": "Render and inspect the scene: rabbit, hollow log, three mushrooms, and their relative placement.",
    "result": "Looked at vision_1.png. Saw {'rabbit': 1, 'log': 1, 'mushroom': 3}. No issues.",
-   "seconds": 15.11
+   "seconds": 11.01
   },
   {
    "step": 5,
    "agent": "auditor",
-   "reason": "Everything is built, all 34 checks pass, vision found no visual defects and no problems are open - but the plan has never been audited against the original prompt. This is the last unverified dimension (coverage/completeness), and it must be settled before finish can be used.",
-   "instruction": "Compare plan entries (base, rabbit, log, mushroom_1..3) against the request 'A rabbit beside a hollow log, with three mushrooms in front of them'. Confirm each named item exists exactly once with the right count (one rabbit, one log, three mushrooms). Then verify the two relational/detail claims the geometry checks and render cannot prove by themselves: (a) the log is actually HOLLOW - an open cavity/tunnel through or into the log body, not merely a solid cylinder or a shallow surface groove; (b) the rabbits sits BESIDE the log (adjacent, same ground level, not inside or far away) and the three mushrooms are IN FRONT of the pair (toward the viewer, on the base, not behind or floating). Report any missing, extra, misplaced or non-hollow element as an open problem tied to the specific plan entry; if everything is genuinely satisfied, report nothing missing.",
+   "reason": "Runs alongside vision to compare the plan against the original prompt for missing or miscounted items.",
+   "instruction": "Compare the scene and plan against the prompt: rabbit present, hollow log present, exactly three mushrooms in front.",
    "result": "Everything in the prompt is in the plan.",
-   "seconds": 3.53
+   "seconds": 0.0
   },
   {
    "step": 6,
    "agent": "finish",
-   "reason": "All six plan objects are built, 34/34 checks passed, auditor confirmed every prompt element is present (rabbit, hollow log, three mushrooms), and vision found nothing wrong; there are no open problems and nothing waiting to be built.",
+   "reason": "Every planned object is built, all 33 checks pass, no shapes are waiting or damaged, there are no open problems, and both vision and the auditor have already reviewed this version with nothing missing or wrong.",
    "instruction": "",
    "result": "The run is complete.",
-   "seconds": 1.7
+   "seconds": 2.87
   }
  ],
  "best": {
@@ -480,36 +463,16 @@
      "name": "base",
      "shape": "block",
      "args": {
-      "width": 90,
-      "depth": 50,
+      "width": 96,
+      "depth": 60,
       "height": 3
      },
-     "size": [
-      90,
-      50,
-      null
-     ],
+     "size": null,
      "holes": null,
      "rests_on": null,
      "inside": false,
      "x": 0,
-     "y": 1,
-     "turn": 0
-    },
-    {
-     "name": "rabbit",
-     "shape": "rabbit",
-     "args": {
-      "width": 30,
-      "depth": 15,
-      "height": 26
-     },
-     "size": null,
-     "holes": null,
-     "rests_on": "base",
-     "inside": false,
-     "x": -27,
-     "y": 12,
+     "y": 0,
      "turn": 0
     },
     {
@@ -517,70 +480,85 @@
      "shape": "hollow_log",
      "args": {
       "length": 45,
-      "diameter": 12,
+      "diameter": 18,
       "wall": 3
      },
      "size": null,
      "holes": 1,
      "rests_on": "base",
      "inside": false,
-     "x": 17,
-     "y": 12,
+     "x": 19.5,
+     "y": 15,
+     "turn": 0
+    },
+    {
+     "name": "rabbit",
+     "shape": "rabbit",
+     "args": {
+      "width": 34,
+      "depth": 16,
+      "height": 26
+     },
+     "size": null,
+     "holes": null,
+     "rests_on": "base",
+     "inside": false,
+     "x": -25,
+     "y": 15,
      "turn": 0
     },
     {
      "name": "mushroom_1",
      "shape": "mushroom",
      "args": {
-      "diameter": 8,
-      "height": 12
+      "diameter": 10,
+      "height": 14
      },
      "size": null,
      "holes": null,
      "rests_on": "base",
      "inside": false,
-     "x": -20,
-     "y": -12,
+     "x": -15,
+     "y": -10,
      "turn": 0
     },
     {
      "name": "mushroom_2",
      "shape": "mushroom",
      "args": {
-      "diameter": 7,
-      "height": 9
+      "diameter": 10,
+      "height": 14
      },
      "size": null,
      "holes": null,
      "rests_on": "base",
      "inside": false,
      "x": 0,
-     "y": -13,
+     "y": -10,
      "turn": 0
     },
     {
      "name": "mushroom_3",
      "shape": "mushroom",
      "args": {
-      "diameter": 9,
-      "height": 15
+      "diameter": 10,
+      "height": 14
      },
      "size": null,
      "holes": null,
      "rests_on": "base",
      "inside": false,
-     "x": 20,
-     "y": -11,
+     "x": 15,
+     "y": -10,
      "turn": 0
     }
    ],
    "notes": [
-    "The prompt names no base, so a 90 x 50 x 3 mm base was added to carry every object.",
-    "No sizes were given, so the rabbit is 30 x 15 x 26 mm and the log is 45 mm long with a 12 mm diameter and 3 mm walls.",
-    "The log lies along x, open at both ends, which counts as 1 through-hole.",
-    "Rabbit sits at the left of the log with about 6 mm of clear space between them.",
-    "The three mushrooms stand in front of the pair (smaller y) at differing heights, each over 12 mm apart."
-   ]
+    "The prompt gives no sizes, so the rabbit is 34 x 16 x 26 mm, the log is 45 mm long and 18 mm thick with a 3 mm wall, and each mushroom is 10 mm across and 14 mm tall.",
+    "No base was given and there are several objects, so a 96 x 60 mm, 3 mm high base was added and everything stands on it.",
+    "The log lies along x with the rabbit just to its left, about 5 mm clear between them, and the three mushrooms stand in front (smaller y) with about 5 mm between each cap."
+   ],
+   "numbers": []
   },
   "results": [
    {
@@ -590,27 +568,9 @@
     "measured": {
      "watertight": true,
      "consistent": true,
-     "volume": 13500.0
+     "volume": 17280.0
     },
     "limit": "watertight, consistent, volume > 0"
-   },
-   {
-    "check": "size",
-    "target": "base",
-    "passed": true,
-    "measured": [
-     90.0,
-     50.0,
-     3.0
-    ],
-    "limit": {
-     "expected": [
-      90,
-      50,
-      null
-     ],
-     "tolerance": "0.5 mm"
-    }
    },
    {
     "check": "printable_wall",
@@ -621,30 +581,12 @@
    },
    {
     "check": "closed_mesh",
-    "target": "rabbit",
-    "passed": true,
-    "measured": {
-     "watertight": true,
-     "consistent": true,
-     "volume": 2843.254
-    },
-    "limit": "watertight, consistent, volume > 0"
-   },
-   {
-    "check": "contact",
-    "target": "rabbit on base",
-    "passed": true,
-    "measured": 0.0,
-    "limit": 0.1
-   },
-   {
-    "check": "closed_mesh",
     "target": "log",
     "passed": true,
     "measured": {
      "watertight": true,
      "consistent": true,
-     "volume": 3683.89
+     "volume": 6252.014
     },
     "limit": "watertight, consistent, volume > 0"
    },
@@ -664,12 +606,30 @@
    },
    {
     "check": "closed_mesh",
+    "target": "rabbit",
+    "passed": true,
+    "measured": {
+     "watertight": true,
+     "consistent": true,
+     "volume": 3437.178
+    },
+    "limit": "watertight, consistent, volume > 0"
+   },
+   {
+    "check": "contact",
+    "target": "rabbit on base",
+    "passed": true,
+    "measured": 0.0,
+    "limit": 0.1
+   },
+   {
+    "check": "closed_mesh",
     "target": "mushroom_1",
     "passed": true,
     "measured": {
      "watertight": true,
      "consistent": true,
-     "volume": 209.778
+     "volume": 382.201
     },
     "limit": "watertight, consistent, volume > 0"
    },
@@ -687,7 +647,7 @@
     "measured": {
      "watertight": true,
      "consistent": true,
-     "volume": 120.605
+     "volume": 382.201
     },
     "limit": "watertight, consistent, volume > 0"
    },
@@ -705,7 +665,7 @@
     "measured": {
      "watertight": true,
      "consistent": true,
-     "volume": 331.624
+     "volume": 382.201
     },
     "limit": "watertight, consistent, volume > 0"
    },
@@ -718,14 +678,14 @@
    },
    {
     "check": "overlap",
-    "target": "base / rabbit",
+    "target": "base / log",
     "passed": true,
     "measured": 0.1,
     "limit": 0.3
    },
    {
     "check": "overlap",
-    "target": "base / log",
+    "target": "base / rabbit",
     "passed": true,
     "measured": 0.1,
     "limit": 0.3
@@ -753,28 +713,7 @@
    },
    {
     "check": "overlap",
-    "target": "rabbit / log",
-    "passed": true,
-    "measured": 0.0,
-    "limit": 0.3
-   },
-   {
-    "check": "overlap",
-    "target": "rabbit / mushroom_1",
-    "passed": true,
-    "measured": 0.0,
-    "limit": 0.3
-   },
-   {
-    "check": "overlap",
-    "target": "rabbit / mushroom_2",
-    "passed": true,
-    "measured": 0.0,
-    "limit": 0.3
-   },
-   {
-    "check": "overlap",
-    "target": "rabbit / mushroom_3",
+    "target": "log / rabbit",
     "passed": true,
     "measured": 0.0,
     "limit": 0.3
@@ -796,6 +735,27 @@
    {
     "check": "overlap",
     "target": "log / mushroom_3",
+    "passed": true,
+    "measured": 0.0,
+    "limit": 0.3
+   },
+   {
+    "check": "overlap",
+    "target": "rabbit / mushroom_1",
+    "passed": true,
+    "measured": 0.0,
+    "limit": 0.3
+   },
+   {
+    "check": "overlap",
+    "target": "rabbit / mushroom_2",
+    "passed": true,
+    "measured": 0.0,
+    "limit": 0.3
+   },
+   {
+    "check": "overlap",
+    "target": "rabbit / mushroom_3",
     "passed": true,
     "measured": 0.0,
     "limit": 0.3
@@ -828,7 +788,7 @@
     "measured": {
      "watertight": true,
      "consistent": true,
-     "volume": 20650.952
+     "volume": 28068.098
     },
     "limit": "watertight, consistent, volume > 0"
    },
@@ -844,8 +804,8 @@
     "target": "scene",
     "passed": true,
     "measured": [
-     90.0,
-     50.0,
+     96.0,
+     60.0,
      28.9
     ],
     "limit": 200.0

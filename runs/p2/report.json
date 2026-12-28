@@ -2,20 +2,61 @@
   "prompt": "A round table 60 mm across and 40 mm high with a mug on it, and a cat sitting beside the table, on a 120 x 80 mm base",
   "status": "finished",
   "stop_reason": null,
-  "checks_passed": 25,
-  "checks_total": 25,
+  "checks_passed": 23,
+  "checks_total": 23,
   "still_failing": [],
   "open_issues": [],
+  "repaired_but_not_seen_again": [],
   "changes_and_notes": [
-    "The prompt gives no mug or cat size, so a 14 x 18 mm mug and a 20 x 22 x 32 mm cat were chosen.",
-    "The cat stands to the right of the table with about 5 mm clear space from its edge."
+    "The prompt gives no base height, so a 3 mm base was used, big enough for everything.",
+    "No mug or cat size was given, so a 12 mm tall mug and a 26 mm tall cat were chosen.",
+    "The mug stands on the table top towards the front-right of the centre; the cat sits beside the table with clear space between them."
   ],
+  "numbers_in_the_prompt": [
+    {
+      "prompt_says": "60 mm across",
+      "object": "table",
+      "check": "size",
+      "measured_by_code": "yes",
+      "measured": [
+        60.0,
+        60.0,
+        40.0
+      ],
+      "as_in_the_prompt": true
+    },
+    {
+      "prompt_says": "40 mm high",
+      "object": "table",
+      "check": "size",
+      "measured_by_code": "yes",
+      "measured": [
+        60.0,
+        60.0,
+        40.0
+      ],
+      "as_in_the_prompt": true
+    },
+    {
+      "prompt_says": "120 x 80 mm",
+      "object": "base",
+      "check": "size",
+      "measured_by_code": "yes",
+      "measured": [
+        120.0,
+        80.0,
+        3.0
+      ],
+      "as_in_the_prompt": true
+    }
+  ],
+  "version": 2,
   "setup": "full",
-  "seconds": 25.2,
-  "seconds_lost_to_api_errors": 0,
+  "seconds": 20.9,
+  "seconds_lost_to_api_errors": 0.0,
   "fault_injected": null,
   "steps": 6,
   "revision_rounds": 0,
-  "tokens": 8600,
-  "cost": 0.001295
+  "tokens": 6926,
+  "cost": 0.001001
 }

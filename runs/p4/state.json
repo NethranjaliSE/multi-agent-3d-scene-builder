@@ -9,13 +9,13 @@
     "name": "base",
     "shape": "block",
     "args": {
-     "width": 150,
-     "depth": 120,
+     "width": 150.0,
+     "depth": 120.0,
      "height": 3
     },
     "size": [
-     150,
-     120,
+     150.0,
+     120.0,
      null
     ],
     "holes": null,
@@ -23,39 +23,60 @@
     "inside": false,
     "x": 0,
     "y": 0,
+    "turn": 0,
+    "stated": {
+     "x": [
+      150.0,
+      "150 x 120 mm",
+      false
+     ],
+     "y": [
+      120.0,
+      "150 x 120 mm",
+      false
+     ]
+    }
+   },
+   {
+    "name": "bookshelf",
+    "shape": "bookshelf",
+    "args": {
+     "width": 60,
+     "depth": 14,
+     "height": 50,
+     "shelves": 4,
+     "board": 1.8
+    },
+    "size": [
+     60,
+     14,
+     50
+    ],
+    "holes": null,
+    "rests_on": "base",
+    "inside": false,
+    "x": -42,
+    "y": -45,
     "turn": 0
    },
    {
     "name": "sofa",
     "shape": "sofa",
     "args": {
-     "width": 60,
-     "depth": 25,
-     "height": 30
+     "width": 70,
+     "depth": 30,
+     "height": 22
     },
-    "size": null,
+    "size": [
+     70,
+     30,
+     22
+    ],
     "holes": null,
     "rests_on": "base",
     "inside": false,
-    "x": -42,
-    "y": 45,
-    "turn": 0
-   },
-   {
-    "name": "bookshelf",
-    "shape": "bookshelf",
-    "args": {
-     "width": 40,
-     "depth": 15,
-     "height": 50,
-     "shelves": 4
-    },
-    "size": null,
-    "holes": null,
-    "rests_on": "base",
-    "inside": false,
-    "x": 50,
-    "y": 50,
+    "x": 32,
+    "y": -40,
     "turn": 0
    },
    {
@@ -64,45 +85,71 @@
     "args": {
      "width": 35,
      "depth": 20,
-     "height": 15
+     "height": 10,
+     "top": 3,
+     "leg": 3
     },
-    "size": null,
+    "size": [
+     35,
+     20,
+     10
+    ],
     "holes": null,
     "rests_on": "base",
     "inside": false,
-    "x": -40,
-    "y": 10,
+    "x": 32,
+    "y": -5,
     "turn": 0
    },
    {
     "name": "floor_lamp",
     "shape": "floor_lamp",
     "args": {
-     "diameter": 16,
-     "height": 45
+     "diameter": 12,
+     "height": 40,
+     "pole": 3
     },
-    "size": null,
+    "size": [
+     12,
+     12,
+     40
+    ],
     "holes": null,
     "rests_on": "base",
     "inside": false,
-    "x": 55,
-    "y": 15,
+    "x": -55,
+    "y": 20,
     "turn": 0
    }
   ],
   "notes": [
-   "A 3 mm base was added because the prompt gave no ground plane other than the 150 x 120 board.",
-   "No sizes were given, so sensible ones were chosen: sofa 60 x 25 x 30, bookshelf 40 wide with four shelves, coffee table 35 x 20 x 15, lamp 16 dia and 45 tall.",
-   "Sofa sits at the back left facing the viewer, bookshelf at the back right, coffee table in front of the sofa, lamp at the front right.",
-   "Every object keeps more than 5 mm clear of the others and stays inside the base edges."
+   "A 3 mm base was added because the prompt gives several objects but no base object; its size is the 150 x 120 mm given.",
+   "The prompt gives no furniture sizes, so 70 x 30 x 22 for the sofa, 35 x 20 x 10 for the coffee table, 40 mm tall lamp and 60 x 14 x 50 bookshelf with four shelves were chosen.",
+   "The bookshelf stands at the back left with its open front towards the viewer, the sofa behind-right faces the viewer, and the coffee table sits in front of the sofa with about 10 mm clear space between them.",
+   "Every item has at least 5 mm of clear space around it, so nothing touches."
+  ],
+  "numbers": [
+   {
+    "text": "150 x 120 mm",
+    "belongs_to": "base",
+    "object": "base",
+    "sides": {
+     "x": 150.0,
+     "y": 120.0
+    },
+    "values": [
+     150.0,
+     120.0
+    ]
+   }
   ]
  },
  "built": {
-  "base": "0926aa88deaa09da6232ebcc91cfa6aeb3a29df5",
-  "sofa": "9c81821659de4f894921798154a738811cd64ce8",
-  "bookshelf": "83bd57f32f45318e04336b6b9d2125b09596aa46",
-  "coffee_table": "81692fc9aaf9b44811c90fcef42c17db5253bf89",
-  "floor_lamp": "92f4d8aa932021a6489cbab3c09be386a55d7216"
+  "base": "2cc56b2335429a0186ab4184a11eabc54819976b",
+  "bookshelf": "a3eb7aa9c5c54d462104b5fbcb7304eaab9b0e54",
+  "sofa": "76ff47aeadacce81fc5440794f499810ed3a3854",
+  "coffee_table": "d24595cf9a6a5445bb189729675b5182b11c4629",
+  "floor_lamp": "f745eef10e2218eedbed1bc17af3f1495ea4c0aa"
  },
  "results": [
   {
@@ -127,8 +174,8 @@
    ],
    "limit": {
     "expected": [
-     150,
-     120,
+     150.0,
+     120.0,
      null
     ],
     "tolerance": "0.5 mm"
@@ -143,39 +190,32 @@
   },
   {
    "check": "closed_mesh",
-   "target": "sofa",
-   "passed": true,
-   "measured": {
-    "watertight": true,
-    "consistent": true,
-    "volume": 30290.4
-   },
-   "limit": "watertight, consistent, volume > 0"
-  },
-  {
-   "check": "printable_wall",
-   "target": "sofa",
-   "passed": true,
-   "measured": 7.0,
-   "limit": 1.2
-  },
-  {
-   "check": "contact",
-   "target": "sofa on base",
-   "passed": true,
-   "measured": 0.0,
-   "limit": 0.1
-  },
-  {
-   "check": "closed_mesh",
    "target": "bookshelf",
    "passed": true,
    "measured": {
     "watertight": true,
     "consistent": true,
-    "volume": 10300.321
+    "volume": 13788.721
    },
    "limit": "watertight, consistent, volume > 0"
+  },
+  {
+   "check": "size",
+   "target": "bookshelf",
+   "passed": true,
+   "measured": [
+    60.0,
+    14.0,
+    50.0
+   ],
+   "limit": {
+    "expected": [
+     60,
+     14,
+     50
+    ],
+    "tolerance": "0.5 mm"
+   }
   },
   {
    "check": "printable_wall",
@@ -193,14 +233,75 @@
   },
   {
    "check": "closed_mesh",
+   "target": "sofa",
+   "passed": true,
+   "measured": {
+    "watertight": true,
+    "consistent": true,
+    "volume": 31107.648
+   },
+   "limit": "watertight, consistent, volume > 0"
+  },
+  {
+   "check": "size",
+   "target": "sofa",
+   "passed": true,
+   "measured": [
+    70.0,
+    30.0,
+    22.0
+   ],
+   "limit": {
+    "expected": [
+     70,
+     30,
+     22
+    ],
+    "tolerance": "0.5 mm"
+   }
+  },
+  {
+   "check": "printable_wall",
+   "target": "sofa",
+   "passed": true,
+   "measured": 7.7,
+   "limit": 1.2
+  },
+  {
+   "check": "contact",
+   "target": "sofa on base",
+   "passed": true,
+   "measured": 0.0,
+   "limit": 0.1
+  },
+  {
+   "check": "closed_mesh",
    "target": "coffee_table",
    "passed": true,
    "measured": {
     "watertight": true,
     "consistent": true,
-    "volume": 2532.0
+    "volume": 2352.0
    },
    "limit": "watertight, consistent, volume > 0"
+  },
+  {
+   "check": "size",
+   "target": "coffee_table",
+   "passed": true,
+   "measured": [
+    35.0,
+    20.0,
+    10.0
+   ],
+   "limit": {
+    "expected": [
+     35,
+     20,
+     10
+    ],
+    "tolerance": "0.5 mm"
+   }
   },
   {
    "check": "printable_wall",
@@ -223,9 +324,27 @@
    "measured": {
     "watertight": true,
     "consistent": true,
-    "volume": 2181.948
+    "volume": 1191.022
    },
    "limit": "watertight, consistent, volume > 0"
+  },
+  {
+   "check": "size",
+   "target": "floor_lamp",
+   "passed": true,
+   "measured": [
+    12.0,
+    12.0,
+    40.0
+   ],
+   "limit": {
+    "expected": [
+     12,
+     12,
+     40
+    ],
+    "tolerance": "0.5 mm"
+   }
   },
   {
    "check": "printable_wall",
@@ -243,14 +362,14 @@
   },
   {
    "check": "overlap",
-   "target": "base / sofa",
+   "target": "base / bookshelf",
    "passed": true,
    "measured": 0.1,
    "limit": 0.3
   },
   {
    "check": "overlap",
-   "target": "base / bookshelf",
+   "target": "base / sofa",
    "passed": true,
    "measured": 0.1,
    "limit": 0.3
@@ -271,21 +390,7 @@
   },
   {
    "check": "overlap",
-   "target": "sofa / bookshelf",
-   "passed": true,
-   "measured": 0.0,
-   "limit": 0.3
-  },
-  {
-   "check": "overlap",
-   "target": "sofa / coffee_table",
-   "passed": true,
-   "measured": 0.0,
-   "limit": 0.3
-  },
-  {
-   "check": "overlap",
-   "target": "sofa / floor_lamp",
+   "target": "bookshelf / sofa",
    "passed": true,
    "measured": 0.0,
    "limit": 0.3
@@ -306,6 +411,20 @@
   },
   {
    "check": "overlap",
+   "target": "sofa / coffee_table",
+   "passed": true,
+   "measured": 0.0,
+   "limit": 0.3
+  },
+  {
+   "check": "overlap",
+   "target": "sofa / floor_lamp",
+   "passed": true,
+   "measured": 0.0,
+   "limit": 0.3
+  },
+  {
+   "check": "overlap",
    "target": "coffee_table / floor_lamp",
    "passed": true,
    "measured": 0.0,
@@ -318,7 +437,7 @@
    "measured": {
     "watertight": true,
     "consistent": true,
-    "volume": 99078.238
+    "volume": 102134.574
    },
    "limit": "watertight, consistent, volume > 0"
   },
@@ -364,7 +483,17 @@
  "weak": {},
  "retries": {},
  "checks_run": 1,
+ "edit": null,
+ "original": null,
+ "second_opinions": 0,
+ "not_rechecked": [],
  "setup": "full",
+ "damaged": [],
+ "queue": [],
+ "edit_refusals": 0,
+ "rejected": 0,
+ "last_rejection": "",
+ "version": 2,
  "step": 6,
  "errors_in_a_row": 0,
  "refused_in_a_row": 0,
@@ -373,50 +502,50 @@
   {
    "step": 1,
    "agent": "planner",
-   "reason": "There is no plan yet, so the run must start by writing one from the request",
-   "instruction": "Plan a living room on a 150 x 120 mm base with a sofa, a coffee table, a floor lamp, and a bookshelf having four shelves; define each object as a separate plan entry that fits on the base, with explicit positions/sizes so no two objects or shelf parts touch, and keep the whole assembly within the base footprint",
-   "result": "Planned objects: base, sofa, bookshelf, coffee_table, floor_lamp. Layout is valid.",
-   "seconds": 3.68
+   "reason": "No plan exists, so a complete plan must be written before any object files can be built.",
+   "instruction": "Plan a 150 x 120 mm living-room base with a sofa, coffee table, floor lamp, and bookshelf with four shelves; make every shelf separate and none touching, and place the items sensibly on the base.",
+   "result": "Planned objects: base, bookshelf, sofa, coffee_table, floor_lamp. Layout is valid.",
+   "seconds": 22.69
   },
   {
    "step": 2,
    "agent": "builder",
-   "reason": "A complete plan exists and all shape code is written with no defects; five objects are still waiting to be built, so building must happen before checks, vision or audit can mean anything.",
-   "instruction": "Build all five waiting objects (base, sofa, bookshelf, coffee_table, floor_lamp) from their existing shape code. Keep the planned positions and sizes on the 150 x 120 mm base, keep every object fully on the base, and make sure the bookshelf's four shelves are separate solids that do not touch each other.",
-   "result": "Built base, sofa, bookshelf, coffee_table, floor_lamp; 0 object(s) left untouched.",
-   "seconds": 1.03
+   "reason": "Once the plan exists, the waiting object files must be made before checking.",
+   "instruction": "Build only the waiting or damaged files named by the new plan and leave unrelated good files alone.",
+   "result": "Built base, bookshelf, sofa, coffee_table, floor_lamp; 0 object(s) left untouched.",
+   "seconds": 0.03
   },
   {
    "step": 3,
    "agent": "checker",
-   "reason": "All five objects are now built and no custom shape is pending or defective, so the only unmeasured state is the current files; checks have not been run on them yet. Measuring and joining into scene.stl must happen before vision or audit can be judged meaningful, and it costs nothing.",
-   "instruction": "Measure every built file and join them into scene.stl. Verify the base is 150 x 120 mm, that all four furniture items sit on and inside it, that the bookshelf really has four distinct shelf boards, and report clearances/overlaps between sofa, coffee_table, floor_lamp and bookshelf so the 'none of them touching' requirement can be judged numerically.",
-   "result": "30 of 30 checks passed.",
-   "seconds": 4.29
+   "reason": "Built files need to be measured and joined into scene.stl before visual review or plan audit.",
+   "instruction": "Measure the built object files, join them into scene.stl, and report any size, placement, or collision failures.",
+   "result": "34 of 34 checks passed.",
+   "seconds": 0.94
   },
   {
    "step": 4,
    "agent": "vision",
-   "reason": "Everything is built and all measured checks pass, so geometry is sound; the remaining risk is purely visual \u2014 whether each part actually reads as a sofa, coffee table, floor lamp, and a bookshelf with four clearly separated shelves. Vision has not run on this version, and no problems are open yet, so a fresh look is the cheapest way to surface real defects before finishing. Auditor can follow to confirm the plan covers the prompt.",
-   "instruction": "Render the full scene plus individual parts and judge recognizability, not just correctness: (1) does the sofa read as a sofa (seat, backrest, arms), (2) does the coffee table have a distinct top and legs sitting on the base, (3) does the floor lamp read as a lamp (foot, pole, shade) and stand upright, (4) does the bookshelf show exactly four shelves with a visible air gap between every pair and none merging, (5) is every object fully on the 150x120 base with no overlap or interpenetration between pieces. Report each suspicion with the part name and approximate location.",
-   "result": "Looked at vision_1.png. Saw {'sofa': 1, 'coffee_table': 1, 'floor_lamp': 1, 'bookshelf': 1}. No issues.",
-   "seconds": 6.96
+   "reason": "The newly checked scene must be visually inspected for things that look wrong.",
+   "instruction": "Render the joined scene and report visual problems, especially missing items, wrong proportions, bad placement, or touching bookshelf shelves.",
+   "result": "Looked at vision_1.png. Saw {'bookshelf': 1, 'sofa': 1, 'coffee_table': 1, 'floor_lamp': 1}. No issues.",
+   "seconds": 5.64
   },
   {
    "step": 5,
    "agent": "auditor",
-   "reason": "Everything is built and measures correctly, but the plan has never been audited against the prompt, so coverage is unverified; only an audit can confirm nothing is missing before finish is allowed.",
-   "instruction": "Compare each phrase of the request with the plan entries and built geometry: base must be 150 x 120 mm; sofa, coffee table, floor lamp present as recognisable furniture; bookshelf must have exactly four shelves, and no two parts (shelves or between objects) may touch or intersect - check shelf spacing and object separation explicitly.",
+   "reason": "The plan must be compared with the original prompt after vision so any omitted requirement is found.",
+   "instruction": "Compare the plan and scene against the prompt for the 150 x 120 mm base, sofa, coffee table, floor lamp, bookshelf with four shelves, and the requirement that none of the shelves touch.",
    "result": "Everything in the prompt is in the plan.",
-   "seconds": 2.66
+   "seconds": 0.0
   },
   {
    "step": 6,
    "agent": "finish",
-   "reason": "All five planned objects are built, all 30 checks pass, the auditor confirms the prompt is fully covered, vision found no issues, and no problems are open.",
+   "reason": "All five planned objects are built, all 34 checks passed, vision reported no visual issues for this version, and the auditor found nothing missing from the prompt. No defects, no waiting builds, and no open problems remain, so there is nothing left to repair or re-plan.",
    "instruction": "",
    "result": "The run is complete.",
-   "seconds": 1.23
+   "seconds": 1.16
   }
  ],
  "best": {
@@ -429,13 +558,13 @@
      "name": "base",
      "shape": "block",
      "args": {
-      "width": 150,
-      "depth": 120,
+      "width": 150.0,
+      "depth": 120.0,
       "height": 3
      },
      "size": [
-      150,
-      120,
+      150.0,
+      120.0,
       null
      ],
      "holes": null,
@@ -443,39 +572,60 @@
      "inside": false,
      "x": 0,
      "y": 0,
+     "turn": 0,
+     "stated": {
+      "x": [
+       150.0,
+       "150 x 120 mm",
+       false
+      ],
+      "y": [
+       120.0,
+       "150 x 120 mm",
+       false
+      ]
+     }
+    },
+    {
+     "name": "bookshelf",
+     "shape": "bookshelf",
+     "args": {
+      "width": 60,
+      "depth": 14,
+      "height": 50,
+      "shelves": 4,
+      "board": 1.8
+     },
+     "size": [
+      60,
+      14,
+      50
+     ],
+     "holes": null,
+     "rests_on": "base",
+     "inside": false,
+     "x": -42,
+     "y": -45,
      "turn": 0
     },
     {
      "name": "sofa",
      "shape": "sofa",
      "args": {
-      "width": 60,
-      "depth": 25,
-      "height": 30
+      "width": 70,
+      "depth": 30,
+      "height": 22
      },
-     "size": null,
+     "size": [
+      70,
+      30,
+      22
+     ],
      "holes": null,
      "rests_on": "base",
      "inside": false,
-     "x": -42,
-     "y": 45,
-     "turn": 0
-    },
-    {
-     "name": "bookshelf",
-     "shape": "bookshelf",
-     "args": {
-      "width": 40,
-      "depth": 15,
-      "height": 50,
-      "shelves": 4
-     },
-     "size": null,
-     "holes": null,
-     "rests_on": "base",
-     "inside": false,
-     "x": 50,
-     "y": 50,
+     "x": 32,
+     "y": -40,
      "turn": 0
     },
     {
@@ -484,37 +634,63 @@
      "args": {
       "width": 35,
       "depth": 20,
-      "height": 15
+      "height": 10,
+      "top": 3,
+      "leg": 3
      },
-     "size": null,
+     "size": [
+      35,
+      20,
+      10
+     ],
      "holes": null,
      "rests_on": "base",
      "inside": false,
-     "x": -40,
-     "y": 10,
+     "x": 32,
+     "y": -5,
      "turn": 0
     },
     {
      "name": "floor_lamp",
      "shape": "floor_lamp",
      "args": {
-      "diameter": 16,
-      "height": 45
+      "diameter": 12,
+      "height": 40,
+      "pole": 3
      },
-     "size": null,
+     "size": [
+      12,
+      12,
+      40
+     ],
      "holes": null,
      "rests_on": "base",
      "inside": false,
-     "x": 55,
-     "y": 15,
+     "x": -55,
+     "y": 20,
      "turn": 0
     }
    ],
    "notes": [
-    "A 3 mm base was added because the prompt gave no ground plane other than the 150 x 120 board.",
-    "No sizes were given, so sensible ones were chosen: sofa 60 x 25 x 30, bookshelf 40 wide with four shelves, coffee table 35 x 20 x 15, lamp 16 dia and 45 tall.",
-    "Sofa sits at the back left facing the viewer, bookshelf at the back right, coffee table in front of the sofa, lamp at the front right.",
-    "Every object keeps more than 5 mm clear of the others and stays inside the base edges."
+    "A 3 mm base was added because the prompt gives several objects but no base object; its size is the 150 x 120 mm given.",
+    "The prompt gives no furniture sizes, so 70 x 30 x 22 for the sofa, 35 x 20 x 10 for the coffee table, 40 mm tall lamp and 60 x 14 x 50 bookshelf with four shelves were chosen.",
+    "The bookshelf stands at the back left with its open front towards the viewer, the sofa behind-right faces the viewer, and the coffee table sits in front of the sofa with about 10 mm clear space between them.",
+    "Every item has at least 5 mm of clear space around it, so nothing touches."
+   ],
+   "numbers": [
+    {
+     "text": "150 x 120 mm",
+     "belongs_to": "base",
+     "object": "base",
+     "sides": {
+      "x": 150.0,
+      "y": 120.0
+     },
+     "values": [
+      150.0,
+      120.0
+     ]
+    }
    ]
   },
   "results": [
@@ -540,8 +716,8 @@
     ],
     "limit": {
      "expected": [
-      150,
-      120,
+      150.0,
+      120.0,
       null
      ],
      "tolerance": "0.5 mm"
@@ -556,39 +732,32 @@
    },
    {
     "check": "closed_mesh",
-    "target": "sofa",
-    "passed": true,
-    "measured": {
-     "watertight": true,
-     "consistent": true,
-     "volume": 30290.4
-    },
-    "limit": "watertight, consistent, volume > 0"
-   },
-   {
-    "check": "printable_wall",
-    "target": "sofa",
-    "passed": true,
-    "measured": 7.0,
-    "limit": 1.2
-   },
-   {
-    "check": "contact",
-    "target": "sofa on base",
-    "passed": true,
-    "measured": 0.0,
-    "limit": 0.1
-   },
-   {
-    "check": "closed_mesh",
     "target": "bookshelf",
     "passed": true,
     "measured": {
      "watertight": true,
      "consistent": true,
-     "volume": 10300.321
+     "volume": 13788.721
     },
     "limit": "watertight, consistent, volume > 0"
+   },
+   {
+    "check": "size",
+    "target": "bookshelf",
+    "passed": true,
+    "measured": [
+     60.0,
+     14.0,
+     50.0
+    ],
+    "limit": {
+     "expected": [
+      60,
+      14,
+      50
+     ],
+     "tolerance": "0.5 mm"
+    }
    },
    {
     "check": "printable_wall",
@@ -606,14 +775,75 @@
    },
    {
     "check": "closed_mesh",
+    "target": "sofa",
+    "passed": true,
+    "measured": {
+     "watertight": true,
+     "consistent": true,
+     "volume": 31107.648
+    },
+    "limit": "watertight, consistent, volume > 0"
+   },
+   {
+    "check": "size",
+    "target": "sofa",
+    "passed": true,
+    "measured": [
+     70.0,
+     30.0,
+     22.0
+    ],
+    "limit": {
+     "expected": [
+      70,
+      30,
+      22
+     ],
+     "tolerance": "0.5 mm"
+    }
+   },
+   {
+    "check": "printable_wall",
+    "target": "sofa",
+    "passed": true,
+    "measured": 7.7,
+    "limit": 1.2
+   },
+   {
+    "check": "contact",
+    "target": "sofa on base",
+    "passed": true,
+    "measured": 0.0,
+    "limit": 0.1
+   },
+   {
+    "check": "closed_mesh",
     "target": "coffee_table",
     "passed": true,
     "measured": {
      "watertight": true,
      "consistent": true,
-     "volume": 2532.0
+     "volume": 2352.0
     },
     "limit": "watertight, consistent, volume > 0"
+   },
+   {
+    "check": "size",
+    "target": "coffee_table",
+    "passed": true,
+    "measured": [
+     35.0,
+     20.0,
+     10.0
+    ],
+    "limit": {
+     "expected": [
+      35,
+      20,
+      10
+     ],
+     "tolerance": "0.5 mm"
+    }
    },
    {
     "check": "printable_wall",
@@ -636,9 +866,27 @@
     "measured": {
      "watertight": true,
      "consistent": true,
-     "volume": 2181.948
+     "volume": 1191.022
     },
     "limit": "watertight, consistent, volume > 0"
+   },
+   {
+    "check": "size",
+    "target": "floor_lamp",
+    "passed": true,
+    "measured": [
+     12.0,
+     12.0,
+     40.0
+    ],
+    "limit": {
+     "expected": [
+      12,
+      12,
+      40
+     ],
+     "tolerance": "0.5 mm"
+    }
    },
    {
     "check": "printable_wall",
@@ -656,14 +904,14 @@
    },
    {
     "check": "overlap",
-    "target": "base / sofa",
+    "target": "base / bookshelf",
     "passed": true,
     "measured": 0.1,
     "limit": 0.3
    },
    {
     "check": "overlap",
-    "target": "base / bookshelf",
+    "target": "base / sofa",
     "passed": true,
     "measured": 0.1,
     "limit": 0.3
@@ -684,21 +932,7 @@
    },
    {
     "check": "overlap",
-    "target": "sofa / bookshelf",
-    "passed": true,
-    "measured": 0.0,
-    "limit": 0.3
-   },
-   {
-    "check": "overlap",
-    "target": "sofa / coffee_table",
-    "passed": true,
-    "measured": 0.0,
-    "limit": 0.3
-   },
-   {
-    "check": "overlap",
-    "target": "sofa / floor_lamp",
+    "target": "bookshelf / sofa",
     "passed": true,
     "measured": 0.0,
     "limit": 0.3
@@ -719,6 +953,20 @@
    },
    {
     "check": "overlap",
+    "target": "sofa / coffee_table",
+    "passed": true,
+    "measured": 0.0,
+    "limit": 0.3
+   },
+   {
+    "check": "overlap",
+    "target": "sofa / floor_lamp",
+    "passed": true,
+    "measured": 0.0,
+    "limit": 0.3
+   },
+   {
+    "check": "overlap",
     "target": "coffee_table / floor_lamp",
     "passed": true,
     "measured": 0.0,
@@ -731,7 +979,7 @@
     "measured": {
      "watertight": true,
      "consistent": true,
-     "volume": 99078.238
+     "volume": 102134.574
     },
     "limit": "watertight, consistent, volume > 0"
    },

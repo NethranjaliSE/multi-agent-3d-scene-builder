@@ -1,0 +1,144 @@
+{
+  "objects": [
+    {
+      "name": "base",
+      "shape": "block",
+      "args": {
+        "width": 75.0,
+        "depth": 40.0,
+        "height": 3
+      },
+      "size": [
+        75.0,
+        40.0,
+        null
+      ],
+      "holes": null,
+      "rests_on": null,
+      "inside": false,
+      "x": 0,
+      "y": 0,
+      "turn": 0,
+      "stated": {
+        "x": [
+          50.0,
+          "50 x 30 mm",
+          false
+        ],
+        "y": [
+          30.0,
+          "50 x 30 mm",
+          false
+        ]
+      }
+    },
+    {
+      "name": "cube_1",
+      "shape": "block",
+      "args": {
+        "width": 30.0,
+        "depth": 30.0,
+        "height": 30.0
+      },
+      "size": [
+        30.0,
+        30.0,
+        30.0
+      ],
+      "holes": null,
+      "rests_on": "base",
+      "inside": false,
+      "x": -17.5,
+      "y": 0,
+      "turn": 0,
+      "stated": {
+        "x": [
+          30.0,
+          "30 mm",
+          false
+        ],
+        "y": [
+          30.0,
+          "30 mm",
+          false
+        ],
+        "z": [
+          30.0,
+          "30 mm",
+          false
+        ]
+      }
+    },
+    {
+      "name": "cube_2",
+      "shape": "block",
+      "args": {
+        "width": 30.0,
+        "depth": 30.0,
+        "height": 30.0
+      },
+      "size": [
+        30.0,
+        30.0,
+        30.0
+      ],
+      "holes": null,
+      "rests_on": "base",
+      "inside": false,
+      "x": 17.5,
+      "y": 0,
+      "turn": 0,
+      "stated": {
+        "x": [
+          30.0,
+          "30 mm",
+          false
+        ],
+        "y": [
+          30.0,
+          "30 mm",
+          false
+        ],
+        "z": [
+          30.0,
+          "30 mm",
+          false
+        ]
+      }
+    }
+  ],
+  "notes": [
+    "Only a single 30 mm size is given for each cube, so all three sides are 30 mm.",
+    "The two cubes are 30 mm each, set side by side on the base with 5 mm between them.",
+    "Base is 3 mm high and 50 x 30 mm as specified.",
+    "CONTRADICTION: 'cube_1', 'cube_2' cannot all stand on 'base' (50 x 30 mm) without touching. 'base' was made larger, 75 x 40 mm, and the other sizes were kept."
+  ],
+  "numbers": [
+    {
+      "text": "30 mm",
+      "belongs_to": "cube",
+      "object": "cube_1, cube_2",
+      "sides": {
+        "x": 30.0,
+        "y": 30.0,
+        "z": 30.0
+      },
+      "values": [
+        30.0
+      ]
+    },
+    {
+      "text": "50 x 30 mm",
+      "belongs_to": "base",
+      "object": "base",
+      "sides": {
+        "x": 50.0,
+        "y": 30.0
+      },
+      "values": [
+        50.0,
+        30.0
+      ]
+    }
+  ]
+}

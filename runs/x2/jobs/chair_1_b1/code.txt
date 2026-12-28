@@ -1,0 +1,21 @@
+# chair_1 : straight-backed chair, 22 x 22 x 38 mm, front faces -y
+
+# four chunky legs
+legs = union([move(box(4, 4, 16), x, y, 0) for x in [-8, 8] for y in [-8, 8]])
+
+# side stretchers between the legs
+rails = move(box(2, 20, 2), -8, 0, 5) + move(box(2, 20, 2), 8, 0, 5)
+
+frame = legs + rails
+
+# square seat, bottom sunk into the legs
+seat = move(box(22, 22, 4), 0, 0, 14)
+body = frame + drop(seat, frame)
+
+# flat backrest rising from the rear edge (+y)
+back = move(box(22, 4, 22), 0, 9, 16)
+top_rail = move(box(22, 5, 3), 0, 8.5, 35)
+backrest = drop(back + top_rail, body)
+
+chair = body + backrest
+result = chair

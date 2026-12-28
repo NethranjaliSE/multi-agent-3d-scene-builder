@@ -5,14 +5,14 @@
       "shape": "staircase",
       "args": {
         "steps": 10,
-        "width": 30,
-        "rise": 5,
-        "run": 8,
+        "width": 30.0,
+        "rise": 5.0,
+        "run": 8.0,
         "handrail": "left"
       },
       "size": [
-        30,
-        null,
+        30.0,
+        80.0,
         null
       ],
       "holes": null,
@@ -20,12 +20,53 @@
       "inside": false,
       "x": 0,
       "y": 0,
-      "turn": 0
+      "turn": 0,
+      "steps": {
+        "width": 30.0,
+        "count": 10,
+        "rise": 5.0,
+        "run": 8.0
+      }
     }
   ],
   "notes": [
-    "Single object, so no base is needed.",
-    "The steps climb away from the viewer (+y) and the left handrail is part of the staircase.",
-    "No total height was given, so the model works it out; the handrail adds height above the ten steps."
+    "Single object, so it stands directly on the ground with rests_on null and no base was added.",
+    "The staircase climbs away from the viewer (+y): 10 steps of 8 mm run give 80 mm depth, and the left-hand handrail raises the total height above the 50 mm of steps.",
+    "Rail thickness and rail height use the defaults (2.5 mm and 18 mm), thin enough to print."
+  ],
+  "numbers": [
+    {
+      "text": "30 mm wide",
+      "belongs_to": "step",
+      "object": "staircase",
+      "sides": {
+        "steps": 30.0
+      },
+      "values": [
+        30.0
+      ]
+    },
+    {
+      "text": "5 mm high",
+      "belongs_to": "step",
+      "object": "staircase",
+      "sides": {
+        "steps": 5.0
+      },
+      "values": [
+        5.0
+      ]
+    },
+    {
+      "text": "8 mm deep",
+      "belongs_to": "step",
+      "object": "staircase",
+      "sides": {
+        "steps": 8.0
+      },
+      "values": [
+        8.0
+      ]
+    }
   ]
 }

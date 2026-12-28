@@ -6,9 +6,27 @@
     "measured": {
       "watertight": true,
       "consistent": true,
-      "volume": 68093.697
+      "volume": 105955.789
     },
     "limit": "watertight, consistent, volume > 0"
+  },
+  {
+    "check": "size",
+    "target": "gatehouse",
+    "passed": true,
+    "measured": [
+      90.0,
+      32.0,
+      60.0
+    ],
+    "limit": {
+      "expected": [
+        90,
+        32,
+        null
+      ],
+      "tolerance": "0.5 mm"
+    }
   },
   {
     "check": "through_holes",
@@ -31,7 +49,7 @@
     "measured": {
       "watertight": true,
       "consistent": true,
-      "volume": 68093.697
+      "volume": 105955.789
     },
     "limit": "watertight, consistent, volume > 0"
   },
@@ -47,9 +65,9 @@
     "target": "scene",
     "passed": true,
     "measured": [
-      80.0,
-      30.0,
-      45.0
+      90.0,
+      32.0,
+      60.0
     ],
     "limit": 200.0
   },

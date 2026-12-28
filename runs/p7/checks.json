@@ -21,9 +21,9 @@
     ],
     "limit": {
       "expected": [
+        40.0,
         40,
-        null,
-        null
+        40
       ],
       "tolerance": "0.5 mm"
     }
@@ -45,6 +45,24 @@
       "volume": 24367.587
     },
     "limit": "watertight, consistent, volume > 0"
+  },
+  {
+    "check": "size",
+    "target": "ball",
+    "passed": true,
+    "measured": [
+      36.0,
+      36.0,
+      36.0
+    ],
+    "limit": {
+      "expected": [
+        36.0,
+        36.0,
+        36.0
+      ],
+      "tolerance": "0.5 mm"
+    }
   },
   {
     "check": "printable_wall",

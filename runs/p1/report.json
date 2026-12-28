@@ -2,19 +2,55 @@
   "prompt": "A 20 mm cube with a 10 mm round hole through it from top to bottom, on a 40 x 40 mm base",
   "status": "finished",
   "stop_reason": null,
-  "checks_passed": 14,
-  "checks_total": 14,
+  "checks_passed": 15,
+  "checks_total": 15,
   "still_failing": [],
   "open_issues": [],
+  "repaired_but_not_seen_again": [],
   "changes_and_notes": [
-    "A base was added because the scene has more than one object and the prompt gives no ground of its own; it is 3 mm high under the 40 x 40 mm footprint given."
+    "Added a 3 mm base named 'base' because the prompt gives no base for the cube to rest on; the cube is centred on it."
   ],
+  "numbers_in_the_prompt": [
+    {
+      "prompt_says": "20 mm",
+      "object": "cube",
+      "check": "size",
+      "measured_by_code": "yes",
+      "measured": [
+        20.0,
+        20.0,
+        20.0
+      ],
+      "as_in_the_prompt": true
+    },
+    {
+      "prompt_says": "10 mm",
+      "object": "cube",
+      "check": "through_hole_size",
+      "measured_by_code": "yes",
+      "measured": 10.0,
+      "as_in_the_prompt": true
+    },
+    {
+      "prompt_says": "40 x 40 mm",
+      "object": "base",
+      "check": "size",
+      "measured_by_code": "yes",
+      "measured": [
+        40.0,
+        40.0,
+        3.0
+      ],
+      "as_in_the_prompt": true
+    }
+  ],
+  "version": 2,
   "setup": "full",
-  "seconds": 21.7,
-  "seconds_lost_to_api_errors": 0,
+  "seconds": 18.7,
+  "seconds_lost_to_api_errors": 0.0,
   "fault_injected": null,
   "steps": 6,
   "revision_rounds": 0,
-  "tokens": 8280,
-  "cost": 0.001201
+  "tokens": 5971,
+  "cost": 0.000859
 }

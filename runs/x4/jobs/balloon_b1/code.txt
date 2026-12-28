@@ -1,0 +1,47 @@
+# Hot-air balloon: onion envelope with gores, burner, basket on cords, tethers to the base.
+
+prof = [[0, 23], [4.5, 23], [7, 25], [10, 28], [13, 32], [15.5, 38], [16.5, 44],
+        [15.5, 50], [12.5, 55], [8, 60], [3, 64], [0, 65]]
+env = lathe(prof)
+env = stretch(env, 1, 0.76, 1)          # flatter front to back than side to side
+
+gz = [24, 28, 33, 39, 45, 51, 56, 60, 63.5]
+gr = [5.1, 10, 13.9, 15.7, 16.3, 15.2, 11.6, 8, 3.2]
+
+gores = []
+for a in [0, 60, 120, 180, 240, 300]:
+    cx = cos(a * pi / 180)
+    cy = sin(a * pi / 180)
+    pts = [[0, 0, 23.5]]
+    for i in range(len(gz)):
+        pts.append([0.97 * gr[i] * cx, 0.97 * gr[i] * 0.76 * cy, gz[i]])
+    pts.append([0, 0, 64])
+    gores.append(limb(pts, 2.4))
+
+balloon = env + union(gores)
+burner = move(cylinder(7, 11, top=15), 0, 0, 19)
+balloon = balloon + burner
+
+basket = move(box(13, 9.5, 9), 0, 0, 1.5)
+basket = basket + move(box(15, 11.5, 2.5), 0, 0, 10)
+basket = basket + move(box(14, 10.5, 1.6), 0, 0, 3.5)
+basket = basket + move(box(14, 10.5, 1.6), 0, 0, 6.5)
+
+cords = []
+for sx in [-1, 1]:
+    for sy in [-1, 1]:
+        cords.append(limb([[sx * 6, sy * 4.2, 11.5],
+                           [sx * 4.8, sy * 3.4, 19],
+                           [sx * 3.5, sy * 2.5, 27]], 2.2))
+
+pad = cylinder(18, 3)
+
+tethers = []
+for a in [270, 30, 150]:
+    ux = cos(a * pi / 180)
+    uy = sin(a * pi / 180)
+    tethers.append(limb([[ux * 6, uy * 4.5, 9],
+                         [ux * 6.9, uy * 6.2, 5],
+                         [ux * 7.5, uy * 7.5, 1.5]], 2.4))
+
+result = pad + basket + union(cords) + balloon + union(tethers)

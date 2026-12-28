@@ -1,0 +1,19 @@
+# Cottage body: 40mm wide, 30mm deep, 28mm high
+body = box(40, 30, 28)
+
+# Door: 8mm wide, 18mm high, 2mm thick, centered at bottom front
+door = move(box(8, 2, 18), 0, -15, 9)
+
+# Windows: 2 little windows, 5mm wide, 5mm high, 2mm thick
+window1 = move(box(5, 2, 5), -12, -15, 19)
+window2 = move(box(5, 2, 5), 12, -15, 19)
+
+# Roof: Gable roof, 40mm wide, 30mm deep, rises to 40mm total height (12mm above body)
+roof_points = [
+    [-22, 0], [0, 12], [22, 0]
+]
+roof = move(plate(roof_points, 30), 0, 0, 28)
+
+# Combine all parts
+house = body - door - window1 - window2
+result = house + drop(roof, house)

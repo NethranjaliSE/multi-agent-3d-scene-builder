@@ -1,0 +1,9 @@
+foot = cylinder(14, 2)
+pole = move(cylinder(2, 20), 0, 0, 2)
+shade = move(cone(10, 0, 8), 0, 0, 22)
+
+def cone(bottom_d, top_d, height):
+    return cylinder(bottom_d, height, top_d)
+
+lamp_parts = [foot, pole, shade]
+result = union(lamp_parts)

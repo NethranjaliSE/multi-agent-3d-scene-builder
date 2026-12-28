@@ -4,57 +4,86 @@
       "name": "base",
       "shape": "block",
       "args": {
-        "width": 120,
-        "depth": 80,
+        "width": 120.0,
+        "depth": 80.0,
         "height": 3
       },
       "size": [
-        120,
-        80,
-        3
+        120.0,
+        80.0,
+        null
       ],
       "holes": null,
       "rests_on": null,
       "inside": false,
       "x": 0,
       "y": 0,
-      "turn": 0
+      "turn": 0,
+      "stated": {
+        "x": [
+          120.0,
+          "120 x 80 mm",
+          false
+        ],
+        "y": [
+          80.0,
+          "120 x 80 mm",
+          false
+        ]
+      }
     },
     {
       "name": "table",
       "shape": "round_table",
       "args": {
-        "diameter": 60,
-        "height": 40,
+        "diameter": 60.0,
+        "height": 40.0,
         "top": 4,
         "leg": 5
       },
       "size": [
-        60,
-        60,
-        40
+        60.0,
+        60.0,
+        40.0
       ],
       "holes": null,
       "rests_on": "base",
       "inside": false,
-      "x": -25,
+      "x": -20,
       "y": 0,
-      "turn": 0
+      "turn": 0,
+      "stated": {
+        "x": [
+          60.0,
+          "60 mm across",
+          true
+        ],
+        "y": [
+          60.0,
+          "60 mm across",
+          true
+        ],
+        "z": [
+          40.0,
+          "40 mm high",
+          true
+        ]
+      }
     },
     {
-      "name": "mug",
+      "name": "mug_1",
       "shape": "mug",
       "args": {
-        "diameter": 12,
-        "height": 14,
+        "diameter": 14,
+        "height": 16,
         "wall": 1.6
       },
       "size": null,
       "holes": null,
       "rests_on": "table",
       "inside": false,
-      "x": -28,
-      "y": -6,
+      "x": -20,
+      "y": 0,
       "turn": 0
     },
     {
@@ -62,21 +91,60 @@
       "shape": "cat",
       "args": {
         "width": 18,
-        "depth": 16,
-        "height": 22
+        "depth": 22,
+        "height": 26
       },
       "size": null,
       "holes": null,
       "rests_on": "base",
       "inside": false,
-      "x": 19,
+      "x": 28,
       "y": 0,
       "turn": 0
     }
   ],
   "notes": [
-    "A base was added because the prompt gives a base size with several objects.",
-    "The mug and the cat have no given sizes, so a 12 x 14 mm mug and an 18 x 16 x 22 mm cat were chosen.",
-    "The mug sits on the table top with its handle turned to +x, and the cat stands 5 mm clear of the table's edge."
+    "A 3 mm base was added because the prompt names several objects but no base object; its size is the given 120 x 80 mm.",
+    "No mug size given, so 14 mm diameter and 16 mm tall were chosen.",
+    "No cat size given, so an 18 x 22 x 26 mm sitting cat was chosen.",
+    "About 9 mm of clear space is left between the table edge and the cat."
+  ],
+  "numbers": [
+    {
+      "text": "60 mm across",
+      "belongs_to": "table",
+      "object": "table",
+      "sides": {
+        "x": 60.0,
+        "y": 60.0
+      },
+      "values": [
+        60.0
+      ]
+    },
+    {
+      "text": "40 mm high",
+      "belongs_to": "table",
+      "object": "table",
+      "sides": {
+        "z": 40.0
+      },
+      "values": [
+        40.0
+      ]
+    },
+    {
+      "text": "120 x 80 mm",
+      "belongs_to": "base",
+      "object": "base",
+      "sides": {
+        "x": 120.0,
+        "y": 80.0
+      },
+      "values": [
+        120.0,
+        80.0
+      ]
+    }
   ]
 }

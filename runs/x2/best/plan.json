@@ -1,0 +1,111 @@
+{
+  "objects": [
+    {
+      "name": "base",
+      "shape": "block",
+      "args": {
+        "width": 100.0,
+        "depth": 80.0,
+        "height": 3
+      },
+      "size": [
+        100.0,
+        80.0,
+        null
+      ],
+      "holes": null,
+      "rests_on": null,
+      "inside": false,
+      "x": 0,
+      "y": 0,
+      "turn": 0,
+      "stated": {
+        "x": [
+          100.0,
+          "100 x 80 mm",
+          false
+        ],
+        "y": [
+          80.0,
+          "100 x 80 mm",
+          false
+        ]
+      }
+    },
+    {
+      "name": "desk",
+      "shape": "coffee_table",
+      "args": {
+        "width": 62,
+        "depth": 30,
+        "height": 30,
+        "top": 3,
+        "leg": 4
+      },
+      "size": null,
+      "holes": null,
+      "rests_on": "base",
+      "inside": false,
+      "x": 0,
+      "y": 22,
+      "turn": 0
+    },
+    {
+      "name": "chair_1",
+      "shape": "custom",
+      "args": {
+        "width": 22,
+        "depth": 22,
+        "height": 38
+      },
+      "size": null,
+      "holes": null,
+      "rests_on": "base",
+      "inside": false,
+      "x": 0,
+      "y": -14,
+      "turn": 180,
+      "describe": "A simple straight-backed chair: square seat on four legs, with a flat backrest rising from the rear edge.",
+      "code": "# chair_1 : straight-backed chair, 22 x 22 x 38 mm, front faces -y\n\n# four chunky legs\nlegs = union([move(box(4, 4, 16), x, y, 0) for x in [-8, 8] for y in [-8, 8]])\n\n# side stretchers between the legs\nrails = move(box(2, 20, 2), -8, 0, 5) + move(box(2, 20, 2), 8, 0, 5)\n\nframe = legs + rails\n\n# square seat, bottom sunk into the legs\nseat = move(box(22, 22, 4), 0, 0, 14)\nbody = frame + drop(seat, frame)\n\n# flat backrest rising from the rear edge (+y)\nback = move(box(22, 4, 22), 0, 9, 16)\ntop_rail = move(box(22, 5, 3), 0, 8.5, 35)\nbackrest = drop(back + top_rail, body)\n\nchair = body + backrest\nresult = chair"
+    },
+    {
+      "name": "lamp_1",
+      "shape": "custom",
+      "args": {
+        "width": 14,
+        "depth": 14,
+        "height": 24
+      },
+      "size": null,
+      "holes": null,
+      "rests_on": "desk",
+      "inside": false,
+      "x": -20,
+      "y": 22,
+      "turn": 0,
+      "describe": "A small table lamp: round flat foot, thin vertical pole and a tapered conical shade on top.",
+      "code": "# lamp_1: small table lamp - flat round foot, thin pole, tapered conical shade\nfoot = lathe([[0, 0], [7, 0], [7, 2], [5.5, 3], [0, 3]])\ncollar = move(cylinder(8, 4), 0, 0, 2)\npole = move(cylinder(3.4, 11), 0, 0, 4)\nshade = move(cylinder(14, 9, top=6), 0, 0, 13)\nrim = move(torus(11.5, 2.5), 0, 0, 13.5)\nknob = move(cylinder(4.5, 4), 0, 0, 20)\n\nbody = foot + collar + pole\nlamp = body + shade\nlamp = lamp + rim\nresult = lamp + knob"
+    }
+  ],
+  "notes": [
+    "The prompt gives no sizes besides the base, so a 62 x 30 mm desk 30 mm high was chosen.",
+    "The chair stands in front of the desk and is turned 180 so its back is towards the viewer and it faces the desk.",
+    "About 11 mm clear space is left between the chair and the desk.",
+    "No size was given for the table lamp, so 14 mm across and 24 mm tall was chosen; it sits on the left end of the desk top."
+  ],
+  "numbers": [
+    {
+      "text": "100 x 80 mm",
+      "belongs_to": "base",
+      "object": "base",
+      "sides": {
+        "x": 100.0,
+        "y": 80.0
+      },
+      "values": [
+        100.0,
+        80.0
+      ]
+    }
+  ]
+}

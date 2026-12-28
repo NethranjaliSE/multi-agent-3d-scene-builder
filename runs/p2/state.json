@@ -9,13 +9,13 @@
     "name": "base",
     "shape": "block",
     "args": {
-     "width": 120,
-     "depth": 80,
+     "width": 120.0,
+     "depth": 80.0,
      "height": 3
     },
     "size": [
-     120,
-     80,
+     120.0,
+     80.0,
      null
     ],
     "holes": null,
@@ -23,43 +23,68 @@
     "inside": false,
     "x": 0,
     "y": 0,
-    "turn": 0
+    "turn": 0,
+    "stated": {
+     "x": [
+      120.0,
+      "120 x 80 mm",
+      false
+     ],
+     "y": [
+      80.0,
+      "120 x 80 mm",
+      false
+     ]
+    }
    },
    {
     "name": "table",
     "shape": "round_table",
     "args": {
-     "diameter": 60,
-     "height": 40
+     "diameter": 60.0,
+     "height": 40.0
     },
     "size": [
-     null,
-     null,
-     40
+     60.0,
+     60.0,
+     40.0
     ],
     "holes": null,
     "rests_on": "base",
     "inside": false,
     "x": -25,
     "y": 0,
-    "turn": 0
+    "turn": 0,
+    "stated": {
+     "x": [
+      60.0,
+      "60 mm across",
+      true
+     ],
+     "y": [
+      60.0,
+      "60 mm across",
+      true
+     ],
+     "z": [
+      40.0,
+      "40 mm high",
+      true
+     ]
+    }
    },
    {
-    "name": "mug",
+    "name": "mug_1",
     "shape": "mug",
     "args": {
-     "diameter": 14,
-     "height": 18
+     "diameter": 10,
+     "height": 12
     },
-    "size": [
-     null,
-     null,
-     18
-    ],
+    "size": null,
     "holes": null,
     "rests_on": "table",
     "inside": false,
-    "x": -25,
+    "x": -18,
     "y": 0,
     "turn": 0
    },
@@ -69,31 +94,66 @@
     "args": {
      "width": 20,
      "depth": 22,
-     "height": 32
+     "height": 26
     },
-    "size": [
-     null,
-     null,
-     32
-    ],
+    "size": null,
     "holes": null,
     "rests_on": "base",
     "inside": false,
-    "x": 20,
-    "y": -5,
+    "x": 30,
+    "y": 5,
     "turn": 0
    }
   ],
   "notes": [
-   "The prompt gives no mug or cat size, so a 14 x 18 mm mug and a 20 x 22 x 32 mm cat were chosen.",
-   "The cat stands to the right of the table with about 5 mm clear space from its edge."
+   "The prompt gives no base height, so a 3 mm base was used, big enough for everything.",
+   "No mug or cat size was given, so a 12 mm tall mug and a 26 mm tall cat were chosen.",
+   "The mug stands on the table top towards the front-right of the centre; the cat sits beside the table with clear space between them."
+  ],
+  "numbers": [
+   {
+    "text": "60 mm across",
+    "belongs_to": "table",
+    "object": "table",
+    "sides": {
+     "x": 60.0,
+     "y": 60.0
+    },
+    "values": [
+     60.0
+    ]
+   },
+   {
+    "text": "40 mm high",
+    "belongs_to": "table",
+    "object": "table",
+    "sides": {
+     "z": 40.0
+    },
+    "values": [
+     40.0
+    ]
+   },
+   {
+    "text": "120 x 80 mm",
+    "belongs_to": "base",
+    "object": "base",
+    "sides": {
+     "x": 120.0,
+     "y": 80.0
+    },
+    "values": [
+     120.0,
+     80.0
+    ]
+   }
   ]
  },
  "built": {
-  "base": "0269bf9de45fb2bff8850128d9b868e346bda715",
-  "table": "6ee110d55b95a69ae21a7a9735407db881281280",
-  "mug": "c90e97ca24b852d80a4fab2c03ed8f554e661f44",
-  "cat": "12ad2ca58f2bdcd509e050acd7ea039e3ab86fc5"
+  "base": "1fd18db15592841256c7830b4e21f2bbc2e16bb3",
+  "table": "9f3e8cf059a98f7e0e30ef3bc220969655d2d423",
+  "mug_1": "a31bc5633cf446218257f50848715ccf3e471ccd",
+  "cat": "44c8674f5edffd7ad676454ccc464d21177e63f3"
  },
  "results": [
   {
@@ -118,8 +178,8 @@
    ],
    "limit": {
     "expected": [
-     120,
-     80,
+     120.0,
+     80.0,
      null
     ],
     "tolerance": "0.5 mm"
@@ -154,9 +214,9 @@
    ],
    "limit": {
     "expected": [
-     null,
-     null,
-     40
+     60.0,
+     60.0,
+     40.0
     ],
     "tolerance": "0.5 mm"
    }
@@ -177,43 +237,25 @@
   },
   {
    "check": "closed_mesh",
-   "target": "mug",
+   "target": "mug_1",
    "passed": true,
    "measured": {
     "watertight": true,
     "consistent": true,
-    "volume": 1311.392
+    "volume": 588.841
    },
    "limit": "watertight, consistent, volume > 0"
   },
   {
-   "check": "size",
-   "target": "mug",
-   "passed": true,
-   "measured": [
-    19.85,
-    14.0,
-    18.0
-   ],
-   "limit": {
-    "expected": [
-     null,
-     null,
-     18
-    ],
-    "tolerance": "0.5 mm"
-   }
-  },
-  {
    "check": "printable_wall",
-   "target": "mug",
+   "target": "mug_1",
    "passed": true,
    "measured": 1.597,
    "limit": 1.2
   },
   {
    "check": "contact",
-   "target": "mug on table",
+   "target": "mug_1 on table",
    "passed": true,
    "measured": 0.0,
    "limit": 0.1
@@ -225,27 +267,9 @@
    "measured": {
     "watertight": true,
     "consistent": true,
-    "volume": 3512.58
+    "volume": 2853.971
    },
    "limit": "watertight, consistent, volume > 0"
-  },
-  {
-   "check": "size",
-   "target": "cat",
-   "passed": true,
-   "measured": [
-    20.0,
-    22.0,
-    32.0
-   ],
-   "limit": {
-    "expected": [
-     null,
-     null,
-     32
-    ],
-    "tolerance": "5%"
-   }
   },
   {
    "check": "contact",
@@ -263,7 +287,7 @@
   },
   {
    "check": "overlap",
-   "target": "base / mug",
+   "target": "base / mug_1",
    "passed": true,
    "measured": 0.0,
    "limit": 0.3
@@ -277,7 +301,7 @@
   },
   {
    "check": "overlap",
-   "target": "table / mug",
+   "target": "table / mug_1",
    "passed": true,
    "measured": 0.1,
    "limit": 0.3
@@ -291,7 +315,7 @@
   },
   {
    "check": "overlap",
-   "target": "mug / cat",
+   "target": "mug_1 / cat",
    "passed": true,
    "measured": 0.0,
    "limit": 0.3
@@ -303,7 +327,7 @@
    "measured": {
     "watertight": true,
     "consistent": true,
-    "volume": 47682.268
+    "volume": 46308.42
    },
    "limit": "watertight, consistent, volume > 0"
   },
@@ -321,7 +345,7 @@
    "measured": [
     120.0,
     80.0,
-    60.8
+    54.8
    ],
    "limit": 200.0
   },
@@ -349,7 +373,17 @@
  "weak": {},
  "retries": {},
  "checks_run": 1,
+ "edit": null,
+ "original": null,
+ "second_opinions": 0,
+ "not_rechecked": [],
  "setup": "full",
+ "damaged": [],
+ "queue": [],
+ "edit_refusals": 0,
+ "rejected": 0,
+ "last_rejection": "",
+ "version": 2,
  "step": 6,
  "errors_in_a_row": 0,
  "refused_in_a_row": 0,
@@ -358,69 +392,69 @@
   {
    "step": 1,
    "agent": "planner",
-   "reason": "There is no plan yet and nothing has been built or inspected, so the first step must be to turn the request into a complete plan before anything else can act.",
-   "instruction": "Write a full plan covering every element of the prompt: a 120 x 80 mm base plate, a round table 60 mm in diameter and 40 mm high (top plus legs or pedestal), a mug resting on the table top, and a cat sitting beside the table on the base. Give each entry a distinct name, the target dimensions, and the placement coordinates relative to the base so the mug sits on the table surface and the cat is clear of the table footprint; keep all sizes in mm consistent with the stated values.",
-   "result": "Planned objects: base, table, mug, cat. Layout is valid.",
-   "seconds": 6.12
+   "reason": "There is no plan yet, so a plan must be written before anything can be built.",
+   "instruction": "Plan the full request as discrete objects: a 120 x 80 mm rectangular base plate lying flat on z=0; a round table with a 60 mm diameter top standing 40 mm high on that base; a mug sitting on the tabletop (bottom resting on the table top surface, not floating or intersecting); and one cat sitting on the base next to the table, fully inside the base outline and touching the base. Give each entry a size, position, orientation and count.",
+   "result": "Planned objects: base, table, mug_1, cat. Layout is valid.",
+   "seconds": 8.44
   },
   {
    "step": 2,
-   "agent": "auditor",
-   "reason": "A fresh plan exists but nothing has been built yet, and the auditor has not checked it against the prompt. Auditing now is cheap and catches missing or mis-specified plan entries (table size, mug placement on the top, cat beside rather than on the table, base footprint) before I spend steps building geometry that would need to be rebuilt.",
-   "instruction": "Compare every requirement in the request with the four plan entries and flag anything absent, wrongly sized, or badly placed: base must be 120 x 80 mm and carry everything; table must be round, 60 mm across and 40 mm high, standing on the base; mug must sit on the tabletop (supported by the top surface, not floating or sunk); cat must be sitting on the base beside the table, touching the base, not overlapping the table and staying inside the base footprint. Report concrete defects as open problems naming the specific plan entries.",
-   "result": "Everything in the prompt is in the plan.",
-   "seconds": 4.43
+   "agent": "builder",
+   "reason": "Once the plan exists, all its objects are waiting to be turned into files.",
+   "instruction": "Build every planned object file; do not touch anything already built.",
+   "result": "Built base, table, mug_1, cat; 0 object(s) left untouched.",
+   "seconds": 0.34
   },
   {
    "step": 3,
-   "agent": "builder",
-   "reason": "The plan is complete and audited, no custom shapes need writing or repair, and all four objects (base, table, mug, cat) are still unbuilt; builder is free and is the only agent that can produce the files needed before any checking, vision review, or fixing.",
-   "instruction": "Build all four waiting objects: base (120 x 80 mm plate), table (round, 60 mm across, 40 mm high, top at 40 mm above the base), mug sitting on the table top, and cat sitting on the base beside the table without overlapping the table footprint. Respect the dimensions and placements given in the plan, use the plan's coordinates for contact/stacking, and leave objects not listed untouched.",
-   "result": "Built base, table, mug, cat; 0 object(s) left untouched.",
-   "seconds": 1.91
+   "agent": "checker",
+   "reason": "After building, the files must be measured in code and joined into scene.stl.",
+   "instruction": "Measure dimensions/placement of the built files and export scene.stl.",
+   "result": "23 of 23 checks passed.",
+   "seconds": 2.16
   },
   {
    "step": 4,
-   "agent": "checker",
-   "reason": "All four planned objects are built and nothing is waiting to be built, but no measurements or joined scene exist yet for this version of the files, so verification must come before any visual review or finish.",
-   "instruction": "Measure base, table, mug and cat with code and join them into scene.stl. Verify the base footprint is 120 x 80 mm, the table is 60 mm across and 40 mm high, the mug sits on the table top (no gap, no deep overlap), the cat is beside the table on the base, and every object is watertight/manifold and within the base bounds. Report per-object dimensions, bounding boxes, contact/interference checks and any failures.",
-   "result": "25 of 25 checks passed.",
-   "seconds": 3.43
+   "agent": "vision",
+   "reason": "A newly checked version must be visually inspected right after assembly.",
+   "instruction": "",
+   "result": "Looked at vision_1.png. Saw {'base': 1, 'table': 1, 'mug_1': 1, 'cat': 1}. No issues.",
+   "seconds": 7.42
   },
   {
    "step": 5,
-   "agent": "vision",
-   "reason": "Everything is built and all numeric checks pass, but no one has looked at the rendered images yet. Geometry measurements cannot confirm that the shapes read as a mug, a sitting cat, or that the mug actually rests on the tabletop, so visual inspection is the only remaining source of possible problems.",
-   "instruction": "Render and inspect all four objects plus the assembled scene. Verify: the mug looks like a recognisable mug (hollow body, handle) and sits on the table top rather than floating or sunk into it; the cat reads as a cat in a sitting pose (head, ears, body, legs, tail) and is placed beside the table on the base, not on or overlapping the table; the table is round with a flat top and stands on the base; the base is a flat rectangular plate with the other items fully inside its 120 x 80 mm footprint and nothing hanging off an edge. Report any object that looks wrong or misplaced as an open problem.",
-   "result": "Looked at vision_1.png. Saw {'base': 1, 'table': 1, 'mug': 1, 'cat': 1}. No issues.",
-   "seconds": 8.01
+   "agent": "auditor",
+   "reason": "The plan must be compared against the original prompt in parallel with vision.",
+   "instruction": "",
+   "result": "Everything in the prompt is in the plan.",
+   "seconds": 0.0
   },
   {
    "step": 6,
    "agent": "finish",
-   "reason": "All four planned objects are built, the checker reports 25/25 checks passing, the auditor found nothing missing versus the prompt, vision saw base/table/mug/cat with no issues, and there are no open problems or pending shapes - the run is complete.",
+   "reason": "All four objects are in the plan, builder has made every file with none waiting or damaged, checker reports 23/23 passing, vision saw exactly one base, table, mug and cat with no issues, and the auditor confirmed the prompt's contents (60 mm round table, 40 mm high, mug on it, cat beside it, 120 x 80 mm base) are all covered. No problem is open and nothing new was planned or repaired, so there is no further build/check/vision cycle required.",
    "instruction": "",
    "result": "The run is complete.",
-   "seconds": 1.33
+   "seconds": 2.54
   }
  ],
  "best": {
   "failed": 0,
   "issues": [],
-  "step": 3,
+  "step": 2,
   "plan": {
    "objects": [
     {
      "name": "base",
      "shape": "block",
      "args": {
-      "width": 120,
-      "depth": 80,
+      "width": 120.0,
+      "depth": 80.0,
       "height": 3
      },
      "size": [
-      120,
-      80,
+      120.0,
+      80.0,
       null
      ],
      "holes": null,
@@ -428,43 +462,68 @@
      "inside": false,
      "x": 0,
      "y": 0,
-     "turn": 0
+     "turn": 0,
+     "stated": {
+      "x": [
+       120.0,
+       "120 x 80 mm",
+       false
+      ],
+      "y": [
+       80.0,
+       "120 x 80 mm",
+       false
+      ]
+     }
     },
     {
      "name": "table",
      "shape": "round_table",
      "args": {
-      "diameter": 60,
-      "height": 40
+      "diameter": 60.0,
+      "height": 40.0
      },
      "size": [
-      null,
-      null,
-      40
+      60.0,
+      60.0,
+      40.0
      ],
      "holes": null,
      "rests_on": "base",
      "inside": false,
      "x": -25,
      "y": 0,
-     "turn": 0
+     "turn": 0,
+     "stated": {
+      "x": [
+       60.0,
+       "60 mm across",
+       true
+      ],
+      "y": [
+       60.0,
+       "60 mm across",
+       true
+      ],
+      "z": [
+       40.0,
+       "40 mm high",
+       true
+      ]
+     }
     },
     {
-     "name": "mug",
+     "name": "mug_1",
      "shape": "mug",
      "args": {
-      "diameter": 14,
-      "height": 18
+      "diameter": 10,
+      "height": 12
      },
-     "size": [
-      null,
-      null,
-      18
-     ],
+     "size": null,
      "holes": null,
      "rests_on": "table",
      "inside": false,
-     "x": -25,
+     "x": -18,
      "y": 0,
      "turn": 0
     },
@@ -474,24 +533,59 @@
      "args": {
       "width": 20,
       "depth": 22,
-      "height": 32
+      "height": 26
      },
-     "size": [
-      null,
-      null,
-      32
-     ],
+     "size": null,
      "holes": null,
      "rests_on": "base",
      "inside": false,
-     "x": 20,
-     "y": -5,
+     "x": 30,
+     "y": 5,
      "turn": 0
     }
    ],
    "notes": [
-    "The prompt gives no mug or cat size, so a 14 x 18 mm mug and a 20 x 22 x 32 mm cat were chosen.",
-    "The cat stands to the right of the table with about 5 mm clear space from its edge."
+    "The prompt gives no base height, so a 3 mm base was used, big enough for everything.",
+    "No mug or cat size was given, so a 12 mm tall mug and a 26 mm tall cat were chosen.",
+    "The mug stands on the table top towards the front-right of the centre; the cat sits beside the table with clear space between them."
+   ],
+   "numbers": [
+    {
+     "text": "60 mm across",
+     "belongs_to": "table",
+     "object": "table",
+     "sides": {
+      "x": 60.0,
+      "y": 60.0
+     },
+     "values": [
+      60.0
+     ]
+    },
+    {
+     "text": "40 mm high",
+     "belongs_to": "table",
+     "object": "table",
+     "sides": {
+      "z": 40.0
+     },
+     "values": [
+      40.0
+     ]
+    },
+    {
+     "text": "120 x 80 mm",
+     "belongs_to": "base",
+     "object": "base",
+     "sides": {
+      "x": 120.0,
+      "y": 80.0
+     },
+     "values": [
+      120.0,
+      80.0
+     ]
+    }
    ]
   },
   "results": [
@@ -517,8 +611,8 @@
     ],
     "limit": {
      "expected": [
-      120,
-      80,
+      120.0,
+      80.0,
       null
      ],
      "tolerance": "0.5 mm"
@@ -553,9 +647,9 @@
     ],
     "limit": {
      "expected": [
-      null,
-      null,
-      40
+      60.0,
+      60.0,
+      40.0
      ],
      "tolerance": "0.5 mm"
     }
@@ -576,43 +670,25 @@
    },
    {
     "check": "closed_mesh",
-    "target": "mug",
+    "target": "mug_1",
     "passed": true,
     "measured": {
      "watertight": true,
      "consistent": true,
-     "volume": 1311.392
+     "volume": 588.841
     },
     "limit": "watertight, consistent, volume > 0"
    },
    {
-    "check": "size",
-    "target": "mug",
-    "passed": true,
-    "measured": [
-     19.85,
-     14.0,
-     18.0
-    ],
-    "limit": {
-     "expected": [
-      null,
-      null,
-      18
-     ],
-     "tolerance": "0.5 mm"
-    }
-   },
-   {
     "check": "printable_wall",
-    "target": "mug",
+    "target": "mug_1",
     "passed": true,
     "measured": 1.597,
     "limit": 1.2
    },
    {
     "check": "contact",
-    "target": "mug on table",
+    "target": "mug_1 on table",
     "passed": true,
     "measured": 0.0,
     "limit": 0.1
@@ -624,27 +700,9 @@
     "measured": {
      "watertight": true,
      "consistent": true,
-     "volume": 3512.58
+     "volume": 2853.971
     },
     "limit": "watertight, consistent, volume > 0"
-   },
-   {
-    "check": "size",
-    "target": "cat",
-    "passed": true,
-    "measured": [
-     20.0,
-     22.0,
-     32.0
-    ],
-    "limit": {
-     "expected": [
-      null,
-      null,
-      32
-     ],
-     "tolerance": "5%"
-    }
    },
    {
     "check": "contact",
@@ -662,7 +720,7 @@
    },
    {
     "check": "overlap",
-    "target": "base / mug",
+    "target": "base / mug_1",
     "passed": true,
     "measured": 0.0,
     "limit": 0.3
@@ -676,7 +734,7 @@
    },
    {
     "check": "overlap",
-    "target": "table / mug",
+    "target": "table / mug_1",
     "passed": true,
     "measured": 0.1,
     "limit": 0.3
@@ -690,7 +748,7 @@
    },
    {
     "check": "overlap",
-    "target": "mug / cat",
+    "target": "mug_1 / cat",
     "passed": true,
     "measured": 0.0,
     "limit": 0.3
@@ -702,7 +760,7 @@
     "measured": {
      "watertight": true,
      "consistent": true,
-     "volume": 47682.268
+     "volume": 46308.42
     },
     "limit": "watertight, consistent, volume > 0"
    },
@@ -720,7 +778,7 @@
     "measured": [
      120.0,
      80.0,
-     60.8
+     54.8
     ],
     "limit": 200.0
    },

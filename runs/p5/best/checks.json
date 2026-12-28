@@ -6,27 +6,9 @@
     "measured": {
       "watertight": true,
       "consistent": true,
-      "volume": 13500.0
+      "volume": 17280.0
     },
     "limit": "watertight, consistent, volume > 0"
-  },
-  {
-    "check": "size",
-    "target": "base",
-    "passed": true,
-    "measured": [
-      90.0,
-      50.0,
-      3.0
-    ],
-    "limit": {
-      "expected": [
-        90,
-        50,
-        null
-      ],
-      "tolerance": "0.5 mm"
-    }
   },
   {
     "check": "printable_wall",
@@ -37,30 +19,12 @@
   },
   {
     "check": "closed_mesh",
-    "target": "rabbit",
-    "passed": true,
-    "measured": {
-      "watertight": true,
-      "consistent": true,
-      "volume": 2843.254
-    },
-    "limit": "watertight, consistent, volume > 0"
-  },
-  {
-    "check": "contact",
-    "target": "rabbit on base",
-    "passed": true,
-    "measured": 0.0,
-    "limit": 0.1
-  },
-  {
-    "check": "closed_mesh",
     "target": "log",
     "passed": true,
     "measured": {
       "watertight": true,
       "consistent": true,
-      "volume": 3683.89
+      "volume": 6252.014
     },
     "limit": "watertight, consistent, volume > 0"
   },
@@ -80,12 +44,30 @@
   },
   {
     "check": "closed_mesh",
+    "target": "rabbit",
+    "passed": true,
+    "measured": {
+      "watertight": true,
+      "consistent": true,
+      "volume": 3437.178
+    },
+    "limit": "watertight, consistent, volume > 0"
+  },
+  {
+    "check": "contact",
+    "target": "rabbit on base",
+    "passed": true,
+    "measured": 0.0,
+    "limit": 0.1
+  },
+  {
+    "check": "closed_mesh",
     "target": "mushroom_1",
     "passed": true,
     "measured": {
       "watertight": true,
       "consistent": true,
-      "volume": 209.778
+      "volume": 382.201
     },
     "limit": "watertight, consistent, volume > 0"
   },
@@ -103,7 +85,7 @@
     "measured": {
       "watertight": true,
       "consistent": true,
-      "volume": 120.605
+      "volume": 382.201
     },
     "limit": "watertight, consistent, volume > 0"
   },
@@ -121,7 +103,7 @@
     "measured": {
       "watertight": true,
       "consistent": true,
-      "volume": 331.624
+      "volume": 382.201
     },
     "limit": "watertight, consistent, volume > 0"
   },
@@ -134,14 +116,14 @@
   },
   {
     "check": "overlap",
-    "target": "base / rabbit",
+    "target": "base / log",
     "passed": true,
     "measured": 0.1,
     "limit": 0.3
   },
   {
     "check": "overlap",
-    "target": "base / log",
+    "target": "base / rabbit",
     "passed": true,
     "measured": 0.1,
     "limit": 0.3
@@ -169,28 +151,7 @@
   },
   {
     "check": "overlap",
-    "target": "rabbit / log",
-    "passed": true,
-    "measured": 0.0,
-    "limit": 0.3
-  },
-  {
-    "check": "overlap",
-    "target": "rabbit / mushroom_1",
-    "passed": true,
-    "measured": 0.0,
-    "limit": 0.3
-  },
-  {
-    "check": "overlap",
-    "target": "rabbit / mushroom_2",
-    "passed": true,
-    "measured": 0.0,
-    "limit": 0.3
-  },
-  {
-    "check": "overlap",
-    "target": "rabbit / mushroom_3",
+    "target": "log / rabbit",
     "passed": true,
     "measured": 0.0,
     "limit": 0.3
@@ -212,6 +173,27 @@
   {
     "check": "overlap",
     "target": "log / mushroom_3",
+    "passed": true,
+    "measured": 0.0,
+    "limit": 0.3
+  },
+  {
+    "check": "overlap",
+    "target": "rabbit / mushroom_1",
+    "passed": true,
+    "measured": 0.0,
+    "limit": 0.3
+  },
+  {
+    "check": "overlap",
+    "target": "rabbit / mushroom_2",
+    "passed": true,
+    "measured": 0.0,
+    "limit": 0.3
+  },
+  {
+    "check": "overlap",
+    "target": "rabbit / mushroom_3",
     "passed": true,
     "measured": 0.0,
     "limit": 0.3
@@ -244,7 +226,7 @@
     "measured": {
       "watertight": true,
       "consistent": true,
-      "volume": 20650.952
+      "volume": 28068.098
     },
     "limit": "watertight, consistent, volume > 0"
   },
@@ -260,8 +242,8 @@
     "target": "scene",
     "passed": true,
     "measured": [
-      90.0,
-      50.0,
+      96.0,
+      60.0,
       28.9
     ],
     "limit": 200.0

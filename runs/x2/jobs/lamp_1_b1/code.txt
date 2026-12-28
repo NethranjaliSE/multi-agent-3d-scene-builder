@@ -1,0 +1,12 @@
+# lamp_1: small table lamp - flat round foot, thin pole, tapered conical shade
+foot = lathe([[0, 0], [7, 0], [7, 2], [5.5, 3], [0, 3]])
+collar = move(cylinder(8, 4), 0, 0, 2)
+pole = move(cylinder(3.4, 11), 0, 0, 4)
+shade = move(cylinder(14, 9, top=6), 0, 0, 13)
+rim = move(torus(11.5, 2.5), 0, 0, 13.5)
+knob = move(cylinder(4.5, 4), 0, 0, 20)
+
+body = foot + collar + pole
+lamp = body + shade
+lamp = lamp + rim
+result = lamp + knob

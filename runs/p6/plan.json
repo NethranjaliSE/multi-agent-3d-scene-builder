@@ -4,11 +4,15 @@
       "name": "gatehouse",
       "shape": "gatehouse",
       "args": {
-        "width": 80,
-        "depth": 30,
-        "height": 45
+        "width": 90,
+        "depth": 32,
+        "height": 60
       },
-      "size": null,
+      "size": [
+        90,
+        32,
+        null
+      ],
       "holes": 1,
       "rests_on": null,
       "inside": false,
@@ -18,7 +22,10 @@
     }
   ],
   "notes": [
-    "The prompt gives no sizes, so a 80 x 30 x 45 mm gatehouse was chosen; the width is more than 2.6 times the depth as required.",
-    "The see-through arch counts as 1 hole; towers, wall and battlements are all part of the gatehouse."
-  ]
+    "The prompt gives no sizes, so 90 wide x 32 deep x 60 tall was chosen; the width is well over 2.6 times the depth as required.",
+    "The gatehouse comes complete with its two round towers, the arch through the wall and battlements on wall and towers, so none were added separately.",
+    "The arch is counted as one through-hole, closed at the bottom by the built-in thin doorstep.",
+    "One object only, so no base was added and it stands directly on the ground."
+  ],
+  "numbers": []
 }

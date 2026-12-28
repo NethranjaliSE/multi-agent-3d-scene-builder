@@ -2,34 +2,33 @@
 
 Four prompts that need shapes written by a model, 3 runs each per setup. 36 of 36 runs done. Written by `compare.py`; every run is in `comparison_hard.csv`.
 
-| Setup | runs | all checks and facts right | checks passed | prompt facts met | revision rounds | cost per run | tokens per run | time per run (median) | blind score (1 to 5) |
-|---|---|---|---|---|---|---|---|---|---|
-| Full system | 12 | 12 of 12 | 100.0% | 100.0% | 0.08 | $0.0071 | 33,833 | 81 s | 4.50 |
-| Full system, vision off | 12 | 12 of 12 | 100.0% | 100.0% | 0.08 | $0.0081 | 36,427 | 99 s | 3.92 |
-| One model, no supervisor | 12 | 12 of 12 | 100.0% | 100.0% | 0.08 | $0.0055 | 66,235 | 64 s | 4.83 |
+| Setup | runs | all checks and facts right | checks passed | prompt facts met | revision rounds | cost per run | tokens per run | time per run (median) |
+|---|---|---|---|---|---|---|---|---|
+| Full system | 12 | 11 of 12 | 100.0% | 95.8% | 0.50 | $0.0124 | 52,484 | 98 s |
+| Full system, vision off | 12 | 12 of 12 | 100.0% | 100.0% | 0.17 | $0.0092 | 44,148 | 92 s |
+| One model, no supervisor | 12 | 12 of 12 | 100.0% | 100.0% | 0.08 | $0.0037 | 62,057 | 74 s |
 
 ## By prompt
 
-| Setup and prompt | runs | all checks and facts right | checks passed | prompt facts met | revision rounds | cost per run | tokens per run | time per run (median) | blind score (1 to 5) |
-|---|---|---|---|---|---|---|---|---|---|
-| h1, Full system | 3 | 3 of 3 | 100.0% | 100.0% | 0.00 | $0.0077 | 31,273 | 73 s | 4.67 |
-| h1, Full system, vision off | 3 | 3 of 3 | 100.0% | 100.0% | 0.00 | $0.0078 | 32,517 | 92 s | 3.33 |
-| h1, One model, no supervisor | 3 | 3 of 3 | 100.0% | 100.0% | 0.00 | $0.0055 | 64,341 | 134 s | 4.67 |
-| h2, Full system | 3 | 3 of 3 | 100.0% | 100.0% | 0.00 | $0.0113 | 57,543 | 167 s | 4.67 |
-| h2, Full system, vision off | 3 | 3 of 3 | 100.0% | 100.0% | 0.33 | $0.0176 | 74,458 | 285 s | 4.33 |
-| h2, One model, no supervisor | 3 | 3 of 3 | 100.0% | 100.0% | 0.00 | $0.0099 | 82,671 | 76 s | 4.67 |
-| h3, Full system | 3 | 3 of 3 | 100.0% | 100.0% | 0.33 | $0.0056 | 27,053 | 87 s | 5.00 |
-| h3, Full system, vision off | 3 | 3 of 3 | 100.0% | 100.0% | 0.00 | $0.0042 | 23,495 | 46 s | 4.33 |
-| h3, One model, no supervisor | 3 | 3 of 3 | 100.0% | 100.0% | 0.00 | $0.0048 | 62,193 | 50 s | 5.00 |
-| h4, Full system | 3 | 3 of 3 | 100.0% | 100.0% | 0.00 | $0.0039 | 19,461 | 40 s | 3.67 |
-| h4, Full system, vision off | 3 | 3 of 3 | 100.0% | 100.0% | 0.00 | $0.0028 | 15,239 | 36 s | 3.67 |
-| h4, One model, no supervisor | 3 | 3 of 3 | 100.0% | 100.0% | 0.33 | $0.0018 | 55,735 | 32 s | 5.00 |
+| Setup and prompt | runs | all checks and facts right | checks passed | prompt facts met | revision rounds | cost per run | tokens per run | time per run (median) |
+|---|---|---|---|---|---|---|---|---|
+| h1, Full system | 3 | 3 of 3 | 100.0% | 100.0% | 0.00 | $0.0112 | 45,201 | 124 s |
+| h1, Full system, vision off | 3 | 3 of 3 | 100.0% | 100.0% | 0.00 | $0.0061 | 27,737 | 130 s |
+| h1, One model, no supervisor | 3 | 3 of 3 | 100.0% | 100.0% | 0.33 | $0.0043 | 76,775 | 102 s |
+| h2, Full system | 3 | 2 of 3 | 100.0% | 83.3% | 2.00 | $0.0271 | 109,193 | 353 s |
+| h2, Full system, vision off | 3 | 3 of 3 | 100.0% | 100.0% | 0.67 | $0.0236 | 114,349 | 153 s |
+| h2, One model, no supervisor | 3 | 3 of 3 | 100.0% | 100.0% | 0.00 | $0.0064 | 93,491 | 187 s |
+| h3, Full system | 3 | 3 of 3 | 100.0% | 100.0% | 0.00 | $0.0061 | 30,849 | 76 s |
+| h3, Full system, vision off | 3 | 3 of 3 | 100.0% | 100.0% | 0.00 | $0.0050 | 23,998 | 92 s |
+| h3, One model, no supervisor | 3 | 3 of 3 | 100.0% | 100.0% | 0.00 | $0.0020 | 47,973 | 57 s |
+| h4, Full system | 3 | 3 of 3 | 100.0% | 100.0% | 0.00 | $0.0051 | 24,694 | 61 s |
+| h4, Full system, vision off | 3 | 3 of 3 | 100.0% | 100.0% | 0.00 | $0.0019 | 10,507 | 38 s |
+| h4, One model, no supervisor | 3 | 3 of 3 | 100.0% | 100.0% | 0.00 | $0.0022 | 29,989 | 31 s |
 
 - **Checks passed**: the share of geometry checks passed by the delivered scene.
 - **Prompt facts met**: things and sizes stated in the prompt that code finds in the scene. It stops a scene that leaves something out from scoring full marks.
 - **Revision rounds**: how often the scene was changed and measured again after the first check.
 - **Time**: excludes failed API calls and the waiting after them, so a bad connection does not count.
-- **Blind score**: given by a person from pictures that did not say which setup made them.
 
 Prompts:
 

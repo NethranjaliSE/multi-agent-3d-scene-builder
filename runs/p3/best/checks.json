@@ -21,11 +21,28 @@
     ],
     "limit": {
       "expected": [
-        30,
-        null,
+        30.0,
+        80.0,
         null
       ],
       "tolerance": "0.5 mm"
+    }
+  },
+  {
+    "check": "steps",
+    "target": "staircase",
+    "passed": true,
+    "measured": {
+      "count": 10,
+      "rise": 5.0,
+      "run": 8.0,
+      "width": 30.0
+    },
+    "limit": {
+      "width": 30.0,
+      "count": 10,
+      "rise": 5.0,
+      "run": 8.0
     }
   },
   {

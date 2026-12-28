@@ -2,21 +2,49 @@
   "prompt": "A 50 mm solid ball fully enclosed in a closed box 40 mm wide",
   "status": "finished",
   "stop_reason": null,
-  "checks_passed": 12,
-  "checks_total": 12,
+  "checks_passed": 13,
+  "checks_total": 13,
   "still_failing": [],
   "open_issues": [],
+  "repaired_but_not_seen_again": [],
   "changes_and_notes": [
-    "Only the box width was given, so its depth and height were also set to 40 mm.",
-    "The ball sits inside the sealed box, which stands on the ground with nothing under it.",
+    "Only a box width was given, so all box sides are 40 mm.",
+    "No base is needed: a single closed box with the ball inside stands alone.",
     "CONTRADICTION: 'ball' measures [50.0, 50.0, 50.0] mm but must fit inside 'box', which has only [36.8, 36.8, 36.8] mm of space. 'ball' was reduced to [36.0, 36.0, 36.0] mm. It also touches the floor of 'box', because the scene must be one piece."
   ],
+  "numbers_in_the_prompt": [
+    {
+      "prompt_says": "50 mm",
+      "object": "ball",
+      "check": "size",
+      "measured_by_code": "yes",
+      "measured": [
+        36.0,
+        36.0,
+        36.0
+      ],
+      "as_in_the_prompt": false
+    },
+    {
+      "prompt_says": "40 mm wide",
+      "object": "box",
+      "check": "size",
+      "measured_by_code": "yes",
+      "measured": [
+        40.0,
+        40.0,
+        40.0
+      ],
+      "as_in_the_prompt": true
+    }
+  ],
+  "version": 2,
   "setup": "full",
-  "seconds": 30.6,
-  "seconds_lost_to_api_errors": 0,
+  "seconds": 14.9,
+  "seconds_lost_to_api_errors": 0.0,
   "fault_injected": null,
   "steps": 6,
   "revision_rounds": 0,
-  "tokens": 9075,
-  "cost": 0.001878
+  "tokens": 6439,
+  "cost": 0.000806
 }

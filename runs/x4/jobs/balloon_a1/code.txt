@@ -1,0 +1,50 @@
+# Hot-air balloon envelope (onion-shaped, slightly flattened front-to-back)
+envelope_points = [
+    [0, 0], [10, 5], [14, 15], [15, 30], [13, 45], [10, 55], [7, 60], [0, 62]
+]
+envelope = lathe(envelope_points)
+
+# Flatten slightly front-to-back
+envelope = stretch(envelope, 1, 0.85, 1)
+
+# Burner cone under the envelope
+burner = move(cylinder(8, 10, top=2), 0, 0, -5)
+
+# Basket (woven look with intersecting boxes)
+basket_width = 8
+basket_height = 6
+basket_base = box(basket_width, basket_width, 2)
+basket_walls = []
+for i in range(4):
+    w = box(1.5, basket_width, basket_height)
+    w = turn(w, 0, 0, 90 * i)
+    basket_walls.append(w)
+basket_structure = union([basket_base] + basket_walls)
+
+# Position basket below envelope
+basket = move(basket_structure, 0, 0, -15)
+
+# Cords from basket to envelope
+cord_positions = []
+for angle in [0, 90, 180, 270]:
+    x = cos(angle) * basket_width / 2
+    y = sin(angle) * basket_width / 2
+    p1 = [x, y, -15 + basket_height / 2]
+    p2 = [x * 1.5, y * 1.5, 0]
+    cord = limb([p1, p2], 1.5)
+    cord_positions.append(cord)
+cords = union(cord_positions)
+
+# Tethers from basket down (to attach to roof)
+tether_points = []
+for dx in [-3, 0, 3]:
+    tether = limb([[dx, 0, -15], [dx, 0, -35]], 1)
+    tether_points.append(tether)
+tethers = union(tether_points)
+
+# Combine all balloon parts
+balloon_assembly = envelope + burner + basket + cords + tethers
+
+# Add flat base so it sits properly when printed
+base_plate = move(box(34, 26, 2), 0, 0, -35)
+result = balloon_assembly + base_plate

@@ -10,14 +10,14 @@
     "shape": "staircase",
     "args": {
      "steps": 10,
-     "width": 30,
-     "rise": 5,
-     "run": 8,
+     "width": 30.0,
+     "rise": 5.0,
+     "run": 8.0,
      "handrail": "left"
     },
     "size": [
-     30,
-     null,
+     30.0,
+     80.0,
      null
     ],
     "holes": null,
@@ -25,17 +25,58 @@
     "inside": false,
     "x": 0,
     "y": 0,
-    "turn": 0
+    "turn": 0,
+    "steps": {
+     "width": 30.0,
+     "count": 10,
+     "rise": 5.0,
+     "run": 8.0
+    }
    }
   ],
   "notes": [
-   "Single object, so no base is needed.",
-   "The steps climb away from the viewer (+y) and the left handrail is part of the staircase.",
-   "No total height was given, so the model works it out; the handrail adds height above the ten steps."
+   "Single object, so it stands directly on the ground with rests_on null and no base was added.",
+   "The staircase climbs away from the viewer (+y): 10 steps of 8 mm run give 80 mm depth, and the left-hand handrail raises the total height above the 50 mm of steps.",
+   "Rail thickness and rail height use the defaults (2.5 mm and 18 mm), thin enough to print."
+  ],
+  "numbers": [
+   {
+    "text": "30 mm wide",
+    "belongs_to": "step",
+    "object": "staircase",
+    "sides": {
+     "steps": 30.0
+    },
+    "values": [
+     30.0
+    ]
+   },
+   {
+    "text": "5 mm high",
+    "belongs_to": "step",
+    "object": "staircase",
+    "sides": {
+     "steps": 5.0
+    },
+    "values": [
+     5.0
+    ]
+   },
+   {
+    "text": "8 mm deep",
+    "belongs_to": "step",
+    "object": "staircase",
+    "sides": {
+     "steps": 8.0
+    },
+    "values": [
+     8.0
+    ]
+   }
   ]
  },
  "built": {
-  "staircase": "43b35a04cfda5d60a01364b474016f8cbbac32f9"
+  "staircase": "39c1ef1a7e16091a55d5a017be935fc0e741fc54"
  },
  "results": [
   {
@@ -60,11 +101,28 @@
    ],
    "limit": {
     "expected": [
-     30,
-     null,
+     30.0,
+     80.0,
      null
     ],
     "tolerance": "0.5 mm"
+   }
+  },
+  {
+   "check": "steps",
+   "target": "staircase",
+   "passed": true,
+   "measured": {
+    "count": 10,
+    "rise": 5.0,
+    "run": 8.0,
+    "width": 30.0
+   },
+   "limit": {
+    "width": 30.0,
+    "count": 10,
+    "rise": 5.0,
+    "run": 8.0
    }
   },
   {
@@ -127,7 +185,17 @@
  "weak": {},
  "retries": {},
  "checks_run": 1,
+ "edit": null,
+ "original": null,
+ "second_opinions": 0,
+ "not_rechecked": [],
  "setup": "full",
+ "damaged": [],
+ "queue": [],
+ "edit_refusals": 0,
+ "rejected": 0,
+ "last_rejection": "",
+ "version": 2,
  "step": 6,
  "errors_in_a_row": 0,
  "refused_in_a_row": 0,
@@ -136,50 +204,50 @@
   {
    "step": 1,
    "agent": "planner",
-   "reason": "There is no plan yet and nothing has been done; a complete plan must exist before anything can be modelled or built.",
-   "instruction": "Write a plan for a straight staircase of ten steps, each 30 mm wide (across), 5 mm high (rise) and 8 mm deep (tread run), with steps stacked so total height is 50 mm and total run 80 mm, plus a handrail on the left side. Give each distinct custom object its own entry with concrete dimensions and position (steps as one entry per distinct step or a parameterized set, handrail as a separate entry), keep entries minimal and unambiguous, and note the left-hand side orientation so the checker and auditor can verify the handrail placement later.",
+   "reason": "There is no plan yet, so the whole job cannot start; planner is the only available agent now.",
+   "instruction": "Write a complete plan for a straight flight: exactly ten identical steps, each 30 mm wide, 8 mm deep (tread), 5 mm high (rise), placed back-to-back and rising consecutively (step n at x-offset 0, y-offset n*8 mm, top at n*5 mm) so the flight runs straight ahead, plus one handrail on the left side (negative-X / left edge of the flight) running along the incline above the steps.",
    "result": "Planned objects: staircase. Layout is valid.",
-   "seconds": 3.37
+   "seconds": 11.98
   },
   {
    "step": 2,
    "agent": "builder",
-   "reason": "A plan exists, there are no custom shapes to write or repair, and 'stitchcase' ... correction: 'staircase' is the only object waiting to be built, and the builder is free. Building now unblocks checking, vision and audit later.",
-   "instruction": "Build the 'staircase' object exactly as specified in the plan: ten steps, each 30 mm wide (side to side, straight run), 5 mm high (rise) and 8 mm deep (tread), forming one straight flight, with the handrail attached on the left side when looking up the stairs. Keep it a single solid, watertight body with the steps joined to the risers/back and the handrail posts merged into the treads so nothing is left floating.",
+   "reason": "As soon as the plan exists its entries are waiting, and builder turns those entries into object files while leaving anything already good untouched; it is free.",
+   "instruction": "Create files for every plan entry: the ten step blocks and the left handrail; do not rebuild anything that is already sound.",
    "result": "Built staircase; 0 object(s) left untouched.",
-   "seconds": 2.99
+   "seconds": 0.07
   },
   {
    "step": 3,
    "agent": "checker",
-   "reason": "The staircase was just built and no measurement has ever been run on these files, so geometry must be verified and joined into scene.stl before any plan audit or visual review can be meaningful.",
-   "instruction": "Measure the built staircase and join it into scene.stl. Verify: exactly 10 steps in a single straight run, each riser 5 mm high and tread 8 mm deep (total rise 50 mm, total run 80 mm), constant width 30 mm along the full run, correct overall bounding box, watertight/manifold solid with no gaps or zero-thickness walls. Report actual dimensions versus target, note whether any separate handrail body exists in the file set, and flag anything off-tolerance.",
-   "result": "8 of 8 checks passed.",
-   "seconds": 2.86
+   "reason": "Files must be measured and joined into scene.stl before anyone can look at or audit the result; checker is free.",
+   "instruction": "Verify each step measures 30 mm wide, 5 mm high, 8 mm deep, that there are exactly ten steps stacked in one straight ascending line, and that a handrail file exists on the left; then join everything into scene.stl and report any size/count/placement problem.",
+   "result": "9 of 9 checks passed.",
+   "seconds": 1.27
   },
   {
    "step": 4,
-   "agent": "auditor",
-   "reason": "Everything is built and geometrically clean, but nothing has verified coverage yet: the prompt asks for two distinct features (a 10-step straight flight and a left-side handrail) while the planner only listed one object named 'staircase'. Auditing plan-vs-prompt is the cheapest way to expose the likely missing handrail before spending steps elsewhere.",
-   "instruction": "Check every clause of the request against the plan entries: straight arrangement, exactly ten steps, each 30 mm wide x 5 mm high x 8 mm deep, and a handrail located on the LEFT side of the ascending run. Report explicitly whether a handrail exists as its own planned object and whether it runs continuously along the slope at a plausible height above the treads, plus any extra or unrequested items. Output concrete missing-item findings only, do not edit the plan.",
-   "result": "Everything in the prompt is in the plan.",
-   "seconds": 3.76
+   "agent": "vision",
+   "reason": "Once a new scene.stl exists it must be visually inspected; rendered pictures catch orientation and left/right errors that numbers alone miss.",
+   "instruction": "Render the assembled staircase and confirm it reads as a straight flight of ten even steps climbing upward with a continuous handrail clearly on the left-hand side; flag missing steps, wrong direction, mirrored handrail side, gaps or overlaps.",
+   "result": "Looked at vision_1.png. Saw {'step': 10, 'handrail': 1}. No issues.",
+   "seconds": 5.8
   },
   {
    "step": 5,
-   "agent": "vision",
-   "reason": "Everything is built and all geometry checks pass, but no visual review has been done for this version, and the request has an asymmetric feature (handrail on the left) that only a rendered look can confirm.",
-   "instruction": "Render the staircase from several angles (front elevation, side view looking at the left, and an isometric). Verify: exactly ten steps in a straight run, each step rising 5 mm with 8 mm tread depth and 30 mm width; steps are actually stacked/fused with no gaps or floating parts; and there is a handrail present on the LEFT side only (not right, not both), tall enough to be grasped, following the slope of the stairs, connected to the structure rather than floating, and not so close to the treads that it overlaps them. Report any missing, misplaced, or non-manifold-looking parts.",
-   "result": "Looked at vision_1.png. Saw {'step': 10, 'handrail': 1}. No issues.",
-   "seconds": 5.74
+   "agent": "auditor",
+   "reason": "The new version must be compared against the original prompt at the same time vision inspects it, so coverage of every requested item is verified together with appearance.",
+   "instruction": "Check the plan and built scene against the request: ten steps, 30 mm wide, 5 mm high, 8 mm deep each, arranged in a straight staircase, handrail present on the left; list anything absent or deviating.",
+   "result": "Everything in the prompt is in the plan.",
+   "seconds": 0.0
   },
   {
    "step": 6,
    "agent": "finish",
-   "reason": "The single planned object is built, all 8 checks passed, the auditor found nothing missing in the plan, and vision saw all 10 steps plus the handrail with no defects; there are no open problems left to route to any other agent.",
+   "reason": "The staircase is built, all 9 checks passed, vision saw 10 steps and 1 handrail with no issues, the auditor confirmed the plan matches the prompt, and no problems are open \u2014 the run is complete.",
    "instruction": "",
    "result": "The run is complete.",
-   "seconds": 0.92
+   "seconds": 2.41
   }
  ],
  "best": {
@@ -193,14 +261,14 @@
      "shape": "staircase",
      "args": {
       "steps": 10,
-      "width": 30,
-      "rise": 5,
-      "run": 8,
+      "width": 30.0,
+      "rise": 5.0,
+      "run": 8.0,
       "handrail": "left"
      },
      "size": [
-      30,
-      null,
+      30.0,
+      80.0,
       null
      ],
      "holes": null,
@@ -208,13 +276,54 @@
      "inside": false,
      "x": 0,
      "y": 0,
-     "turn": 0
+     "turn": 0,
+     "steps": {
+      "width": 30.0,
+      "count": 10,
+      "rise": 5.0,
+      "run": 8.0
+     }
     }
    ],
    "notes": [
-    "Single object, so no base is needed.",
-    "The steps climb away from the viewer (+y) and the left handrail is part of the staircase.",
-    "No total height was given, so the model works it out; the handrail adds height above the ten steps."
+    "Single object, so it stands directly on the ground with rests_on null and no base was added.",
+    "The staircase climbs away from the viewer (+y): 10 steps of 8 mm run give 80 mm depth, and the left-hand handrail raises the total height above the 50 mm of steps.",
+    "Rail thickness and rail height use the defaults (2.5 mm and 18 mm), thin enough to print."
+   ],
+   "numbers": [
+    {
+     "text": "30 mm wide",
+     "belongs_to": "step",
+     "object": "staircase",
+     "sides": {
+      "steps": 30.0
+     },
+     "values": [
+      30.0
+     ]
+    },
+    {
+     "text": "5 mm high",
+     "belongs_to": "step",
+     "object": "staircase",
+     "sides": {
+      "steps": 5.0
+     },
+     "values": [
+      5.0
+     ]
+    },
+    {
+     "text": "8 mm deep",
+     "belongs_to": "step",
+     "object": "staircase",
+     "sides": {
+      "steps": 8.0
+     },
+     "values": [
+      8.0
+     ]
+    }
    ]
   },
   "results": [
@@ -240,11 +349,28 @@
     ],
     "limit": {
      "expected": [
-      30,
-      null,
+      30.0,
+      80.0,
       null
      ],
      "tolerance": "0.5 mm"
+    }
+   },
+   {
+    "check": "steps",
+    "target": "staircase",
+    "passed": true,
+    "measured": {
+     "count": 10,
+     "rise": 5.0,
+     "run": 8.0,
+     "width": 30.0
+    },
+    "limit": {
+     "width": 30.0,
+     "count": 10,
+     "rise": 5.0,
+     "run": 8.0
     }
    },
    {

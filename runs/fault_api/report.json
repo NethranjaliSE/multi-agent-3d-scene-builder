@@ -2,20 +2,56 @@
   "prompt": "A 20 mm cube with a 10 mm round hole through it from top to bottom, on a 40 x 40 mm base",
   "status": "finished",
   "stop_reason": null,
-  "checks_passed": 14,
-  "checks_total": 14,
+  "checks_passed": 15,
+  "checks_total": 15,
   "still_failing": [],
   "open_issues": [],
+  "repaired_but_not_seen_again": [],
   "changes_and_notes": [
-    "The 20 mm cube is 20 mm on every side, with a 10 mm hole drilled through it from top to bottom.",
-    "The cube is centred on the 40 x 40 mm base, leaving 10 mm of base around it."
+    "The base is 3 mm high, a thickness chosen for the prompt.",
+    "The 20 mm cube stands centred on the 40 x 40 mm base, with the 10 mm hole drilled right through it from top to bottom."
   ],
+  "numbers_in_the_prompt": [
+    {
+      "prompt_says": "20 mm",
+      "object": "cube",
+      "check": "size",
+      "measured_by_code": "yes",
+      "measured": [
+        20.0,
+        20.0,
+        20.0
+      ],
+      "as_in_the_prompt": true
+    },
+    {
+      "prompt_says": "10 mm",
+      "object": "cube",
+      "check": "through_hole_size",
+      "measured_by_code": "yes",
+      "measured": 10.0,
+      "as_in_the_prompt": true
+    },
+    {
+      "prompt_says": "40 x 40 mm",
+      "object": "base",
+      "check": "size",
+      "measured_by_code": "yes",
+      "measured": [
+        40.0,
+        40.0,
+        3.0
+      ],
+      "as_in_the_prompt": true
+    }
+  ],
+  "version": 2,
   "setup": "full",
-  "seconds": 27.3,
-  "seconds_lost_to_api_errors": 6,
+  "seconds": 24.0,
+  "seconds_lost_to_api_errors": 6.0,
   "fault_injected": "api",
   "steps": 6,
   "revision_rounds": 0,
-  "tokens": 8533,
-  "cost": 0.001218
+  "tokens": 6522,
+  "cost": 0.001125
 }

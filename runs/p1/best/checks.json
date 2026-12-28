@@ -21,8 +21,8 @@
     ],
     "limit": {
       "expected": [
-        40,
-        40,
+        40.0,
+        40.0,
         null
       ],
       "tolerance": "0.5 mm"
@@ -57,9 +57,9 @@
     ],
     "limit": {
       "expected": [
-        20,
-        20,
-        20
+        20.0,
+        20.0,
+        20.0
       ],
       "tolerance": "0.5 mm"
     }
@@ -70,6 +70,16 @@
     "passed": true,
     "measured": 1,
     "limit": 1
+  },
+  {
+    "check": "through_hole_size",
+    "target": "cube",
+    "passed": true,
+    "measured": 10.0,
+    "limit": {
+      "expected": 10.0,
+      "tolerance": "0.5 mm"
+    }
   },
   {
     "check": "printable_wall",

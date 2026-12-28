@@ -21,8 +21,8 @@
     ],
     "limit": {
       "expected": [
-        150,
-        120,
+        150.0,
+        120.0,
         null
       ],
       "tolerance": "0.5 mm"
@@ -37,39 +37,32 @@
   },
   {
     "check": "closed_mesh",
-    "target": "sofa",
-    "passed": true,
-    "measured": {
-      "watertight": true,
-      "consistent": true,
-      "volume": 30290.4
-    },
-    "limit": "watertight, consistent, volume > 0"
-  },
-  {
-    "check": "printable_wall",
-    "target": "sofa",
-    "passed": true,
-    "measured": 7.0,
-    "limit": 1.2
-  },
-  {
-    "check": "contact",
-    "target": "sofa on base",
-    "passed": true,
-    "measured": 0.0,
-    "limit": 0.1
-  },
-  {
-    "check": "closed_mesh",
     "target": "bookshelf",
     "passed": true,
     "measured": {
       "watertight": true,
       "consistent": true,
-      "volume": 10300.321
+      "volume": 13788.721
     },
     "limit": "watertight, consistent, volume > 0"
+  },
+  {
+    "check": "size",
+    "target": "bookshelf",
+    "passed": true,
+    "measured": [
+      60.0,
+      14.0,
+      50.0
+    ],
+    "limit": {
+      "expected": [
+        60,
+        14,
+        50
+      ],
+      "tolerance": "0.5 mm"
+    }
   },
   {
     "check": "printable_wall",
@@ -87,14 +80,75 @@
   },
   {
     "check": "closed_mesh",
+    "target": "sofa",
+    "passed": true,
+    "measured": {
+      "watertight": true,
+      "consistent": true,
+      "volume": 31107.648
+    },
+    "limit": "watertight, consistent, volume > 0"
+  },
+  {
+    "check": "size",
+    "target": "sofa",
+    "passed": true,
+    "measured": [
+      70.0,
+      30.0,
+      22.0
+    ],
+    "limit": {
+      "expected": [
+        70,
+        30,
+        22
+      ],
+      "tolerance": "0.5 mm"
+    }
+  },
+  {
+    "check": "printable_wall",
+    "target": "sofa",
+    "passed": true,
+    "measured": 7.7,
+    "limit": 1.2
+  },
+  {
+    "check": "contact",
+    "target": "sofa on base",
+    "passed": true,
+    "measured": 0.0,
+    "limit": 0.1
+  },
+  {
+    "check": "closed_mesh",
     "target": "coffee_table",
     "passed": true,
     "measured": {
       "watertight": true,
       "consistent": true,
-      "volume": 2532.0
+      "volume": 2352.0
     },
     "limit": "watertight, consistent, volume > 0"
+  },
+  {
+    "check": "size",
+    "target": "coffee_table",
+    "passed": true,
+    "measured": [
+      35.0,
+      20.0,
+      10.0
+    ],
+    "limit": {
+      "expected": [
+        35,
+        20,
+        10
+      ],
+      "tolerance": "0.5 mm"
+    }
   },
   {
     "check": "printable_wall",
@@ -117,9 +171,27 @@
     "measured": {
       "watertight": true,
       "consistent": true,
-      "volume": 2181.948
+      "volume": 1191.022
     },
     "limit": "watertight, consistent, volume > 0"
+  },
+  {
+    "check": "size",
+    "target": "floor_lamp",
+    "passed": true,
+    "measured": [
+      12.0,
+      12.0,
+      40.0
+    ],
+    "limit": {
+      "expected": [
+        12,
+        12,
+        40
+      ],
+      "tolerance": "0.5 mm"
+    }
   },
   {
     "check": "printable_wall",
@@ -137,14 +209,14 @@
   },
   {
     "check": "overlap",
-    "target": "base / sofa",
+    "target": "base / bookshelf",
     "passed": true,
     "measured": 0.1,
     "limit": 0.3
   },
   {
     "check": "overlap",
-    "target": "base / bookshelf",
+    "target": "base / sofa",
     "passed": true,
     "measured": 0.1,
     "limit": 0.3
@@ -165,21 +237,7 @@
   },
   {
     "check": "overlap",
-    "target": "sofa / bookshelf",
-    "passed": true,
-    "measured": 0.0,
-    "limit": 0.3
-  },
-  {
-    "check": "overlap",
-    "target": "sofa / coffee_table",
-    "passed": true,
-    "measured": 0.0,
-    "limit": 0.3
-  },
-  {
-    "check": "overlap",
-    "target": "sofa / floor_lamp",
+    "target": "bookshelf / sofa",
     "passed": true,
     "measured": 0.0,
     "limit": 0.3
@@ -200,6 +258,20 @@
   },
   {
     "check": "overlap",
+    "target": "sofa / coffee_table",
+    "passed": true,
+    "measured": 0.0,
+    "limit": 0.3
+  },
+  {
+    "check": "overlap",
+    "target": "sofa / floor_lamp",
+    "passed": true,
+    "measured": 0.0,
+    "limit": 0.3
+  },
+  {
+    "check": "overlap",
     "target": "coffee_table / floor_lamp",
     "passed": true,
     "measured": 0.0,
@@ -212,7 +284,7 @@
     "measured": {
       "watertight": true,
       "consistent": true,
-      "volume": 99078.238
+      "volume": 102134.574
     },
     "limit": "watertight, consistent, volume > 0"
   },

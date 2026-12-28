@@ -4,22 +4,29 @@
       "name": "box",
       "shape": "closed_box",
       "args": {
-        "width": 40,
+        "width": 40.0,
         "depth": 40,
         "height": 40,
         "wall": 1.6
       },
       "size": [
+        40.0,
         40,
-        null,
-        null
+        40
       ],
       "holes": null,
       "rests_on": null,
       "inside": false,
       "x": 0,
       "y": 0,
-      "turn": 0
+      "turn": 0,
+      "stated": {
+        "x": [
+          40.0,
+          "40 mm wide",
+          true
+        ]
+      }
     },
     {
       "name": "ball",
@@ -27,18 +34,65 @@
       "args": {
         "diameter": 36.0
       },
-      "size": null,
+      "size": [
+        36.0,
+        36.0,
+        36.0
+      ],
       "holes": null,
       "rests_on": "box",
       "inside": true,
       "x": 0,
       "y": 0,
-      "turn": 0
+      "turn": 0,
+      "stated": {
+        "x": [
+          50.0,
+          "50 mm",
+          false
+        ],
+        "y": [
+          50.0,
+          "50 mm",
+          false
+        ],
+        "z": [
+          50.0,
+          "50 mm",
+          false
+        ]
+      }
     }
   ],
   "notes": [
-    "Only the box width was given, so its depth and height were also set to 40 mm.",
-    "The ball sits inside the sealed box, which stands on the ground with nothing under it.",
+    "Only a box width was given, so all box sides are 40 mm.",
+    "No base is needed: a single closed box with the ball inside stands alone.",
     "CONTRADICTION: 'ball' measures [50.0, 50.0, 50.0] mm but must fit inside 'box', which has only [36.8, 36.8, 36.8] mm of space. 'ball' was reduced to [36.0, 36.0, 36.0] mm. It also touches the floor of 'box', because the scene must be one piece."
+  ],
+  "numbers": [
+    {
+      "text": "50 mm",
+      "belongs_to": "ball",
+      "object": "ball",
+      "sides": {
+        "x": 50.0,
+        "y": 50.0,
+        "z": 50.0
+      },
+      "values": [
+        50.0
+      ]
+    },
+    {
+      "text": "40 mm wide",
+      "belongs_to": "box",
+      "object": "box",
+      "sides": {
+        "x": 40.0
+      },
+      "values": [
+        40.0
+      ]
+    }
   ]
 }

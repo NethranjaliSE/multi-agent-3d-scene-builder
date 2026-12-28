@@ -1,0 +1,110 @@
+{
+  "objects": [
+    {
+      "name": "base",
+      "shape": "block",
+      "args": {
+        "width": 40.0,
+        "depth": 40.0,
+        "height": 3
+      },
+      "size": [
+        40.0,
+        40.0,
+        null
+      ],
+      "holes": null,
+      "rests_on": null,
+      "inside": false,
+      "x": 0,
+      "y": 0,
+      "turn": 0,
+      "stated": {
+        "x": [
+          40.0,
+          "40 x 40 mm",
+          false
+        ],
+        "y": [
+          40.0,
+          "40 x 40 mm",
+          false
+        ]
+      }
+    },
+    {
+      "name": "cube",
+      "shape": "block",
+      "args": {
+        "width": 60.0,
+        "depth": 60.0,
+        "height": 60.0
+      },
+      "size": [
+        60.0,
+        60.0,
+        60.0
+      ],
+      "holes": null,
+      "rests_on": "base",
+      "inside": false,
+      "x": 0,
+      "y": 0,
+      "turn": 0,
+      "stated": {
+        "x": [
+          60.0,
+          "60 mm",
+          false
+        ],
+        "y": [
+          60.0,
+          "60 mm",
+          false
+        ],
+        "z": [
+          60.0,
+          "60 mm",
+          false
+        ]
+      },
+      "overhang": [
+        0,
+        1
+      ]
+    }
+  ],
+  "notes": [
+    "The base height was not given, so it was made 3 mm.",
+    "Both the 60 mm cube and the 40 x 40 mm base are used exactly as stated; the code resolves the overlap.",
+    "CONTRADICTION: 'cube' (60 mm) is larger than 'base' (40 x 40 mm) that it stands on. Both sizes are in the prompt, so both were kept, and 'cube' hangs about 10 mm over the edges."
+  ],
+  "numbers": [
+    {
+      "text": "60 mm",
+      "belongs_to": "cube",
+      "object": "cube",
+      "sides": {
+        "x": 60.0,
+        "y": 60.0,
+        "z": 60.0
+      },
+      "values": [
+        60.0
+      ]
+    },
+    {
+      "text": "40 x 40 mm",
+      "belongs_to": "base",
+      "object": "base",
+      "sides": {
+        "x": 40.0,
+        "y": 40.0
+      },
+      "values": [
+        40.0,
+        40.0
+      ]
+    }
+  ]
+}

@@ -6,17 +6,58 @@
   "checks_total": 23,
   "still_failing": [],
   "open_issues": [],
+  "repaired_but_not_seen_again": [],
   "changes_and_notes": [
-    "A base was added because the prompt gives a base size with several objects.",
-    "The mug and the cat have no given sizes, so a 12 x 14 mm mug and an 18 x 16 x 22 mm cat were chosen.",
-    "The mug sits on the table top with its handle turned to +x, and the cat stands 5 mm clear of the table's edge."
+    "A 3 mm base was added because the prompt names several objects but no base object; its size is the given 120 x 80 mm.",
+    "No mug size given, so 14 mm diameter and 16 mm tall were chosen.",
+    "No cat size given, so an 18 x 22 x 26 mm sitting cat was chosen.",
+    "About 9 mm of clear space is left between the table edge and the cat."
   ],
+  "numbers_in_the_prompt": [
+    {
+      "prompt_says": "60 mm across",
+      "object": "table",
+      "check": "size",
+      "measured_by_code": "yes",
+      "measured": [
+        60.0,
+        60.0,
+        40.0
+      ],
+      "as_in_the_prompt": true
+    },
+    {
+      "prompt_says": "40 mm high",
+      "object": "table",
+      "check": "size",
+      "measured_by_code": "yes",
+      "measured": [
+        60.0,
+        60.0,
+        40.0
+      ],
+      "as_in_the_prompt": true
+    },
+    {
+      "prompt_says": "120 x 80 mm",
+      "object": "base",
+      "check": "size",
+      "measured_by_code": "yes",
+      "measured": [
+        120.0,
+        80.0,
+        3.0
+      ],
+      "as_in_the_prompt": true
+    }
+  ],
+  "version": 2,
   "setup": "full",
-  "seconds": 40.0,
-  "seconds_lost_to_api_errors": 0,
+  "seconds": 25.9,
+  "seconds_lost_to_api_errors": 0.0,
   "fault_injected": "deleted 20 triangles from cat",
-  "steps": 10,
+  "steps": 8,
   "revision_rounds": 1,
-  "tokens": 13520,
-  "cost": 0.001962
+  "tokens": 10492,
+  "cost": 0.00148
 }

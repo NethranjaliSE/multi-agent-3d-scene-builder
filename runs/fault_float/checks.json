@@ -21,8 +21,8 @@
     ],
     "limit": {
       "expected": [
-        120,
-        80,
+        120.0,
+        80.0,
         null
       ],
       "tolerance": "0.5 mm"
@@ -57,9 +57,9 @@
     ],
     "limit": {
       "expected": [
-        null,
-        null,
-        40
+        60.0,
+        60.0,
+        40.0
       ],
       "tolerance": "0.5 mm"
     }
@@ -80,25 +80,25 @@
   },
   {
     "check": "closed_mesh",
-    "target": "mug",
+    "target": "mug_1",
     "passed": true,
     "measured": {
       "watertight": true,
       "consistent": true,
-      "volume": 1174.748
+      "volume": 910.985
     },
     "limit": "watertight, consistent, volume > 0"
   },
   {
     "check": "printable_wall",
-    "target": "mug",
+    "target": "mug_1",
     "passed": true,
     "measured": 1.597,
     "limit": 1.2
   },
   {
     "check": "contact",
-    "target": "mug on table",
+    "target": "mug_1 on table",
     "passed": true,
     "measured": 0.0,
     "limit": 0.1
@@ -110,7 +110,7 @@
     "measured": {
       "watertight": true,
       "consistent": true,
-      "volume": 2335.067
+      "volume": 3772.032
     },
     "limit": "watertight, consistent, volume > 0"
   },
@@ -130,7 +130,7 @@
   },
   {
     "check": "overlap",
-    "target": "base / mug",
+    "target": "base / mug_1",
     "passed": true,
     "measured": 0.0,
     "limit": 0.3
@@ -144,7 +144,7 @@
   },
   {
     "check": "overlap",
-    "target": "table / mug",
+    "target": "table / mug_1",
     "passed": true,
     "measured": 0.1,
     "limit": 0.3
@@ -158,7 +158,7 @@
   },
   {
     "check": "overlap",
-    "target": "mug / cat",
+    "target": "mug_1 / cat",
     "passed": true,
     "measured": 0.0,
     "limit": 0.3
@@ -170,7 +170,7 @@
     "measured": {
       "watertight": true,
       "consistent": true,
-      "volume": 46370.733
+      "volume": 47543.084
     },
     "limit": "watertight, consistent, volume > 0"
   },
@@ -188,7 +188,7 @@
     "measured": [
       120.0,
       80.0,
-      58.8
+      57.8
     ],
     "limit": 200.0
   },

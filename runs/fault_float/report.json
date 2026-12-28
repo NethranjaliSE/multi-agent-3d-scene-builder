@@ -6,17 +6,57 @@
   "checks_total": 23,
   "still_failing": [],
   "open_issues": [],
+  "repaired_but_not_seen_again": [],
   "changes_and_notes": [
-    "Several objects with no ground plane given, so a 3 mm 'base' of 120 x 80 mm was added to carry them all.",
-    "No mug size given, so a 14 mm diameter by 16 mm tall cup was chosen; it sits on the table top with its handle towards +x.",
-    "No cat size given, so 20 x 18 x 26 mm was chosen; it stands on the base about 10 mm clear of the table edge."
+    "The prompt gives the 120 x 80 mm base, so all objects stay inside its edges and rest on it.",
+    "No mug size was given, so a 12 mm diameter, 15 mm tall mug was chosen; it stands on the table top.",
+    "No cat size was given, so a 28 x 18 x 30 mm cat was chosen, sitting to the right of the table with about 13 mm clear space between them."
   ],
+  "numbers_in_the_prompt": [
+    {
+      "prompt_says": "60 mm across",
+      "object": "table",
+      "check": "size",
+      "measured_by_code": "yes",
+      "measured": [
+        60.0,
+        60.0,
+        40.0
+      ],
+      "as_in_the_prompt": true
+    },
+    {
+      "prompt_says": "40 mm high",
+      "object": "table",
+      "check": "size",
+      "measured_by_code": "yes",
+      "measured": [
+        60.0,
+        60.0,
+        40.0
+      ],
+      "as_in_the_prompt": true
+    },
+    {
+      "prompt_says": "120 x 80 mm",
+      "object": "base",
+      "check": "size",
+      "measured_by_code": "yes",
+      "measured": [
+        120.0,
+        80.0,
+        3.0
+      ],
+      "as_in_the_prompt": true
+    }
+  ],
+  "version": 2,
   "setup": "full",
-  "seconds": 44.9,
-  "seconds_lost_to_api_errors": 0,
-  "fault_injected": "lifted mug by 5 mm",
+  "seconds": 41.6,
+  "seconds_lost_to_api_errors": 0.0,
+  "fault_injected": "lifted mug_1 by 5 mm",
   "steps": 8,
   "revision_rounds": 1,
-  "tokens": 11506,
-  "cost": 0.001501
+  "tokens": 9039,
+  "cost": 0.001511
 }
