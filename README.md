@@ -116,14 +116,108 @@ model, see every check and model call, change a scene, and stop and continue a r
   separate process with a time limit, without the API key, that refuses sockets and files outside its job
   folder. It is not operating-system isolation like a container.
 
-## Results
+## How the setups were compared and evaluated
 
-- The eight prompts and four faults: `runs/`
-- The comparison: [comparison.md](comparison.md), and [comparison_hard.md](comparison_hard.md) for scenes
-  outside the shape library
-- Which setup was selected, and why: [evaluation.md](evaluation.md)
-- Design choices, a dropped design and what still fails: `DESIGN.pdf`
-- Models and tools with their licences: [LICENSES.md](LICENSES.md)
+The question: **are several agents worth their cost?** Three setups were tested. All of them share the same shape
+library, geometry checks, sandbox and limits.
+
+| Setup | What it is |
+|---|---|
+| Full system | A supervisor and seven agents |
+| Vision off | The same system without the vision model |
+| One model | One Qwen model (Qwen4 35B) with all the tools and no supervisor |
+
+There were three steps. Each one was added because the step before could not answer the question.
+
+### Step 1: the comparison (`compare.py`)
+
+Prompts 1 to 6, three times in each setup: 54 runs.
+
+| Setup | Checks passed | Revision rounds | Cost per run | Time (median) |
+|---|---|---|---|---|
+| Full system | 100% | 0 | $0.0015 | 27 s |
+| Vision off | 100% | 0 | $0.0008 | 16 s |
+| One model | 100% | 0 | $0.0007 | 10 s |
+
+- **Checks passed** is the share of geometry checks passed by the delivered scene.
+- **Revision rounds** counts how often a scene was changed and measured again after its first check.
+- Code also confirms that everything the prompt states is there, in the right number and size. Otherwise a scene that
+  forgets a mushroom could still score 100%.
+- The setups take turns, so a slow hour cannot hurt only one of them. Failed API calls are not counted in the time.
+
+*Result:* no difference in quality. These prompts were too easy, because the shape library covers them.
+
+### Step 2: harder scenes (`compare.py --hard`)
+
+Four scenes that need shapes written by a model (a windmill and a house, a steam locomotive, a snowman between trees, and a
+desk with a chair and a lamp), three times in each setup: 36 runs.
+
+| Setup | Checks passed | Revision rounds | Cost per run | Time (median) |
+|---|---|---|---|---|
+| Full system | 100% | 0.08 | $0.0071 | 81 s |
+| Vision off | 100% | 0.08 | $0.0081 | 99 s |
+| One model | 100% | 0.08 | $0.0055 | 64 s |
+
+*Result:* every check passed again, but the pictures were clearly not equally good. One windmill had no visible sails.
+Geometry checks cannot see that, so a different test was needed.
+
+### Step 3: the final evaluation (`evaluate.py`)
+
+This tests what extra agents should be good at: 54 new runs, and a person looking at the scenes from step 2.
+
+| Setup | Faults repaired | Edits exactly right | Looks right | Cost per success | Time (median) |
+|---|---|---|---|---|---|
+| Full system | 9 of 9 | 7 of 9 | 86% | $0.0023 | 67 s |
+| Vision off | 9 of 9 | 7 of 9 | 78% | $0.0015 | 48 s |
+| **One model (selected)** | **9 of 9** | **9 of 9** | **100%** | **$0.0012** | **26 s** |
+
+- **Faults repaired.** An object is lifted, torn or removed, and nobody tells the models. It counts only if the final
+  scene passes every check and nothing from the prompt is missing.
+- **Edits exactly right.** Three changes to the living room of prompt 4. Code compares the files before and after: the change
+  must be exact, and the files of all other objects must be identical.
+- **Looks right.** One judge answered yes/no questions such as "Does the chair face the desk?" from pictures that did not
+  show which setup made them.
+
+**The rule was fixed before these runs.** A setup is dropped if it is clearly worse than the best one, which means p < 0.05: chance
+alone would give such a gap less than 1 time in 20. Of the setups that are left, the one with the lowest cost per success is
+selected. Repairs and edits use Fisher's exact test, and looks use a permutation test within each prompt.
+
+### Conclusion
+
+**On these scenes the extra agents were not worth their cost.** One model did at least as well for about half the money.
+This does not prove that one model is better than the full system: the gaps in repairs and edits (p = 0.49) and in looks
+(p = 0.20) could be luck. Only the setup without vision was clearly worse, and only in looks (p = 0.016).
+
+Limits of this evaluation: few runs, one judge, simple scenes, and pictures made before the last fixes to editing and
+vision. In the four runs that failed, the lamp was made smaller although it should only move (full system, twice), and with
+vision off, a lamp stayed on the same side and a sofa became deeper.
+
+### Repeat it
+
+```
+python run_prompts.py              # makes runs/p4, which the edits start from
+python compare.py                  # step 1
+python compare.py --hard           # step 2, also makes the unlabelled pictures
+python evaluate.py                 # step 3
+python evaluate.py --judge NAME    # one person answers the yes/no questions
+python evaluate.py --table         # writes evaluation.md again
+```
+
+All of this together cost less than $0.50. Every command can be stopped and started again. The numbers of every run are in
+`comparison.csv`, `comparison_hard.csv` and `evaluation.csv`, and the full tables are in [comparison.md](comparison.md),
+[comparison_hard.md](comparison_hard.md) and [evaluation.md](evaluation.md).
+
+## Where to find the results
+
+| What | Where |
+|---|---|
+| The eight prompts | `runs/p1` to `runs/p8` |
+| The four faults | `runs/fault_float`, `fault_tear`, `fault_missing` and `fault_api` |
+| How a fault was caught and fixed | `history` in that run's `state.json`. The failed calls of `fault_api` are in its `trace.jsonl` |
+| Vision leading to a correction | `runs/custom2`: vision says that the boat cannot be recognised, and it is modelled again |
+| A contradiction being reported | `runs/p7/report.json` |
+| Design choices, a dropped design and what still fails | [DESIGN.pdf](DESIGN.pdf) |
+| Models and tools with their licences | [LICENSES.md](LICENSES.md) |
 
 ## If something goes wrong
 
@@ -134,3 +228,4 @@ model, see every check and model call, change a scene, and stop and continue a r
 | HTTP 402 | The key has no credit left |
 | The run stopped or the connection dropped | `python main.py --resume FOLDER` |
 | `already holds a run` | Use `--resume`, or another `--out` folder |
+| The page says "This browser cannot show 3D" | Turn on graphics acceleration in the browser settings, or use another browser such as Edge. The STL can still be downloaded |

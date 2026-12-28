@@ -1,6 +1,6 @@
 # Models and tools
 
-Everything used by this project, with its licence.
+Every model and tool that the system uses when it is installed, run or tested, with its licence.
 
 ## Models
 
@@ -12,7 +12,7 @@ All are Qwen models with published weights, called through OpenRouter.
 | [Qwen3-Coder-480B-A35B-Instruct](https://huggingface.co/Qwen/Qwen3-Coder-480B-A35B-Instruct) | `qwen/qwen3-coder` | Modeller | Apache 2.0 |
 | [Qwen3-VL-235B-A22B-Instruct](https://huggingface.co/Qwen/Qwen3-VL-235B-A22B-Instruct) | `qwen/qwen3-vl-235b-a22b-instruct` | Vision | Apache 2.0 |
 
-No other models are used.
+The system calls no other models.
 
 ## Tools
 
