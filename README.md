@@ -74,6 +74,8 @@ model, see every check and model call, change a scene, and stop and continue a r
 | `python run_prompts.py` | Runs the eight test prompts and the four faults |
 | `python compare.py` | Compares the three setups on prompts 1 to 6 |
 | `python compare.py --hard` | Compares them on scenes the shape library does not cover |
+| `python evaluate.py` | Tests repairs and edits in all three setups, and selects one by a fixed rule |
+| `python evaluate.py --judge NAME` | Lets a person answer yes/no questions about unlabelled scenes |
 | `python try_modellers.py` | Compares how well two models write shapes |
 | `python -m pytest` | Runs the tests. They need no key and no internet |
 
@@ -119,6 +121,7 @@ model, see every check and model call, change a scene, and stop and continue a r
 - The eight prompts and four faults: `runs/`
 - The comparison: [comparison.md](comparison.md), and [comparison_hard.md](comparison_hard.md) for scenes
   outside the shape library
+- Which setup was selected, and why: [evaluation.md](evaluation.md)
 - Design choices, a dropped design and what still fails: `DESIGN.pdf`
 - Models and tools with their licences: [LICENSES.md](LICENSES.md)
 

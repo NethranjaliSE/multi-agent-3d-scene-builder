@@ -18,14 +18,15 @@ from llm import LLM, LLMError
 from supervisor import load_state, new_state, run, save_state
 
 
-def start_edit(source, out, request):
+def start_edit(source, out, request, setup=None):
     """Copy a finished run and add the edit as an open problem. Files of objects
     that the edit does not change are never written again."""
     old = load_state(source)
     if not old["plan"]:
         sys.exit(f"{source} has no plan to edit.")
     state = new_state(f"{old['prompt']}\nThen the person asked for this change: {request}",
-                      use_vision=old["use_vision"])
+                      use_vision=old["use_vision"] if setup is None else setup == "full")
+    state["setup"] = setup or old.get("setup", "full")
     state["plan"], state["built"] = old["plan"], old["built"]
     state["edit"], state["original"] = request, copy.deepcopy(old["plan"])
     state["issues"] = [{"from": "user", "problem": request}]
@@ -58,7 +59,7 @@ def main():
         if (out / "state.json").exists():
             sys.exit(f"{out} already holds a run. Use --resume {out}, or choose another --out.")
         out.mkdir(parents=True, exist_ok=True)
-        state = (start_edit(args.edit, out, args.prompt) if args.edit
+        state = (start_edit(args.edit, out, args.prompt, args.setup) if args.edit
                  else new_state(args.prompt, args.inject_fault, args.setup == "full"))
         if not args.edit:
             state["setup"] = args.setup

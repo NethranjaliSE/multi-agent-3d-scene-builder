@@ -4,12 +4,13 @@ It is one long conversation. The same model plans, writes shapes, looks at pictu
 decides what to do next. It uses the same code, checks and limits as the full system.
 """
 import base64
+import json
 import time
 from pathlib import Path
 
 import config
 import sandbox
-from agents import MODEL_PROMPT, apply_fix, builder, checker, places, shape_problems
+from agents import MODEL_PROMPT, apply_fix, brief, builder, checker, edit_facts, places, shape_problems
 from llm import BudgetExceeded
 from planner import PLAN_RULES, add_changes, read_json, review
 from render import scene_sheet
@@ -94,6 +95,8 @@ def use_check(state, folder, data):
         raise ValueError(f"build {', '.join(waiting)} first")
     text = checker(state, None, folder, "")
     keep_best(state, folder)
+    if state["edit"]:  # the same measurements that the auditor gets in the full system
+        text += " Measured change, before -> now:\n" + edit_facts(state)
     return text
 
 
@@ -140,8 +143,32 @@ def with_pictures(chat, folder):
     return out
 
 
+def forget(chat, name):
+    """Take an object that a fault removed out of the conversation too. In the full system no agent
+    remembers the old plan, so the single model may not either. It must notice from the request."""
+    for m in chat[2:]:
+        if name not in m["content"]:
+            continue
+        try:
+            data = read_json(m["content"])
+            for part in (data.get("input") or {}, ):
+                for key in ("objects", "add"):
+                    if isinstance(part.get(key), list):
+                        part[key] = [o for o in part[key] if not (isinstance(o, dict) and o.get("name") == name)]
+            m["content"] = json.dumps(data)
+        except (ValueError, AttributeError):
+            pass
+        m["content"] = m["content"].replace(f", {name}", "").replace(f"{name}, ", "").replace(name, "")
+
+
 def run(state, llm, folder, log=print):
     folder = Path(folder)
+    if state["edit"] and "chat" not in state:
+        state["issues"] = []  # the request is in the conversation instead
+        state["chat"] = [{"role": "system", "content": SYSTEM}, {"role": "user", "content":
+                         f"This is a finished scene. Request: {state['prompt']}\n\nCurrent plan, already built: "
+                         f"{brief(state['plan'])}\n\nMake only the change that was asked for last, and make it once. "
+                         "Everything else must stay exactly as it is."}]
     chat = state.setdefault("chat", [{"role": "system", "content": SYSTEM},
                                      {"role": "user", "content": f"Request: {state['prompt']}"}])
     stop = None
@@ -167,7 +194,11 @@ def run(state, llm, folder, log=print):
             if tool != "plan" and not state["plan"]:
                 raise ValueError("there is no plan yet")
             inputs = data.get("input")
+            before = {o["name"] for o in state["plan"]["objects"]} if state["plan"] else set()
             outcome = TOOLS[tool](state, folder, inputs if isinstance(inputs, dict) else {})
+            if tool == "build":
+                for lost in before - {o["name"] for o in state["plan"]["objects"]}:
+                    forget(chat, lost)
             state["errors_in_a_row"] = 0
         except BudgetExceeded as exc:
             stop = str(exc)
