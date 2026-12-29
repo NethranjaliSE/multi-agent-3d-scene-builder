@@ -93,8 +93,9 @@ def use_shape(state, folder, data):
     code = str(data.get("code") or "")
     raw = sandbox.run_code(code, jobs / f"{o['name']}_{number}")
     problems = shape_problems(o, code, raw)
+    before = o.get("code")
     for t in [o, *twins(state["plan"], o)]:  # as in the full system, equal things are written once
-        if t is o or t.get("code") in (None, o.get("code")):
+        if t is o or t.get("code") in (None, before):
             t["code"] = code
     state["checked"] = False
     return f"Shape of {o['name']} saved." + ("" if not problems else " It has problems:\n- " + "\n- ".join(problems))

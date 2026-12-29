@@ -127,3 +127,22 @@ def test_blind_test_hides_the_setups_and_scores_reach_the_table(tmp_path, monkey
     compare.write_tables(compare.read_rows())
     text = (tmp_path / "comparison_hard.md").read_text()
     assert "blind score" in text and "**Chance**, Full system against One model" in text and "| 5.00 |" in text and "| 2.00 |" in text
+
+
+def test_a_repaired_shape_reaches_all_equal_objects(tmp_path):
+    """Seen in a large scene: chair_1 was repaired, but chair_2 kept the broken code until the step limit."""
+    boats = {"objects": [{"name": "base", "shape": "block", "args": {"width": 120, "depth": 40, "height": 3}, "x": 0, "y": 0, "rests_on": None}]
+             + [{"name": f"boat_{i}", "shape": "custom", "describe": "a boat", "rests_on": "base",
+                 "args": {"width": 40, "depth": 12, "height": 36}, "x": x, "y": 0} for i, x in ((1, -28), (2, 28))]}
+    broken = "result = box(40, 12, 10) + move(box(2, 2, 2), 0, 0, 34)"
+    state, report, _ = solo(tmp_path, use("plan", **boats), use("shape", name="boat_1", code=broken),
+                            use("shape", name="boat_1", code=BOAT), *END)
+    assert "problems" in state["history"][1]["result"]
+    assert {o["code"].strip() for o in state["plan"]["objects"][1:]} == {BOAT.strip()} and report["status"] == "finished"
+
+
+@pytest.mark.parametrize("names, right", [(["plant_in_pot"], True), (["pot", "plant"], True), ([], False)])
+def test_a_plant_in_a_pot_may_be_one_thing_or_two(tmp_path, monkeypatch, names, right):
+    monkeypatch.setitem(compare.FACTS, "b3", [f for f in compare.FACTS["b3"] if "plant" in f[0]])
+    (tmp_path / "plan.json").write_text(json.dumps({"objects": [{"name": n, "shape": "custom"} for n in names]}))
+    assert compare.facts_met("b3", tmp_path) == right

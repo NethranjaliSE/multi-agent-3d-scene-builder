@@ -91,6 +91,8 @@ def tidy(plan):
                 if key in o["args"]:
                     o.setdefault(key, o["args"].pop(key))
                     o["args"].pop(key, None)
+            if o.get("shape") == "custom":  # the modeller writes the code later
+                o["args"].pop("code", None)
 
 
 def review(plan, prompt="", original=None, strict=True):

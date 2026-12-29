@@ -70,7 +70,7 @@ FACTS = {
     "b2": [(("lighthouse",), 1, None), (("boat",), 1, None), (("crane",), 1, None), (("hut", "shed"), 1, None),
            (("anchor",), 1, None), (("barrel",), 2, None), (("base",), 1, [190, 150, None])],
     "b3": [(("fridge",), 1, None), (("oven", "stove"), 1, None), (("sink",), 1, None), (("table",), 1, None),
-           (("chair",), 4, None), (("plant", "pot"), 1, None), (("base",), 1, [190, 150, None])],
+           (("chair",), 4, None), (("plant", "pot"), (1, 2), None), (("base",), 1, [190, 150, None])],
 }
 
 
@@ -104,7 +104,7 @@ def facts_met(key, folder):
         if not names:  # a different name, but the right library shape
             names = [o["name"] for o in plan["objects"] if o["shape"] != "custom"
                      and any(w in o["shape"] for w in words)]
-        ok = len(names) == count
+        ok = len(names) in (count if isinstance(count, tuple) else (count,))  # a plant and its pot may be one thing or two
         if ok and size:
             real = trimesh.load(folder / "objects" / f"{names[0]}.stl", force="mesh").extents
             if size == "80 long":  # may point along x or along y

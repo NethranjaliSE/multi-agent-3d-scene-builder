@@ -113,3 +113,12 @@ def test_impossible_gatehouse_is_explained_instead_of_crashing():
     p["objects"][0]["args"] = {"width": 60, "depth": 30, "height": 50}
     errors, solids, _ = review(p)
     assert solids is None and "at least 78 wide" in errors[0]
+
+
+@pytest.mark.parametrize("code", ["", None, "result = box(1, 1, 1)"])
+def test_code_in_the_args_does_not_cost_an_attempt(code):
+    """Seen in the large scenes: the planner put "code" into args and lost a whole attempt."""
+    p = {"objects": [base(60, 60), obj("crane", "custom", {"width": 20, "depth": 20, "height": 40, "code": code}, describe="a crane")],
+         "notes": []}
+    errors, solids, _ = review(p)
+    assert errors == [] and solids and "code" not in p["objects"][1]["args"]
