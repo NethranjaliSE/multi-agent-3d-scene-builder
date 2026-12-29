@@ -1,0 +1,44 @@
+# Steam locomotive - side view, front at -x, overall about 80 x 25 x 38 mm
+
+# ---------- wheel profile generator (axis ends up along y) ----------
+def wheel(rt, rf, t):
+    w = lathe([[0, 0], [rt, 0], [rt, t - 1.5], [rf, t - 1.5], [rf, t], [0, t]])
+    w = turn(w, 90, 0, 0)
+    return move(w, 0, t / 2.0, 0)
+
+big = wheel(7.5, 8.5, 5)
+small = wheel(5.5, 6.5, 5)
+
+# ---------- riveted footplate over the wheels ----------
+plate1 = move(box(76, 24, 3.5), 2, 0, 12)      # x -36..40,  z 12..15.5
+plate2 = move(box(70, 20, 2.0), 2, 0, 15.5)    # z 15.5..17.5
+footplate = plate1 + plate2
+
+# ---------- boiler with smokebox front ----------
+boiler = move(turn(cylinder(18, 50), 0, 90, 0), -5, 0, 21)       # x -30..20, z 12..30
+smokebox = move(turn(cylinder(20, 7), 0, 90, 0), -28.5, 0, 21)   # x -32..-25, z 11..31
+
+# ---------- slanted cowcatcher ----------
+cow = plate([[-40, 1], [-29, 13], [-29, 4]], 11)
+
+# ---------- boxy cab with window openings ----------
+cab = move(box(22, 25, 21), 29, 0, 12)                          # x 18..40, z 12..33
+cab = cab - move(box(12, 40, 8), 30, 0, 22)                     # side windows
+cab = cab - move(box(8, 9, 7), 39, 0, 22.5)                     # rear window
+roof = move(box(24, 25, 2.5), 28, 0, 32.5)                      # z 32.5..35
+
+# ---------- tall round chimney and small dome ----------
+chimney = move(cylinder(8, 8), -26, 0, 27) + move(cylinder(8, 3.5, 12), -26, 0, 35)
+dome = move(stretch(sphere(11), 1, 1, 0.85), -4, 0, 28)
+
+# ---------- put it all together ----------
+loco = footplate + boiler + smokebox + cow + cab + roof + chimney + dome
+
+for x in [-9, 8, 25]:
+    r = move(big, x, 7, 8.5)
+    loco = loco + r + flip_y(r)
+r = move(small, -24, 7, 6.5)
+loco = loco + r + flip_y(r)
+
+# ---------- flat bottoms so it stands ----------
+result = loco - move(box(120, 60, 4), 0, 0, -4)

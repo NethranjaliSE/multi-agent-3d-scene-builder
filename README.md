@@ -113,8 +113,8 @@ model, see every check and model call, change a scene, and stop and continue a r
 
 - **Routing.** The order of work is not fixed. The supervisor may choose up to five steps in one answer. When something
   unexpected happens, such as a failed check, the rest of its list is dropped and it is asked again. Code only refuses
-  impossible moves, such as finishing while a check fails. If the supervisor cannot answer, or makes two impossible choices in a row, code picks one step
-  and marks it `FALLBACK` in the history.
+  impossible moves, such as finishing while a check fails. If the supervisor cannot answer, or makes two impossible
+  choices in a row, code picks one step and marks it `FALLBACK` in the history.
 - **New shapes.** Two different models write each shape side by side, and vision picks the better one from close-up pictures.
   If vision later says that a shape looks wrong, its words and a picture go straight to the modeller. The repaired shape is
   used only if vision prefers it to the old one.
@@ -132,8 +132,8 @@ model, see every check and model call, change a scene, and stop and continue a r
 
 ## Version 2: what changed and why
 
-The evaluation below showed that one model did as well as the full system for half the money. Looking for the reason, I found
-that information was lost between the agents and that the work was done one step at a time.
+In my first version, one model did as well as the full system for half the money. Looking for the reason, I found that
+information was lost between the agents and that the work was done one step at a time.
 
 | Weak spot of version 1 | Version 2 |
 |---|---|
@@ -144,13 +144,19 @@ that information was lost between the agents and that the work was done one step
 | Edits changed more than was asked | The same rule for every setup, checked by code |
 | The planner decided which sizes were checked | Code reads the numbers from the prompt itself |
 
-Everything that is not teamwork (numbers, contradictions, edit rules, instructions about direction) is the same for the single
-model, so the comparison stays fair. The results of version 1 are kept in `results_v1/`.
+Everything that is not teamwork (numbers, contradictions, edit rules, instructions about direction) is the same for the
+single model, so the comparison stays fair.
+
+| Full system | Version 1 | Version 2 |
+|---|---|---|
+| Edits exactly right | 7 of 9 | **9 of 9** |
+| Prompts 1 to 6 | $0.0015, 27 s | **$0.0013, 22 s** |
+| Repairs and edits, time | 67 s | **31 s** |
+| Scenes with new shapes | **$0.0071, 81 s** | $0.0124, 98 s |
+
+New shapes cost more, because two models write each one. All results of version 1 are in [results_v1](results_v1).
 
 ## How the setups were compared and evaluated
-
-**The numbers in this section are from version 1.** The scripts are the same for version 2, and `python run_all.py` makes all
-results again.
 
 The question: **are several agents worth their cost?** Three setups were tested. All of them share the same shape
 library, geometry checks, sandbox and limits.
@@ -161,85 +167,89 @@ library, geometry checks, sandbox and limits.
 | Vision off | The same system without the vision model |
 | One model | One Qwen model (Qwen4 35B) with all the tools and no supervisor |
 
-There were three steps. Each one was added because the step before could not answer the question.
-
 ### Step 1: the comparison (`compare.py`)
 
-Prompts 1 to 6, three times in each setup: 54 runs.
+The same prompts, three times in each setup. "New shapes" are scenes that the shape library does not cover, such as a windmill
+or a locomotive. "Large" scenes have 6 to 9 objects that a model must write, such as a playground, a harbour and a kitchen.
 
 | Setup | Checks passed | Revision rounds | Cost per run | Time (median) |
 |---|---|---|---|---|
-| Full system | 100% | 0 | $0.0015 | 27 s |
-| Vision off | 100% | 0 | $0.0008 | 16 s |
-| One model | 100% | 0 | $0.0007 | 10 s |
+| **Prompts 1 to 6**, 18 runs each | | | | |
+| Full system | 100% | 0 | $0.0013 | 22 s |
+| Vision off | 100% | 0.06 | $0.0011 | 27 s |
+| One model | 100% | 0 | $0.0007 | 15 s |
+| **New shapes**, 12 runs each | | | | |
+| Full system | 100% | 0.50 | $0.0124 | 98 s |
+| Vision off | 100% | 0.17 | $0.0092 | 92 s |
+| One model | 100% | 0.08 | $0.0037 | 74 s |
+| **Large scenes**, 9 runs each | | | | |
+| Full system | 100% | 0.33 | $0.0262 | 205 s |
+| Vision off | 100% | 0 | $0.0142 | 111 s |
+| One model | 100% | 0.44 | $0.0058 | 132 s |
 
 - **Checks passed** is the share of geometry checks passed by the delivered scene.
 - **Revision rounds** counts how often a scene was changed and measured again after its first check.
-- Code also confirms that everything the prompt states is there, in the right number and size. Otherwise a scene that
-  forgets a mushroom could still score 100%.
+- Code also confirms that everything the prompt states is there, in the right number and size. One run missed this: in a
+  locomotive scene, the full system merged the track into the base.
+- One run of the single model reached the limit of 25 steps. Its scene still passed every check.
 - The setups take turns, so a slow hour cannot hurt only one of them. Failed API calls are not counted in the time.
 
-*Result:* no difference in quality. These prompts were too easy, because the shape library covers them.
+*Result:* the checks cannot separate the setups. Every setup repairs its scene until the checks pass. So two more questions
+were needed: does it repair and edit correctly, and does it look right?
 
-### Step 2: harder scenes (`compare.py --hard`)
+### Step 2: the evaluation (`evaluate.py` and `score_blind.py`)
 
-Four scenes that need shapes written by a model (a windmill and a house, a steam locomotive, a snowman between trees, and a
-desk with a chair and a lamp), three times in each setup: 36 runs.
-
-| Setup | Checks passed | Revision rounds | Cost per run | Time (median) |
-|---|---|---|---|---|
-| Full system | 100% | 0.08 | $0.0071 | 81 s |
-| Vision off | 100% | 0.08 | $0.0081 | 99 s |
-| One model | 100% | 0.08 | $0.0055 | 64 s |
-
-*Result:* every check passed again, but the pictures were clearly not equally good. One windmill had no visible sails.
-Geometry checks cannot see that, so a different test was needed.
-
-### Step 3: the final evaluation (`evaluate.py`)
-
-This tests what extra agents should be good at: 54 new runs, and a person looking at the scenes from step 2.
-
-| Setup | Faults repaired | Edits exactly right | Looks right | Cost per success | Time (median) |
-|---|---|---|---|---|---|
-| Full system | 9 of 9 | 7 of 9 | 86% | $0.0023 | 67 s |
-| Vision off | 9 of 9 | 7 of 9 | 78% | $0.0015 | 48 s |
-| **One model (selected)** | **9 of 9** | **9 of 9** | **100%** | **$0.0012** | **26 s** |
+| Setup | Faults repaired | Edits exactly right | Looks right | Large scenes, score 1 to 5 | Cost per success | Time (median) |
+|---|---|---|---|---|---|---|
+| Full system | 9 of 9 | 9 of 9 | 92% | 4.56 | $0.0017 | 31 s |
+| Vision off | 9 of 9 | 9 of 9 | 75% | 4.44 | $0.0015 | 32 s |
+| **One model (selected)** | **9 of 9** | **9 of 9** | **97%** | **4.67** | **$0.0007** | **17 s** |
 
 - **Faults repaired.** An object is lifted, torn or removed, and nobody tells the models. It counts only if the final
   scene passes every check and nothing from the prompt is missing.
 - **Edits exactly right.** Three changes to the living room of prompt 4. Code compares the files before and after: the change
   must be exact, and the files of all other objects must be identical.
-- **Looks right.** One judge answered yes/no questions such as "Does the chair face the desk?" from pictures that did not
-  show which setup made them.
+- **Looks right.** Yes/no questions about the scenes with new shapes, such as "Does the chair face the desk?".
+- **Score 1 to 5.** How many of the requested things can be recognised in a large scene.
+- **I judged the pictures myself.** They did not show which setup made them.
+- **Cost per success and time** are from the 18 repairs and edits.
 
-**The rule was fixed before these runs.** A setup is dropped if it is clearly worse than the best one, which means p < 0.05: chance
-alone would give such a gap less than 1 time in 20. Of the setups that are left, the one with the lowest cost per success is
-selected. Repairs and edits use Fisher's exact test, and looks use a permutation test within each prompt.
+**The rule was fixed before the runs.** A setup is dropped if it is clearly worse than the best one in repairs and edits, or in
+"looks right". Clearly means p < 0.05: chance alone would give such a gap less than 1 time in 20. Of the setups that are left,
+the one with the lowest cost per success is selected. Repairs and edits use Fisher's exact test, and looks use a permutation
+test within each prompt. The score of the large scenes is extra and not part of the rule.
 
 ### Conclusion
 
-**On these scenes the extra agents were not worth their cost.** One model did at least as well for about half the money.
-This does not prove that one model is better than the full system: the gaps in repairs and edits (p = 0.49) and in looks
-(p = 0.20) could be luck. Only the setup without vision was clearly worse, and only in looks (p = 0.016).
+**No, the extra agents were not worth their cost on these scenes.** One model did as well as I could measure for 22% to 54% of
+the money of the full system, and it was faster. No gap in looks is clear: against the full system p = 0.60, against vision off p = 0.11, and in
+the large scenes p = 1.0 and 0.55.
 
-Limits of this evaluation: few runs, one judge, simple scenes, and pictures made before the last fixes to editing and
-vision. In the four runs that failed, the lamp was made smaller although it should only move (full system, twice), and with
-vision off, a lamp stayed on the same side and a sofa became deeper.
+I expected the full system to win on large scenes, where it models objects at the same time. It did not: writing every shape
+twice costs more, and a round takes as long as its slowest shape. My reading is that the measuring code does most of the work,
+and all setups share it. The single model also sees its plan, its code and the pictures together, so nothing is lost on the way.
+
+Limits of this evaluation:
+
+- Few runs, and I was the only judge. "No clear difference" does not mean equally good.
+- Version 2 was improved with the same faults and edits in mind that it is tested on.
+- Four small fixes came after the runs. Two concern the results: a repaired shape of the single model did not reach its equal
+  copies, which cost it extra steps and the run that hit the limit, and a pot with a plant may now count as one object or two. The
+  other two: objects are lowered until they really touch uneven ground, which was the cause of the locomotive case, and
+  a field that the planner put in the wrong place no longer costs an attempt. The runs were not repeated.
 
 ### Repeat it
 
 ```
-python run_prompts.py              # makes runs/p4, which the edits start from
-python compare.py                  # step 1
-python compare.py --hard           # step 2, also makes the unlabelled pictures
-python evaluate.py                 # step 3
+python run_all.py                  # prompts, faults, all comparisons, and evaluation
 python evaluate.py --judge NAME    # one person answers the yes/no questions
 python evaluate.py --table         # writes evaluation.md again
+python score_blind.py --big        # one person scores the large scenes
 ```
 
-Every command can be stopped and started again. The tables of version 1, and the numbers of every run, are in
-[results_v1](results_v1): [comparison.md](results_v1/comparison.md), [comparison_hard.md](results_v1/comparison_hard.md) and
-[evaluation.md](results_v1/evaluation.md).
+This cost about $0.90 and took about 4 hours. Every command can be stopped and started again. The full tables are in
+[comparison.md](comparison.md), [comparison_hard.md](comparison_hard.md), [comparison_big.md](comparison_big.md) and
+[evaluation.md](evaluation.md), and the numbers of every run are in the `.csv` files next to them.
 
 ## Where to find the results
 
@@ -248,8 +258,9 @@ Every command can be stopped and started again. The tables of version 1, and the
 | The eight prompts | `runs/p1` to `runs/p8` |
 | The four faults | `runs/fault_float`, `fault_tear`, `fault_missing` and `fault_api` |
 | How a fault was caught and fixed | `history` in that run's `state.json`. The failed calls of `fault_api` are in its `trace.jsonl` |
-| Vision leading to a correction | `runs/custom2`: vision says that the boat cannot be recognised, and it is modelled again |
-| A contradiction being reported | `runs/p7/report.json` |
+| Vision leading to a correction | `runs/fault_missing`: vision sees two mushrooms instead of three. `runs/custom2` (version 1): vision cannot recognise the boat, and it is modelled again |
+| Contradictions being reported | `runs/p7`, `runs/x1`, `runs/x3` and `runs/x4`, in `report.json` |
+| A run that reached its limit | `runs/custom1` (version 1): the best scene is delivered, and the report says what still fails |
 | Design choices, a dropped design and what still fails | [DESIGN.pdf](DESIGN.pdf) |
 | Models and tools with their licences | [LICENSES.md](LICENSES.md) |
 

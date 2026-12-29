@@ -1,0 +1,38 @@
+{
+  "prompt": "A steam locomotive 80 mm long standing on a straight piece of railway track",
+  "status": "finished",
+  "stop_reason": null,
+  "checks_passed": 17,
+  "checks_total": 17,
+  "still_failing": [],
+  "open_issues": [],
+  "repaired_but_not_seen_again": [],
+  "changes_and_notes": [
+    "The prompt names no base, so a 150 x 60 x 3 mm base was added to carry the track.",
+    "Only the 80 mm length of the locomotive was given; a 25 mm deep, 38 mm tall body and a 130 x 35 x 4 mm track were chosen so the train sits fully on the rails.",
+    "The locomotive rests on the track so its wheels line up with the rails."
+  ],
+  "numbers_in_the_prompt": [
+    {
+      "prompt_says": "80 mm long",
+      "object": "locomotive",
+      "check": "size",
+      "measured_by_code": "yes",
+      "measured": [
+        80.0,
+        25.0,
+        38.0
+      ],
+      "as_in_the_prompt": true
+    }
+  ],
+  "version": 2,
+  "setup": "full",
+  "seconds": 324.6,
+  "seconds_lost_to_api_errors": 0.0,
+  "fault_injected": null,
+  "steps": 7,
+  "revision_rounds": 0,
+  "tokens": 68702,
+  "cost": 0.013508
+}

@@ -1,0 +1,59 @@
+# Steam locomotive, 80 mm long, seen from the side, front to the left (-y)
+
+# Main body (boiler, cab, footplate) - piece 1
+# 1. BOILER
+boiler = cylinder(18, 50)  # d=18, length=50
+boiler = turn(boiler, 0, 90, 0)  # rotate to point along x
+boiler = move(boiler, 0, 0, 15)  # lift off ground
+
+# 2. CAB
+cab = box(18, 20, 16)
+cab = move(cab, 31, 0, 8)
+
+# 3. FOOTPLATE
+footplate = box(70, 25, 2)
+footplate = move(footplate, 5, 0, 1)
+
+# Main structure
+main_body = boiler + cab + footplate
+
+# 4. CHIMNEY - piece 2, attach to main body
+chimney = cylinder(6, 18)
+chimney = move(chimney, 0, 0, 24)  # on top of boiler
+chimney = drop(chimney, main_body)  # join to main body
+
+# 5. DOME
+dome = sphere(6)
+dome = move(dome, 10, 0, 22)
+dome = drop(dome, main_body)  # join to main body
+
+# 6. WHEELS - make them part of main body by overlapping
+# Driving wheels (three)
+wheel1 = turn(cylinder(20, 6), 90, 0, 0)
+wheel1 = move(wheel1, -15, 0, 10)
+
+wheel2 = turn(cylinder(20, 6), 90, 0, 0)
+wheel2 = move(wheel2, 0, 0, 10)
+
+wheel3 = turn(cylinder(20, 6), 90, 0, 0)
+wheel3 = move(wheel3, 15, 0, 10)
+
+# Front small wheel
+wheel4 = turn(cylinder(10, 6), 90, 0, 0)
+wheel4 = move(wheel4, -32, 0, 5)
+
+# Add wheels to main body
+main_body = main_body + wheel1 + wheel2 + wheel3 + wheel4
+
+# 7. COWCATCHER as a solid prism attached to front
+cowcatcher = prism([
+    [-40, 1], [-35, 6], [-30, 1]
+], 6)
+cowcatcher = move(cowcatcher, 0, 0, 0)
+cowcatcher = drop(cowcatcher, main_body)  # join to main body
+
+# Base to ensure flat bottom
+base = box(80, 25, 1)
+
+# Combine everything into one solid
+result = main_body + chimney + dome + cowcatcher + base

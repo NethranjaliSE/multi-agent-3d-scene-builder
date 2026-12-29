@@ -1,0 +1,573 @@
+{
+ "prompt": "A steam locomotive 80 mm long standing on a straight piece of railway track",
+ "fault": null,
+ "fault_done": false,
+ "use_vision": true,
+ "plan": {
+  "objects": [
+   {
+    "name": "base",
+    "shape": "block",
+    "args": {
+     "width": 150,
+     "depth": 60,
+     "height": 3
+    },
+    "size": null,
+    "holes": null,
+    "rests_on": null,
+    "inside": false,
+    "x": 0,
+    "y": 0,
+    "turn": 0
+   },
+   {
+    "name": "track",
+    "shape": "custom",
+    "args": {
+     "width": 130,
+     "depth": 35,
+     "height": 4
+    },
+    "size": null,
+    "holes": null,
+    "rests_on": "base",
+    "inside": false,
+    "x": 0,
+    "y": 0,
+    "turn": 0,
+    "describe": "A straight length of railway track lying along x and seen from above: a thin flat bed plate crossed by evenly spaced rectangular wooden sleepers, with two raised parallel steel rails running the whole length and slightly wider than the sleepers.",
+    "code": "bed = box(130, 35, 2)\ntrack = bed\nfor x in [-56, -42, -28, -14, 0, 14, 28, 42, 56]:\n    track = track + move(box(6, 30, 2), x, 0, 1)\nrail_a = move(box(130, 3, 2.5), 0, -11, 1.5)\nrail_b = move(box(130, 3, 2.5), 0, 11, 1.5)\nresult = track + rail_a + rail_b"
+   },
+   {
+    "name": "locomotive",
+    "shape": "custom",
+    "args": {
+     "width": 80.0,
+     "depth": 25,
+     "height": 38
+    },
+    "size": [
+     80.0,
+     null,
+     null
+    ],
+    "holes": null,
+    "rests_on": "track",
+    "inside": false,
+    "x": -15,
+    "y": 0,
+    "turn": 0,
+    "describe": "A steam locomotive seen from its side with its front towards the left: a long cylindrical boiler with a tall round chimney and a small dome on top, a boxy cab with window openings at the rear, a riveted footplate running over three large flanged driving wheels and a small leading wheel under the front, plus a slanted cowcatcher at the very front.",
+    "stated": {
+     "x": [
+      80.0,
+      "80 mm long",
+      true
+     ]
+    },
+    "code": "# Steam locomotive: seen from the side, front (chimney / cowcatcher) towards -x\n# Overall ~80 (x) x 25 (y) x 38 (z) mm\n\n# ---------- riveted footplate: two chunky steps ----------\nstep1 = move(box(74, 21, 3.5), 1, 0, 10.5)          # x -36..38,  z 10.5..14\nstep2 = move(box(68, 21, 2.0), 3, 0, 14)            # x -31..37,  z 14..16\nfootplate = step1 + step2\n\nrivets = footplate\nfor x in [-33, -25, -17, -9, -1, 7, 15, 23, 31, 36]:\n    for y in [-10, 10]:\n        rivets = rivets + move(sphere(3), x, y, 12.2)\n\n# ---------- boiler: long capsule along x, axis at z = 20 ----------\nboiler = hull(move(sphere(16), -26, 0, 20), move(sphere(16), 10, 0, 20))\n\n# ---------- boxy cab with window openings ----------\ncab = move(box(22, 25, 21.5), 29, 0, 10.5)          # x 18..40, z 10.5..32\ncab = cab - move(box(11, 40, 7), 30, 0, 21.5)       # side windows, cut through\ncab = cab - move(box(10, 8, 7), 40, 0, 21.5)        # rear window\n\n# ---------- tall round chimney (flared top) ----------\nchimney = move(cylinder(7, 9), -28, 0, 24) + move(cylinder(7, 6, 9), -28, 0, 32)\n\n# ---------- small steam dome ----------\ndome = move(sphere(11), -6, 0, 25)\n\n# ---------- slanted cowcatcher at the very front ----------\ncow = plate([[-40, 1], [-33, 13], [-33, 3]], 14)\n\nbody = rivets + boiler + cab + chimney + dome + cow\n\n# ---------- wheels: flanged disc with a hub, mirrored across y = 0 ----------\ndef driver(x):\n    w = move(cylinder(15, 4), 0, 0, -2)             # tread\n    w = w + move(cylinder(16, 1.5), 0, 0, 2)        # flange\n    w = w + move(cylinder(6, 7), 0, 0, -3.5)        # hub\n    w = turn(w, 90, 0, 0)\n    w = move(w, x, 6.5, 8)\n    return w + flip_y(w)\n\ndef leader(x):\n    w = move(cylinder(11, 3), 0, 0, -1.5)\n    w = w + move(cylinder(12.5, 1.5), 0, 0, 1.5)\n    w = w + move(cylinder(5, 5), 0, 0, -2.5)\n    w = turn(w, 90, 0, 0)\n    w = move(w, x, 6.5, 6.25)\n    return w + flip_y(w)\n\nresult = body\nfor x in [-6, 12, 30]:\n    result = result + driver(x)\nresult = result + leader(-24)"
+   }
+  ],
+  "notes": [
+   "The prompt names no base, so a 150 x 60 x 3 mm base was added to carry the track.",
+   "Only the 80 mm length of the locomotive was given; a 25 mm deep, 38 mm tall body and a 130 x 35 x 4 mm track were chosen so the train sits fully on the rails.",
+   "The locomotive rests on the track so its wheels line up with the rails."
+  ],
+  "numbers": [
+   {
+    "text": "80 mm long",
+    "belongs_to": "locomotive",
+    "object": "locomotive",
+    "sides": {
+     "x": 80.0
+    },
+    "values": [
+     80.0
+    ]
+   }
+  ]
+ },
+ "built": {
+  "base": "ebf487cf5adbf8381a3021e2828a50b04e0e2b29",
+  "track": "a35414bea4fca6667b52671ace08631b02b86fb8",
+  "locomotive": "01cc7fa1818a7629b57da00488aaba4e0301fcda"
+ },
+ "results": [
+  {
+   "check": "closed_mesh",
+   "target": "base",
+   "passed": true,
+   "measured": {
+    "watertight": true,
+    "consistent": true,
+    "volume": 27000.0
+   },
+   "limit": "watertight, consistent, volume > 0"
+  },
+  {
+   "check": "printable_wall",
+   "target": "base",
+   "passed": true,
+   "measured": 3.0,
+   "limit": 1.2
+  },
+  {
+   "check": "closed_mesh",
+   "target": "track",
+   "passed": true,
+   "measured": {
+    "watertight": true,
+    "consistent": true,
+    "volume": 11956.0
+   },
+   "limit": "watertight, consistent, volume > 0"
+  },
+  {
+   "check": "printable_wall",
+   "target": "track",
+   "passed": true,
+   "measured": 2.0,
+   "limit": 1.2
+  },
+  {
+   "check": "contact",
+   "target": "track on base",
+   "passed": true,
+   "measured": 0.0,
+   "limit": 0.1
+  },
+  {
+   "check": "closed_mesh",
+   "target": "locomotive",
+   "passed": true,
+   "measured": {
+    "watertight": true,
+    "consistent": true,
+    "volume": 29807.425
+   },
+   "limit": "watertight, consistent, volume > 0"
+  },
+  {
+   "check": "size",
+   "target": "locomotive",
+   "passed": true,
+   "measured": [
+    80.0,
+    25.0,
+    38.0
+   ],
+   "limit": {
+    "expected": [
+     80.0,
+     null,
+     null
+    ],
+    "tolerance": "0.5 mm"
+   }
+  },
+  {
+   "check": "printable_wall",
+   "target": "locomotive",
+   "passed": true,
+   "measured": 1.5,
+   "limit": 1.2
+  },
+  {
+   "check": "contact",
+   "target": "locomotive on track",
+   "passed": true,
+   "measured": 0.0,
+   "limit": 0.1
+  },
+  {
+   "check": "overlap",
+   "target": "base / track",
+   "passed": true,
+   "measured": 0.1,
+   "limit": 0.3
+  },
+  {
+   "check": "overlap",
+   "target": "base / locomotive",
+   "passed": true,
+   "measured": 0.0,
+   "limit": 0.3
+  },
+  {
+   "check": "overlap",
+   "target": "track / locomotive",
+   "passed": true,
+   "measured": 0.1,
+   "limit": 0.3
+  },
+  {
+   "check": "closed_mesh",
+   "target": "scene",
+   "passed": true,
+   "measured": {
+    "watertight": true,
+    "consistent": true,
+    "volume": 68307.59
+   },
+   "limit": "watertight, consistent, volume > 0"
+  },
+  {
+   "check": "one_piece",
+   "target": "scene",
+   "passed": true,
+   "measured": 1,
+   "limit": 1
+  },
+  {
+   "check": "printable_fit",
+   "target": "scene",
+   "passed": true,
+   "measured": [
+    150.0,
+    60.0,
+    43.8
+   ],
+   "limit": 200.0
+  },
+  {
+   "check": "round_trip",
+   "target": "runs\\x5\\scene.stl",
+   "passed": true,
+   "measured": "loaded, closed: True, bodies: 1",
+   "limit": "closed_mesh and one_piece"
+  },
+  {
+   "check": "layout",
+   "target": "scene",
+   "passed": true,
+   "measured": "ok",
+   "limit": "inside its parent, clear space between neighbours"
+  }
+ ],
+ "issues": [],
+ "dismissed": [],
+ "checked": true,
+ "seen": true,
+ "audited": true,
+ "looks": 1,
+ "weak": {},
+ "retries": {},
+ "checks_run": 1,
+ "edit": null,
+ "original": null,
+ "second_opinions": 0,
+ "not_rechecked": [],
+ "setup": "full",
+ "damaged": [],
+ "queue": [],
+ "edit_refusals": 0,
+ "rejected": 0,
+ "last_rejection": "",
+ "version": 2,
+ "step": 7,
+ "errors_in_a_row": 0,
+ "refused_in_a_row": 0,
+ "rounds": 0,
+ "history": [
+  {
+   "step": 1,
+   "agent": "planner",
+   "reason": "There is no plan at all, so a complete new plan must be written before anything can be modelled or built.",
+   "instruction": "Plan a steam locomotive 80 mm long (boiler, cab, funnel/chimney, dome, cylinders, driving wheels, connecting rods, buffer beams) standing on rails: two straight parallel rails with sleepers forming a straight track section under the whole loco, wheels resting on the rail heads so the loco sits on the track. Give each entry a size, position, orientation and count.",
+   "result": "Planned objects: base, track, locomotive. Layout is valid.",
+   "seconds": 14.78
+  },
+  {
+   "step": 2,
+   "agent": "modeller",
+   "reason": "Once the plan exists, the custom shapes it lists must be written as code before they can be built.",
+   "instruction": "Write code for every custom shape in the plan with correct units in mm, watertight solids, overall loco length 80 mm, and rails/sleepers sized and placed so the wheel treads touch the rail tops.",
+   "result": "Wrote track (3 attempt(s)), locomotive (6 attempt(s))",
+   "seconds": 219.83
+  },
+  {
+   "step": 3,
+   "agent": "builder",
+   "reason": "The planned objects have no files yet, so the waiting entries must be materialised; untouched objects are left alone.",
+   "instruction": "Build all plan entries that have no file or are marked damaged.",
+   "result": "Built base, track, locomotive; 0 object(s) left untouched.",
+   "seconds": 2.26
+  },
+  {
+   "step": 4,
+   "agent": "checker",
+   "reason": "Built files must be measured for size and validity and joined into scene.stl before anyone can look at or judge the result.",
+   "instruction": "Measure every part, confirm the locomotive is 80 mm long and the track is straight and under it, then join all files into scene.stl.",
+   "result": "17 of 17 checks passed.",
+   "seconds": 42.04
+  },
+  {
+   "step": 5,
+   "agent": "vision",
+   "reason": "After the checks and join, a visual pass is needed to catch anything that measures fine but looks wrong; it runs alongside the auditor.",
+   "instruction": "Render the scene and report whether it reads as a steam locomotive on a straight track: correct silhouette, wheels on the rails, correct proportions and direction, no floating or buried parts.",
+   "result": "Looked at vision_1.png. Saw {'steam locomotive': 1, 'railway track': 1, 'base': 1}. No issues.",
+   "seconds": 15.24
+  },
+  {
+   "step": 6,
+   "agent": "auditor",
+   "reason": "Auditor has not yet run for this plan; the run cannot end until the plan is verified against the original prompt.",
+   "instruction": "Compare plan entries (base, track, locomotive) with the prompt: confirm a steam locomotive is present, that it sits standing on a straight piece of railway track, and that overall length is about 80 mm.",
+   "result": "Everything in the prompt is in the plan.",
+   "seconds": 25.7
+  },
+  {
+   "step": 7,
+   "agent": "finish",
+   "reason": "If the auditor confirms the plan matches the prompt and no new problems open, everything is built, all 17 checks pass, and vision saw a clean render.",
+   "instruction": "",
+   "result": "The run is complete.",
+   "seconds": 4.73
+  }
+ ],
+ "best": {
+  "failed": 0,
+  "issues": [],
+  "step": 3,
+  "plan": {
+   "objects": [
+    {
+     "name": "base",
+     "shape": "block",
+     "args": {
+      "width": 150,
+      "depth": 60,
+      "height": 3
+     },
+     "size": null,
+     "holes": null,
+     "rests_on": null,
+     "inside": false,
+     "x": 0,
+     "y": 0,
+     "turn": 0
+    },
+    {
+     "name": "track",
+     "shape": "custom",
+     "args": {
+      "width": 130,
+      "depth": 35,
+      "height": 4
+     },
+     "size": null,
+     "holes": null,
+     "rests_on": "base",
+     "inside": false,
+     "x": 0,
+     "y": 0,
+     "turn": 0,
+     "describe": "A straight length of railway track lying along x and seen from above: a thin flat bed plate crossed by evenly spaced rectangular wooden sleepers, with two raised parallel steel rails running the whole length and slightly wider than the sleepers.",
+     "code": "bed = box(130, 35, 2)\ntrack = bed\nfor x in [-56, -42, -28, -14, 0, 14, 28, 42, 56]:\n    track = track + move(box(6, 30, 2), x, 0, 1)\nrail_a = move(box(130, 3, 2.5), 0, -11, 1.5)\nrail_b = move(box(130, 3, 2.5), 0, 11, 1.5)\nresult = track + rail_a + rail_b"
+    },
+    {
+     "name": "locomotive",
+     "shape": "custom",
+     "args": {
+      "width": 80.0,
+      "depth": 25,
+      "height": 38
+     },
+     "size": [
+      80.0,
+      null,
+      null
+     ],
+     "holes": null,
+     "rests_on": "track",
+     "inside": false,
+     "x": -15,
+     "y": 0,
+     "turn": 0,
+     "describe": "A steam locomotive seen from its side with its front towards the left: a long cylindrical boiler with a tall round chimney and a small dome on top, a boxy cab with window openings at the rear, a riveted footplate running over three large flanged driving wheels and a small leading wheel under the front, plus a slanted cowcatcher at the very front.",
+     "stated": {
+      "x": [
+       80.0,
+       "80 mm long",
+       true
+      ]
+     },
+     "code": "# Steam locomotive: seen from the side, front (chimney / cowcatcher) towards -x\n# Overall ~80 (x) x 25 (y) x 38 (z) mm\n\n# ---------- riveted footplate: two chunky steps ----------\nstep1 = move(box(74, 21, 3.5), 1, 0, 10.5)          # x -36..38,  z 10.5..14\nstep2 = move(box(68, 21, 2.0), 3, 0, 14)            # x -31..37,  z 14..16\nfootplate = step1 + step2\n\nrivets = footplate\nfor x in [-33, -25, -17, -9, -1, 7, 15, 23, 31, 36]:\n    for y in [-10, 10]:\n        rivets = rivets + move(sphere(3), x, y, 12.2)\n\n# ---------- boiler: long capsule along x, axis at z = 20 ----------\nboiler = hull(move(sphere(16), -26, 0, 20), move(sphere(16), 10, 0, 20))\n\n# ---------- boxy cab with window openings ----------\ncab = move(box(22, 25, 21.5), 29, 0, 10.5)          # x 18..40, z 10.5..32\ncab = cab - move(box(11, 40, 7), 30, 0, 21.5)       # side windows, cut through\ncab = cab - move(box(10, 8, 7), 40, 0, 21.5)        # rear window\n\n# ---------- tall round chimney (flared top) ----------\nchimney = move(cylinder(7, 9), -28, 0, 24) + move(cylinder(7, 6, 9), -28, 0, 32)\n\n# ---------- small steam dome ----------\ndome = move(sphere(11), -6, 0, 25)\n\n# ---------- slanted cowcatcher at the very front ----------\ncow = plate([[-40, 1], [-33, 13], [-33, 3]], 14)\n\nbody = rivets + boiler + cab + chimney + dome + cow\n\n# ---------- wheels: flanged disc with a hub, mirrored across y = 0 ----------\ndef driver(x):\n    w = move(cylinder(15, 4), 0, 0, -2)             # tread\n    w = w + move(cylinder(16, 1.5), 0, 0, 2)        # flange\n    w = w + move(cylinder(6, 7), 0, 0, -3.5)        # hub\n    w = turn(w, 90, 0, 0)\n    w = move(w, x, 6.5, 8)\n    return w + flip_y(w)\n\ndef leader(x):\n    w = move(cylinder(11, 3), 0, 0, -1.5)\n    w = w + move(cylinder(12.5, 1.5), 0, 0, 1.5)\n    w = w + move(cylinder(5, 5), 0, 0, -2.5)\n    w = turn(w, 90, 0, 0)\n    w = move(w, x, 6.5, 6.25)\n    return w + flip_y(w)\n\nresult = body\nfor x in [-6, 12, 30]:\n    result = result + driver(x)\nresult = result + leader(-24)"
+    }
+   ],
+   "notes": [
+    "The prompt names no base, so a 150 x 60 x 3 mm base was added to carry the track.",
+    "Only the 80 mm length of the locomotive was given; a 25 mm deep, 38 mm tall body and a 130 x 35 x 4 mm track were chosen so the train sits fully on the rails.",
+    "The locomotive rests on the track so its wheels line up with the rails."
+   ],
+   "numbers": [
+    {
+     "text": "80 mm long",
+     "belongs_to": "locomotive",
+     "object": "locomotive",
+     "sides": {
+      "x": 80.0
+     },
+     "values": [
+      80.0
+     ]
+    }
+   ]
+  },
+  "results": [
+   {
+    "check": "closed_mesh",
+    "target": "base",
+    "passed": true,
+    "measured": {
+     "watertight": true,
+     "consistent": true,
+     "volume": 27000.0
+    },
+    "limit": "watertight, consistent, volume > 0"
+   },
+   {
+    "check": "printable_wall",
+    "target": "base",
+    "passed": true,
+    "measured": 3.0,
+    "limit": 1.2
+   },
+   {
+    "check": "closed_mesh",
+    "target": "track",
+    "passed": true,
+    "measured": {
+     "watertight": true,
+     "consistent": true,
+     "volume": 11956.0
+    },
+    "limit": "watertight, consistent, volume > 0"
+   },
+   {
+    "check": "printable_wall",
+    "target": "track",
+    "passed": true,
+    "measured": 2.0,
+    "limit": 1.2
+   },
+   {
+    "check": "contact",
+    "target": "track on base",
+    "passed": true,
+    "measured": 0.0,
+    "limit": 0.1
+   },
+   {
+    "check": "closed_mesh",
+    "target": "locomotive",
+    "passed": true,
+    "measured": {
+     "watertight": true,
+     "consistent": true,
+     "volume": 29807.425
+    },
+    "limit": "watertight, consistent, volume > 0"
+   },
+   {
+    "check": "size",
+    "target": "locomotive",
+    "passed": true,
+    "measured": [
+     80.0,
+     25.0,
+     38.0
+    ],
+    "limit": {
+     "expected": [
+      80.0,
+      null,
+      null
+     ],
+     "tolerance": "0.5 mm"
+    }
+   },
+   {
+    "check": "printable_wall",
+    "target": "locomotive",
+    "passed": true,
+    "measured": 1.5,
+    "limit": 1.2
+   },
+   {
+    "check": "contact",
+    "target": "locomotive on track",
+    "passed": true,
+    "measured": 0.0,
+    "limit": 0.1
+   },
+   {
+    "check": "overlap",
+    "target": "base / track",
+    "passed": true,
+    "measured": 0.1,
+    "limit": 0.3
+   },
+   {
+    "check": "overlap",
+    "target": "base / locomotive",
+    "passed": true,
+    "measured": 0.0,
+    "limit": 0.3
+   },
+   {
+    "check": "overlap",
+    "target": "track / locomotive",
+    "passed": true,
+    "measured": 0.1,
+    "limit": 0.3
+   },
+   {
+    "check": "closed_mesh",
+    "target": "scene",
+    "passed": true,
+    "measured": {
+     "watertight": true,
+     "consistent": true,
+     "volume": 68307.59
+    },
+    "limit": "watertight, consistent, volume > 0"
+   },
+   {
+    "check": "one_piece",
+    "target": "scene",
+    "passed": true,
+    "measured": 1,
+    "limit": 1
+   },
+   {
+    "check": "printable_fit",
+    "target": "scene",
+    "passed": true,
+    "measured": [
+     150.0,
+     60.0,
+     43.8
+    ],
+    "limit": 200.0
+   },
+   {
+    "check": "round_trip",
+    "target": "runs\\x5\\scene.stl",
+    "passed": true,
+    "measured": "loaded, closed: True, bodies: 1",
+    "limit": "closed_mesh and one_piece"
+   },
+   {
+    "check": "layout",
+    "target": "scene",
+    "passed": true,
+    "measured": "ok",
+    "limit": "inside its parent, clear space between neighbours"
+   }
+  ]
+ },
+ "status": "finished"
+}

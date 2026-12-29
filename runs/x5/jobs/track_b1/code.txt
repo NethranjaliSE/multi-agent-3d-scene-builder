@@ -1,0 +1,7 @@
+bed = box(130, 35, 2)
+track = bed
+for x in [-56, -42, -28, -14, 0, 14, 28, 42, 56]:
+    track = track + move(box(6, 30, 2), x, 0, 1)
+rail_a = move(box(130, 3, 2.5), 0, -11, 1.5)
+rail_b = move(box(130, 3, 2.5), 0, 11, 1.5)
+result = track + rail_a + rail_b

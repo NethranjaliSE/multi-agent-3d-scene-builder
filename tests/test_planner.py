@@ -122,3 +122,33 @@ def test_code_in_the_args_does_not_cost_an_attempt(code):
          "notes": []}
     errors, solids, _ = review(p)
     assert errors == [] and solids and "code" not in p["objects"][1]["args"]
+
+
+def on_rails(rail_y):
+    """Wheels at y = 11 and -7. The tops of the rails are higher than what lies under the wheels."""
+    rails = f"t = box(100, 34, 3)\nfor y in [-{rail_y}, {rail_y}]:\n    t = t + move(box(100, 2, 6), 0, y, 2)\nresult = t"
+    engine = ("b = move(box(60, 6, 10), 0, 0, 8)\nfor x in [-20, 20]:\n    b = b + move(box(3, 18, 3), x, 2, 8)\n"
+              "    for y in [-7, 11]:\n        b = b + move(turn(cylinder(14, 4), 90, 0, 0), x, y, 7)\nresult = b")
+    return {"objects": [
+        {"name": "track", "shape": "custom", "describe": "a track", "args": {"width": 100, "depth": 34, "height": 8}, "code": rails,
+         "rests_on": None, "x": 0, "y": 0},
+        {"name": "engine", "shape": "custom", "describe": "an engine", "args": {"width": 54, "depth": 22, "height": 18}, "code": engine,
+         "rests_on": "track", "x": 0, "y": 0}], "notes": []}
+
+
+@pytest.mark.parametrize("rail_y", [9, 14])
+def test_wheels_beside_the_rails_do_not_hang_in_the_air(rail_y, tmp_path):
+    """Seen in a real run: a locomotive 0.9 mm above its track cost three repairs and a real track."""
+    p = on_rails(rail_y)
+    errors, solids, _ = review(p)
+    assert errors == []
+    results = save_scene(p, solids, tmp_path)
+    assert [r for r in results if not r["passed"]] == []
+
+
+def test_objects_that_touch_are_not_moved(monkeypatch):
+    import scene
+    p = plan("p2")
+    new = {n: list(s.bounding_box()) for n, s in scene.build_solids(p).items()}
+    monkeypatch.setattr(scene, "let_down", lambda solid, ground: solid)
+    assert new == {n: list(s.bounding_box()) for n, s in scene.build_solids(p).items()}

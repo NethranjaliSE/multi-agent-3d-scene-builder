@@ -1,0 +1,53 @@
+# Steam locomotive: seen from the side, front (chimney / cowcatcher) towards -x
+# Overall ~80 (x) x 25 (y) x 38 (z) mm
+
+# ---------- riveted footplate: two chunky steps ----------
+step1 = move(box(74, 21, 3.5), 1, 0, 10.5)          # x -36..38,  z 10.5..14
+step2 = move(box(68, 21, 2.0), 3, 0, 14)            # x -31..37,  z 14..16
+footplate = step1 + step2
+
+rivets = footplate
+for x in [-33, -25, -17, -9, -1, 7, 15, 23, 31, 36]:
+    for y in [-10, 10]:
+        rivets = rivets + move(sphere(3), x, y, 12.2)
+
+# ---------- boiler: long capsule along x, axis at z = 20 ----------
+boiler = hull(move(sphere(16), -26, 0, 20), move(sphere(16), 10, 0, 20))
+
+# ---------- boxy cab with window openings ----------
+cab = move(box(22, 25, 21.5), 29, 0, 10.5)          # x 18..40, z 10.5..32
+cab = cab - move(box(11, 40, 7), 30, 0, 21.5)       # side windows, cut through
+cab = cab - move(box(10, 8, 7), 40, 0, 21.5)        # rear window
+
+# ---------- tall round chimney (flared top) ----------
+chimney = move(cylinder(7, 9), -28, 0, 24) + move(cylinder(7, 6, 9), -28, 0, 32)
+
+# ---------- small steam dome ----------
+dome = move(sphere(11), -6, 0, 25)
+
+# ---------- slanted cowcatcher at the very front ----------
+cow = plate([[-40, 1], [-33, 13], [-33, 3]], 14)
+
+body = rivets + boiler + cab + chimney + dome + cow
+
+# ---------- wheels: flanged disc with a hub, mirrored across y = 0 ----------
+def driver(x):
+    w = move(cylinder(15, 4), 0, 0, -2)             # tread
+    w = w + move(cylinder(16, 1.5), 0, 0, 2)        # flange
+    w = w + move(cylinder(6, 7), 0, 0, -3.5)        # hub
+    w = turn(w, 90, 0, 0)
+    w = move(w, x, 6.5, 8)
+    return w + flip_y(w)
+
+def leader(x):
+    w = move(cylinder(11, 3), 0, 0, -1.5)
+    w = w + move(cylinder(12.5, 1.5), 0, 0, 1.5)
+    w = w + move(cylinder(5, 5), 0, 0, -2.5)
+    w = turn(w, 90, 0, 0)
+    w = move(w, x, 6.5, 6.25)
+    return w + flip_y(w)
+
+result = body
+for x in [-6, 12, 30]:
+    result = result + driver(x)
+result = result + leader(-24)

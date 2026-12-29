@@ -1,0 +1,37 @@
+# Railway track dimensions (mm)
+track_length = 130    # along x
+track_width = 35      # along y
+track_height = 4      # along z
+
+# Base plate: thin flat bed plate
+base_thickness = 1
+base_plate = box(track_length, track_width, base_thickness)
+
+# Sleepers: rectangular, evenly spaced
+sleeper_width = 30
+sleeper_depth = 3
+sleeper_height = 1
+num_sleepers = 7
+sleeper_spacing = track_length / num_sleepers
+
+sleepers = []
+for i in range(num_sleepers):
+    x_pos = -track_length/2 + (i + 0.5) * sleeper_spacing
+    sleeper = move(box(sleeper_width, sleeper_depth, sleeper_height), x_pos, 0, sleeper_height/2)
+    sleepers.append(sleeper)
+sleepers_union = union(sleepers)
+
+# Rails: two raised parallel steel rails
+rail_diameter = 2
+rail_height = 3
+rail_offset_y = 10  # distance from center to each rail
+
+rails = []
+for y_rail in [-rail_offset_y, rail_offset_y]:
+    rail = cylinder(rail_diameter, rail_height)
+    rail = move(rail, 0, y_rail, rail_height/2)
+    rails.append(rail)
+rails_union = union(rails)
+
+# Combine all parts into one connected solid
+result = base_plate + sleepers_union + rails_union

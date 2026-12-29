@@ -22,7 +22,7 @@ import trimesh
 
 import measures
 import shapes
-from checks import MAX_SCENE, MIN_WALL, check_closed, result, run_all, to_manifold, to_trimesh
+from checks import MAX_GAP, MAX_SCENE, MIN_WALL, check_closed, result, run_all, to_manifold, to_trimesh
 
 SINK = 0.1        # how far an object sinks into what it rests on, so they fuse
 MIN_SPACING = 1   # clear space between objects that stand side by side
@@ -266,6 +266,20 @@ def _too_big_for_what_it_stands_on(plan, by_name):
 
 # ---------- building ----------
 
+def let_down(solid, ground):
+    """Lower an object until it really touches what it stands on.
+    The top of its ground may be uneven: wheels beside the rails hang in the air above a railway track."""
+    floor, moved = ground.bounding_box()[2], solid
+    for _ in range(200):
+        gap = moved.min_gap(ground, 100.0)
+        if gap <= MAX_GAP:  # not lowered at all if it touches from the start
+            return solid if moved is solid else moved.translate([0, 0, -gap - SINK])
+        moved = moved.translate([0, 0, -gap])  # the gap is never more than the way down, so nothing is cut into
+        if moved.bounding_box()[2] < floor:
+            break
+    return solid  # it passes beside its ground, which the checks report
+
+
 def build_solids(plan):
     """Build every object and stand it on whatever it rests on."""
     by_name = {o["name"]: o for o in plan["objects"]}
@@ -286,8 +300,8 @@ def build_solids(plan):
                     z = bounds[2] + parent["args"].get("wall", WALL) - SINK
                 else:
                     z = bounds[5] - SINK
-            placed[name] = local[name].rotate([0, 0, o.get("turn", 0)]).translate(
-                [o.get("x", 0), o.get("y", 0), z])
+            solid = local[name].rotate([0, 0, o.get("turn", 0)]).translate([o.get("x", 0), o.get("y", 0), z])
+            placed[name] = solid if o.get("rests_on") is None else let_down(solid, place(o["rests_on"]))
         return placed[name]
     for name in by_name:
         place(name)

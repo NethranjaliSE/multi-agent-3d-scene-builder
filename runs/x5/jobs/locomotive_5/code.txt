@@ -1,0 +1,50 @@
+# Steam locomotive: front at -x, seen from the side, ~80 x 25 x 38 mm
+
+# ---- footplate (riveted running board), two steps ----
+step1 = move(box(72, 24, 3.5), 2, 0, 10.5)        # z 10.5 .. 14
+step2 = move(box(66, 21, 2.0), 2, 0, 14)          # z 14 .. 16
+footplate = step1 + step2
+
+# ---- boiler: long capsule along x, axis z = 20 ----
+boiler = hull(move(sphere(16), -26, 0, 20), move(sphere(16), 10, 0, 20))
+
+# ---- cab with window openings ----
+cab = move(box(22, 25, 21.5), 29, 0, 10.5)
+cab = cab - move(box(11, 40, 7), 30, 0, 21.5)     # side windows (cut through)
+cab = cab - move(box(10, 8, 7), 40, 0, 21.5)      # rear window
+
+# ---- tall round chimney ----
+chimney = move(cylinder(7, 9), -28, 0, 24) + move(cylinder(7, 6, 9), -28, 0, 32)
+
+# ---- small steam dome ----
+dome = move(sphere(11), -6, 0, 25)
+
+# ---- slanted cowcatcher at the very front ----
+cow = prism([[-40, 0], [-32, 12.5], [-32, 3], [-40, 3]], 13)
+
+# ---- wheels: flanged disc + hub, mirrored across y = 0 ----
+def driver(x):
+    w = cylinder(16, 3.5) + move(cylinder(18, 1.5), 0, 0, 2) + move(cylinder(6, 6), 0, 0, 0.5)
+    w = move(turn(w, 90, 0, 0), x, 7.5, 8)
+    return w + flip_y(w)
+
+def leader(x):
+    w = cylinder(12, 3) + move(cylinder(13.5, 1.5), 0, 0, 1.5) + move(cylinder(5, 5), 0, 0, 0.5)
+    w = move(turn(w, 90, 0, 0), x, 7.5, 6)
+    return w + flip_y(w)
+
+# Build main structure first
+main_body = footplate + boiler + cab + chimney + dome
+
+# Add cowcatcher using drop to ensure connection
+main_with_cowcatcher = main_body + drop(cow, main_body)
+
+# Add all wheels ensuring they connect properly
+loco_with_wheels = main_with_cowcatcher
+for x in [-4, 10, 24]:
+    wheel_pair = driver(x)
+    loco_with_wheels = loco_with_wheels + drop(wheel_pair, main_with_cowcatcher)
+
+# Add leading wheel
+leading_wheel = leader(-30)
+result = loco_with_wheels + drop(leading_wheel, loco_with_wheels)
