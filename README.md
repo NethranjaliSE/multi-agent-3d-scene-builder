@@ -73,6 +73,7 @@ model, see every check and model call, change a scene, and stop and continue a r
 | `python main.py "PROMPT" --setup NAME` | `full` (default), `novision`, or `single` for one model without a supervisor |
 | `python run_all.py` | Makes every result again: prompts, faults, comparisons and evaluation |
 | `python run_prompts.py` | Runs the eight test prompts and the four faults |
+| `python show_trace.py FOLDER` | Shows every step and every model call of a finished run |
 | `python run_prompts.py extra` | Runs four more prompts, three of them with contradictions |
 | `python compare.py` | Compares the three setups on prompts 1 to 6 |
 | `python compare.py --hard` | Compares them on scenes the shape library does not cover |
@@ -257,7 +258,7 @@ This cost about $0.90 and took about 4 hours. Every command can be stopped and s
 |---|---|
 | The eight prompts | `runs/p1` to `runs/p8` |
 | The four faults | `runs/fault_float`, `fault_tear`, `fault_missing` and `fault_api` |
-| How a fault was caught and fixed | `history` in that run's `state.json`. The failed calls of `fault_api` are in its `trace.jsonl` |
+| **The trace of each fault being caught and fixed** | [FAULTS.md](FAULTS.md). It is written from `state.json` (steps) and `trace.jsonl` (model calls) of each run |
 | Vision leading to a correction | `runs/fault_missing`: vision sees two mushrooms instead of three. `runs/custom2` (version 1): vision cannot recognise the boat, and it is modelled again |
 | Contradictions being reported | `runs/p7`, `runs/x1`, `runs/x3` and `runs/x4`, in `report.json` |
 | A run that reached its limit | `runs/custom1` (version 1): the best scene is delivered, and the report says what still fails |
